@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GLM_notes</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: #191919; max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; }
+header#title-block-header { border-bottom: 1px solid #e7e7e7; margin-bottom: 24px; }
+h1.title { font-size: 30px; margin-bottom: 4px; }
+p.subtitle { color: #666666; font-size: 18px; margin-top: 0; }
+h1 { font-size: 24px; margin-top: 48px; padding-top: 12px; border-top: 1px solid #e7e7e7; }
+h2 { font-size: 19px; margin-top: 28px; }
+h3 { font-size: 17px; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14.5px; }
+th, td { border-bottom: 1px solid #e7e7e7; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { border-bottom: 2px solid #c2c2c2; }
+tbody tr:nth-child(odd) { background: #fafafa; }
+img { max-width: 100%; border: 1px solid #e7e7e7; border-radius: 4px; margin: 8px 0 4px; }
+figure { margin: 16px 0; } figcaption { display: none; }
+blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid #257de0; background: #f5f9fe; color: #333; }
+code { background: #f2f2f2; padding: 1px 5px; border-radius: 3px; font-size: 13.5px; }
+nav#TOC { background: #fafafa; border: 1px solid #e7e7e7; border-radius: 6px; padding: 8px 20px; margin-bottom: 24px; }
+nav#TOC ul { padding-left: 18px; } nav#TOC > ul > li { margin: 2px 0; }
+nav#TOC a { color: #257de0; text-decoration: none; }
+</style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#stage-1-glm-working-notes-for-the-modelling-memo" id="toc-stage-1-glm-working-notes-for-the-modelling-memo">Stage 1 GLM:
+working notes for the Modelling Memo</a>
+<ul>
+<li><a href="#step-5.-distribution-poisson-or-negative-binomial" id="toc-step-5.-distribution-poisson-or-negative-binomial">Step 5.
+Distribution: Poisson or Negative Binomial?</a></li>
+<li><a href="#step-6.-base-glm-model-evolution-row-1" id="toc-step-6.-base-glm-model-evolution-row-1">Step 6. Base GLM (Model
+Evolution row 1)</a></li>
+<li><a href="#step-7.-automated-feature-search-model-evolution-row-2" id="toc-step-7.-automated-feature-search-model-evolution-row-2">Step 7.
+Automated feature search (Model Evolution row 2)</a></li>
+<li><a href="#step-8.-elastic-net-with-pairwise-interactions-model-evolution-row-3" id="toc-step-8.-elastic-net-with-pairwise-interactions-model-evolution-row-3">Step
+8. Elastic net with pairwise interactions (Model Evolution row
+3)</a></li>
+<li><a href="#step-10.-residual-driven-fix-time-on-cover-model-evolution-row-4" id="toc-step-10.-residual-driven-fix-time-on-cover-model-evolution-row-4">Step
+10. Residual-driven fix: time on cover (Model Evolution row 4)</a></li>
+<li><a href="#step-10b.-final-simplification-model-evolution-row-5" id="toc-step-10b.-final-simplification-model-evolution-row-5">Step 10b.
+Final simplification (Model Evolution row 5)</a></li>
+<li><a href="#step-11.-bootstrap-stability-of-the-final-glm" id="toc-step-11.-bootstrap-stability-of-the-final-glm">Step 11.
+Bootstrap stability of the final GLM</a></li>
+<li><a href="#step-12.-dashboard-assets-and-the-rating-plan" id="toc-step-12.-dashboard-assets-and-the-rating-plan">Step 12.
+Dashboard assets and the rating plan</a></li>
+<li><a href="#step-13.-shiny-dashboard-v1" id="toc-step-13.-shiny-dashboard-v1">Step 13. Shiny dashboard
+v1</a></li>
+<li><a href="#step-14.-stage-1-memo" id="toc-step-14.-stage-1-memo">Step
+14. Stage 1 memo</a></li>
+<li><a href="#step-15.-repository" id="toc-step-15.-repository">Step 15.
+Repository</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="stage-1-glm-working-notes-for-the-modelling-memo">Stage 1 GLM:
+working notes for the Modelling Memo</h1>
+<h2 id="step-5.-distribution-poisson-or-negative-binomial">Step 5.
+Distribution: Poisson or Negative Binomial?</h2>
+<p>All three candidates use the same seven main effects, fitted on the
+training data with a log(exposure) offset. Scores use the untouched test
+set. Script: <code>R/05_distribution.R</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Poisson</th>
+<th>Negative Binomial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AIC (training)</td>
+<td>19,228</td>
+<td>19,098</td>
+</tr>
+<tr>
+<td>Log-likelihood (test)</td>
+<td>-2,501</td>
+<td>-2,479</td>
+</tr>
+<tr>
+<td>Poisson deviance (test)</td>
+<td>3,832.5</td>
+<td>3,831.6</td>
+</tr>
+<tr>
+<td>Gini (test)</td>
+<td>0.179</td>
+<td>0.178</td>
+</tr>
+<tr>
+<td>Predicted claims (test, actual 620)</td>
+<td>593</td>
+<td>596</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The data are overdispersed.</strong> The Poisson model
+assumes the variance equals the mean; here it is about 1.45 times larger
+(Pearson dispersion φ = 1.45). The Negative Binomial estimates θ = 0.58
+(standard error 0.07) and fits the claim-count distribution clearly
+better: AIC is 130 lower and test log-likelihood 22 higher.</p>
+<p><strong>But it does not change the prices.</strong> No relativity
+moves by more than 1.5% between the two
+(<code>05_coefficients_by_distribution.csv</code>). No test prediction
+moves by more than 3.6%. Test deviance and Gini are the same to the
+first decimal place, and the figure
+<code>05_relativities_by_distribution</code> shows the three sets of
+estimates almost on top of each other.</p>
+<p><strong>It does change the uncertainty.</strong> Plain Poisson
+standard errors are about 20% too small (√φ = 1.20). Three effects are
+significant at 5% under Poisson but not once that is corrected
+(quasi-Poisson): vehicle power 7, vehicle age 10-14, and Regular fuel
+(<code>05_significance_by_distribution.csv</code>). The Negative
+Binomial barely widens the standard errors (about 5%), because its extra
+variance, μ²/θ, is tiny when the expected claim count μ is as small as
+it is here.</p>
+<p><strong>Where the overdispersion comes from.</strong> It is
+concentrated in short records: dispersion is 2.3 for records under 0.1
+years and 0.82 for full-year records
+(<code>05_dispersion_by_exposure.csv</code>). Merging the split policies
+back into single records does not remove it (1.48). Short records claim
+more per year of cover than the exposure offset allows, so this is
+partly a fit problem, not only random variation, and the residual
+analysis should look at it.</p>
+<p><strong>Decision: Poisson for the mean, quasi-Poisson for the
+uncertainty.</strong> 1. The predictions and relativities, which are
+what the rating plan uses, are the same either way, so the simpler model
+is enough. 2. The elastic net in step 8 supports a Poisson loss but not
+a Negative Binomial one, so Poisson keeps every stage on the same
+footing. 3. The overdispersion is real, so standard errors, significance
+tests and confidence limits use the quasi-Poisson correction (φ = 1.45),
+not plain Poisson. 4. The Negative Binomial stays as a sensitivity
+check, and is revisited if the residual-driven fix changes the
+dispersion.</p>
+<p><strong>Also noticed.</strong> Once BonusMalus is in the model,
+drivers aged 18-23 are no longer significantly riskier than 36-55
+(relativity 1.08, 95% limits roughly 0.87 to 1.35). Most of the
+young-driver risk is already carried by their higher BonusMalus. Keep
+the band for now; the elastic net and residuals will show whether it
+earns its place.</p>
+<h2 id="step-6.-base-glm-model-evolution-row-1">Step 6. Base GLM (Model
+Evolution row 1)</h2>
+<p>Poisson GLM, seven main effects, log(exposure) offset, 17 parameters.
+Standard errors use the quasi-Poisson correction from step 5. Scripts:
+<code>R/06_base_glm.R</code> for the model and
+<code>R/00_validation.R</code> for the validation suite, which every
+later model reuses unchanged. Outputs:
+<code>outputs/tables/06_base_glm_coefficients.csv</code>,
+<code>outputs/figures/06_base_glm_relativities.png</code>, and
+<code>outputs/figures/glm_base/</code> and
+<code>outputs/tables/glm_base/</code> for the validation.</p>
+<p><strong>Relativities</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Effect (95% limits)</th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BonusMalus</td>
+<td>+2.1% a point (1.8% to 2.5%)</td>
+<td>Strongest variable. A driver at 100 is predicted 2.9x one at 50</td>
+</tr>
+<tr>
+<td>Area</td>
+<td>+14.4% a step (9.1% to 20.0%)</td>
+<td>Area E is 1.71x Area A</td>
+</tr>
+<tr>
+<td>Brand: Other vs B12</td>
+<td>1.31 (1.15 to 1.50)</td>
+<td></td>
+</tr>
+<tr>
+<td>Driver age 24-35 vs 36-55</td>
+<td>0.63 (0.55 to 0.73)</td>
+<td>Lowest-risk group once BonusMalus is known</td>
+</tr>
+<tr>
+<td>Driver age 56+</td>
+<td>0.86 (0.76 to 0.97)</td>
+<td></td>
+</tr>
+<tr>
+<td>Driver age 18-23</td>
+<td>1.08 (0.83 to 1.41)</td>
+<td>Not significant</td>
+</tr>
+<tr>
+<td>Vehicle age 15+ vs 0-4</td>
+<td>0.69 (0.56 to 0.85)</td>
+<td>5-9 is 1.10 and 10-14 is 0.88; neither significant</td>
+</tr>
+<tr>
+<td>Vehicle power 10+ vs 4</td>
+<td>1.25 (1.04 to 1.51)</td>
+<td>Powers 5 to 9 are 0.97 to 1.15; none significant</td>
+</tr>
+<tr>
+<td>Fuel: Regular vs Diesel</td>
+<td>0.92 (0.83 to 1.01)</td>
+<td>Not significant</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Performance</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Training</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Poisson deviance</td>
+<td>14,720</td>
+<td>3,833</td>
+</tr>
+<tr>
+<td>Gini</td>
+<td>0.228</td>
+<td>0.179</td>
+</tr>
+<tr>
+<td>Actual / predicted claims</td>
+<td>1.00</td>
+<td>1.05 (620 vs 593)</td>
+</tr>
+</tbody>
+</table>
+<p>Ranked by predicted frequency, the top test decile claims 3.2 times
+as often as the bottom one (0.140 against 0.043).</p>
+<p><strong>Calibration.</strong> The test set under-predicts by 5%
+overall. That is not a model fault: the test set’s observed frequency is
+itself 5% higher than the training set’s (0.0868 against 0.0827), and
+the policy groups were split at random. Across deciles 1 to 9, A/E runs
+from 1.04 to 1.27, and every one of their 95% limits includes 1.</p>
+<p><strong>The top decile is over-predicted</strong> (A/E 0.80, limits
+0.65 to 0.97). The cause is BonusMalus entering as a straight line.
+Inside the top decile, policies with BonusMalus 80-99 come out at A/E
+0.70 on test and 0.82 on training. So the shape is wrong in both
+datasets, and the test set only makes it more visible. On training, the
+top decile is at 0.95.</p>
+<p><strong>Residuals.</strong> These are on training data, A/E by finer
+levels than the model uses. 93 levels were checked, so about 5 would
+fall outside the 95% limits by chance alone. 11 do, and 8 of them belong
+to two variables:</p>
+<ol type="1">
+<li><strong>BonusMalus.</strong> 58-68 are under-predicted (A/E 1.22 to
+1.34) and 86-90 over-predicted (0.72). A single straight line cannot
+follow the curve seen in the EDA, where frequency is flat-ish from 50 to
+90 and then climbs. Step 3 already found that a curve beats a straight
+line by 29 CV deviance points. <strong>Step 7 (automated feature search)
+addresses this.</strong></li>
+<li><strong>Exposure.</strong> A/E falls steadily from 2.13 for records
+under 0.05 years to 0.84 for full-year records. The offset assumes
+claims are proportional to time on cover; here they are not. This is the
+same pattern that showed up as high dispersion on short records in step
+5. <strong>This is the leading candidate for the residual-driven fix
+(step 10).</strong> It needs care: prices are set per full year, so any
+exposure adjustment must be fitted but not charged.</li>
+<li><strong>Brand B11</strong> (A/E 1.45, 77 claims against 53 expected)
+is riskier than the rest of the “Other” group. The nested CV in step 3
+rejected a three-way brand grouping, so this is noted, not acted on yet.
+It is a candidate for the interaction / residual review.</li>
+<li><strong>Vehicle age 2</strong> (A/E 1.18) is an isolated level with
+no pattern either side, consistent with chance.</li>
+</ol>
+<p><strong>Clean:</strong> driver age, density, area, vehicle power and
+fuel show no level outside its limits. Density being clean confirms that
+Area alone carries the urban effect. The quantile-residual QQ plot is
+straight with SD 1.01, so there is no sign of a wrong count distribution
+once overdispersion is allowed for.</p>
+<h2 id="step-7.-automated-feature-search-model-evolution-row-2">Step 7.
+Automated feature search (Model Evolution row 2)</h2>
+<p>Script: <code>R/07_feature_search.R</code>. Tables
+<code>07_feature_search.csv</code>, <code>07_feature_confirm.csv</code>
+and <code>07_glm_fe_coefficients.csv</code>. Figures
+<code>07_shapes_*.png</code> and <code>07_bonusmalus_curve.png</code>,
+plus the validation suite in <code>glm_fe/</code>.</p>
+<p><strong>Method.</strong> Each of the four numeric variables
+(BonusMalus, driver age, vehicle age, Area) was tried in seven forms: 1.
+the base GLM’s current treatment 2. straight line 3. cubic polynomial 4.
+natural spline with 5 df 5. fine bins 6. step functions at every point
+of a grid 7. hinge (piecewise-linear) functions at every point of a
+grid</p>
+<p>Each form was fitted with glmnet (Poisson, log-exposure offset) on
+the same 10 folds as before. The lasso penalty applied only to the
+columns of the form under test; all other rating factors stayed in,
+unpenalised. For the step and hinge forms the lasso decides which grid
+points matter, so the breakpoints are chosen by the data, not by
+hand.</p>
+<p><strong>Part A: cross-validated deviance above the best form for that
+variable (lower is better)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>BonusMalus</th>
+<th>Driver age</th>
+<th>Vehicle age</th>
+<th>Area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Current (base GLM)</td>
+<td>+28.9</td>
+<td><strong>best</strong></td>
+<td>+6.9</td>
+<td>+1.1</td>
+</tr>
+<tr>
+<td>Straight line</td>
+<td>+28.9</td>
+<td>+59.9</td>
+<td>+18.3</td>
+<td>+1.1</td>
+</tr>
+<tr>
+<td>Polynomial (3)</td>
+<td>+4.4</td>
+<td>+45.0</td>
+<td>+3.0</td>
+<td>+1.5</td>
+</tr>
+<tr>
+<td>Spline (5 df)</td>
+<td><strong>best</strong></td>
+<td>+12.4</td>
+<td>+3.2</td>
+<td>+1.3</td>
+</tr>
+<tr>
+<td>Fine bins</td>
+<td>+17.2</td>
+<td>+14.6</td>
+<td><strong>best</strong></td>
+<td>+2.1</td>
+</tr>
+<tr>
+<td>Lasso steps</td>
+<td>+3.9</td>
+<td>+14.9</td>
+<td>+8.2</td>
+<td>+1.4</td>
+</tr>
+<tr>
+<td>Lasso hinges</td>
+<td>+5.8</td>
+<td>+17.2</td>
+<td>+4.6</td>
+<td><strong>best</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading it</strong> - <strong>BonusMalus is the only variable
+whose shape is clearly wrong.</strong> Every flexible form beats the
+straight line by 23 to 29 points, and they all find the same shape: - a
+fast rise from 50 to about 60–65 - roughly flat from 65 to 90 - a steep
+climb above 90</p>
+<p>This matches the step 6 residuals, which were under-predicted at
+58–68 and over-predicted at 86–90. A plausible reading: 50 is the
+maximum bonus, so any driver above it has had a recent claim or is new
+to the bonus system. - <strong>Driver age.</strong> The four bands from
+step 3 beat every automated form by at least 12 points. Keep them. -
+<strong>Vehicle age.</strong> Fine bins are 6.9 better, mostly from a
+further drop for vehicles aged 20+. But that part has only about 450
+policy-years and 20 claims. - <strong>Area.</strong> Every form is
+within 2.1 points of every other, which confirms the straight line.</p>
+<p><strong>Part B: turning the result into rating terms.</strong> A
+spline is hard to put in a rating table, so explicit versions were
+compared using plain GLMs on the same folds:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Option</th>
+<th>Parameters</th>
+<th>CV deviance vs base</th>
+<th>Folds better than base</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BonusMalus: spline, 5 df</td>
+<td>21</td>
+<td>−24.7</td>
+<td>7 of 10</td>
+</tr>
+<tr>
+<td>BonusMalus: hinges at 65, 90, 110, 120 (lasso set)</td>
+<td>21</td>
+<td>−26.3</td>
+<td>7 of 10</td>
+</tr>
+<tr>
+<td><strong>BonusMalus: hinges at 65 and 90</strong></td>
+<td><strong>19</strong></td>
+<td><strong>−30.4</strong></td>
+<td><strong>7 of 10</strong></td>
+</tr>
+<tr>
+<td>BonusMalus: above-50 flag + line + hinge at 90</td>
+<td>19</td>
+<td>−25.4</td>
+<td>7 of 10</td>
+</tr>
+<tr>
+<td>Vehicle age: bands with 15–19 and 20+ split</td>
+<td>18</td>
+<td>−1.3</td>
+<td>6 of 10</td>
+</tr>
+<tr>
+<td>Vehicle age: spline, 3 df</td>
+<td>17</td>
+<td>−4.7</td>
+<td>5 of 10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision: BonusMalus becomes a straight line plus hinges at
+65 and 90. Everything else is unchanged.</strong> - The hinged form is
+the best option and also one of the simplest: two extra parameters,
+three slopes that are easy to explain. - The 65 and 90 knots were read
+off the lasso output, so a little of the 30-point gain is optimism from
+choosing on the same data. However, the spline, whose knots are placed
+automatically and not chosen, still gains 25, so most of the improvement
+is real. - The vehicle-age gains are too small for the parameters they
+cost, and the spline wins only half the folds.</p>
+<p><strong>The new BonusMalus curve</strong> (relativity to BonusMalus
+50): - 50 to 65: +4.3% a point, reaching 1.89 at 65. - 65 to 90: about
+flat (−0.2% a point). - Above 90: +4.0% a point, from 1.81 at 90 to
+about 7.0 at 125. The straight line gave 4.8 at 125.</p>
+<p>All three slopes are significant with the quasi-Poisson standard
+errors (p &lt; 0.001).</p>
+<p><strong>Engineered GLM against the base GLM</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Base GLM</th>
+<th>GLM + BonusMalus hinges</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameters</td>
+<td>17</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Training deviance</td>
+<td>14,720</td>
+<td>14,685</td>
+</tr>
+<tr>
+<td>Test deviance</td>
+<td>3,832.5</td>
+<td>3,823.0</td>
+</tr>
+<tr>
+<td>Test Gini</td>
+<td>0.179</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>Test actual / predicted</td>
+<td>1.05</td>
+<td>1.05</td>
+</tr>
+<tr>
+<td>Top-decile A/E (test)</td>
+<td>0.80 (0.65 to 0.97)</td>
+<td>0.85 (0.70 to 1.03)</td>
+</tr>
+<tr>
+<td>Residual levels outside 95% limits</td>
+<td>11 of 93</td>
+<td>7 of 93</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What changed</strong> - All four BonusMalus residual flags
+disappear. - The top decile is no longer significantly over-predicted. -
+Test deviance and Gini both improve, on data the search never saw.</p>
+<p><strong>What is left over:</strong> the exposure gradient (A/E from
+2.15 down to 0.84), Brand B11 (1.45) and vehicle age 2 (1.18). The
+exposure gradient is the residual-driven fix for step 10. One test
+decile (the 6th) now sits at A/E 1.42 with limits of 1.12 to 1.77. With
+only about 62 claims per decile and no trend either side, this looks
+like noise: across 10 deciles, about one is expected outside its limits
+by chance.</p>
+<h2 id="step-8.-elastic-net-with-pairwise-interactions-model-evolution-row-3">Step
+8. Elastic net with pairwise interactions (Model Evolution row 3)</h2>
+<p>Scripts: <code>R/08_elastic_net.R</code> (the search) and
+<code>R/08b_interaction_checks.R</code> (three confirmation checks and
+the row 3 validation). Tables: <code>08_elastic_net_grid.csv</code>,
+<code>08_lasso_path.csv</code>, <code>08_lasso_entry_order.csv</code>,
+<code>08_single_pairs.csv</code>,
+<code>08_all_interactions_unpenalised.csv</code>. Figures:
+<code>08_elastic_net_grid.png</code> and
+<code>08_lasso_path.png</code>.</p>
+<p><strong>Set-up.</strong> - Starting point: the step 7 GLM, which has
+the 7 rating factors plus the BonusMalus hinges. - Every pair of the 7
+factors was offered as an interaction: 21 pairs, which makes 99 columns.
+5 were dropped because they are non-zero on fewer than 100 policy-years,
+leaving 94. - BonusMalus (per 10 points above 50) and Area (steps from
+C) were centred, so an interaction changes a slope, not the level at the
+base. - Fitted with glmnet (Poisson, log-exposure offset) on the same 10
+folds. - Two penalty set-ups: (a) main effects unpenalised, only
+interactions penalised; (b) everything penalised. - Five alpha values
+each, from 0 (ridge) to 1 (lasso). - Scored at the best lambda and at
+the simpler “1 standard error” lambda. - Reference: the step 7 GLM, CV
+deviance 14,729.6.</p>
+<p><strong>Result: the elastic net keeps no interaction.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Set-up</th>
+<th>Best CV deviance vs step 7 GLM</th>
+<th>Interactions kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main effects free, interactions penalised (any alpha)</td>
+<td>−0.0 to +1.5</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Everything penalised (best alpha = 1)</td>
+<td>+59</td>
+<td>14 columns, but 11 of the 18 main-effect columns are dropped</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Set-up (a).</strong> For every alpha, the best penalty is
+the strongest one tried, which sets every interaction to zero. Allowing
+any interaction in only makes cross-validated predictions worse.</li>
+<li><strong>Set-up (b).</strong> This is much worse. Penalising the main
+effects shrinks the strong, real effects (BonusMalus, driver age, Area),
+and that loss outweighs anything the interactions add. This supports
+keeping the main effects unpenalised.</li>
+</ul>
+<p><strong>Check 1: the lasso path.</strong> We followed the lasso as it
+lets interactions in one by one, scoring each point on the CV folds and
+on the untouched test set (figure <code>08_lasso_path</code>). Deviance
+rises steadily on both: +18 CV and +3 test after 13 interaction columns,
++143 CV and +32 test with all 94. No point on the path is better than
+having no interactions. The first terms to enter are Power 8 × vehicle
+age 5-9, vehicle age 5-9 × Area, and driver age 18-23 × Area. Even these
+make CV worse (+2.8).</p>
+<p>The lasso’s own no-interaction point sits 1.5 above the GLM in CV.
+This is a small numerical difference in how glmnet fits; on the test set
+the two agree to 0.002.</p>
+<p><strong>Check 2: each pair added alone</strong> to the step 7 GLM,
+unpenalised, with a quasi-Poisson F-test:</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Columns</th>
+<th>CV deviance vs step 7 GLM</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Driver age × Area</td>
+<td>3</td>
+<td>−1.7</td>
+<td>0.20</td>
+</tr>
+<tr>
+<td>Vehicle age × Area</td>
+<td>3</td>
+<td>−1.2</td>
+<td>0.13</td>
+</tr>
+<tr>
+<td>BonusMalus × Fuel</td>
+<td>1</td>
+<td>+0.8</td>
+<td>0.43</td>
+</tr>
+<tr>
+<td>… 15 more …</td>
+<td></td>
+<td>+1.2 to +14.9</td>
+<td>0.26 to 0.94</td>
+</tr>
+<tr>
+<td>Power × vehicle age</td>
+<td>18</td>
+<td>+20.3</td>
+<td>0.90</td>
+</tr>
+<tr>
+<td>Power × driver age</td>
+<td>14</td>
+<td>+31.2</td>
+<td>0.85</td>
+</tr>
+</tbody>
+</table>
+<p>Only two pairs improve CV at all, both by less than 2 points, which
+is a tie. No pair is significant at 5% (smallest p = 0.13). This agrees
+with the exploratory EDA check (smallest p = 0.11). Driver age ×
+BonusMalus, the most correlated pair, is +8.9 with p = 0.80. Their
+overlap is already handled by the main effects.</p>
+<p><strong>Check 3: all interactions at once, no penalty.</strong> This
+is what overfitting looks like:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Parameters</th>
+<th>Training deviance</th>
+<th>CV deviance</th>
+<th>Test deviance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 7 GLM</td>
+<td>19</td>
+<td>14,685</td>
+<td>14,730</td>
+<td>3,823</td>
+</tr>
+<tr>
+<td>GLM + all 94 interaction columns</td>
+<td>113</td>
+<td><strong>14,591</strong> (looks better)</td>
+<td>14,876 (+146)</td>
+<td>3,856 (+33)</td>
+</tr>
+</tbody>
+</table>
+<p>Adding 94 columns lowers the training deviance by 94, while
+predictions on unseen data get clearly worse.</p>
+<p><strong>Noise benchmark</strong>
+(<code>R/08c_noise_benchmark.R</code>,
+<code>08_noise_benchmark.csv</code>). Adding 94 columns of pure random
+numbers instead gives the same picture: training deviance 14,567 (−118),
+CV 14,843 (+114), test 3,866 (+43). The real interaction columns behave
+like random noise, so they carry no usable information in this
+portfolio.</p>
+<p><strong>Decision: no interactions.</strong> The model stays as in
+step 7. Row 3 of the Model Evolution table records the elastic net
+exactly as selected. Its predictions are the step 7 GLM’s to four
+decimal places: test deviance 3,823.0, test Gini 0.185. - <strong>Why
+this is a result, not a failure.</strong> In this portfolio, the main
+effects already capture how the factors combine. Every interaction
+tested, whether selected automatically, one pair at a time, or all
+together, makes predictions on unseen data worse. A simpler rating
+structure is also easier to file, explain and maintain. - <strong>Brand
+B11</strong>, which is under-predicted by 45%, was not resolved by any
+interaction. It stays a candidate for the residual review.</p>
+<h2 id="step-10.-residual-driven-fix-time-on-cover-model-evolution-row-4">Step
+10. Residual-driven fix: time on cover (Model Evolution row 4)</h2>
+<p>Script: <code>R/10_residual_fix.R</code>. Tables:
+<code>10_exposure_diagnostics.csv</code>,
+<code>10_short_record_mix.csv</code>,
+<code>10_fix_candidates.csv</code>,
+<code>10_glm_fix_coefficients.csv</code>,
+<code>10_relativity_changes.csv</code>. Figures:
+<code>10_exposure_diagnostics.png</code>,
+<code>10_exposure_residual_before_after.png</code>,
+<code>10_relativity_changes.png</code>, and the validation suite in
+<code>glm_fix/</code>.</p>
+<p><strong>The residual.</strong> After steps 6 to 8, one strong pattern
+remained in the residuals. Actual over expected claims fall steadily
+with time on cover: 2.15 for records under 0.05 years, 1.38 for
+0.05–0.1, 1.26 for 0.1–0.25, and 0.84 for full-year records. The
+log(exposure) offset assumes claims are exactly proportional to time on
+cover. The data say short records claim more per year than that.</p>
+<p><strong>Where it comes from</strong> (figure
+<code>10_exposure_diagnostics</code>):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Years on cover</th>
+<th>Pieces of split policies</th>
+<th>Single-record policies</th>
+<th>Split policies merged back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–0.1</td>
+<td>1.76</td>
+<td>1.40</td>
+<td>1.44</td>
+</tr>
+<tr>
+<td>0.1–0.25</td>
+<td>1.33</td>
+<td>1.23</td>
+<td>1.25</td>
+</tr>
+<tr>
+<td>0.25–0.5</td>
+<td>1.11</td>
+<td>1.09</td>
+<td>1.11</td>
+</tr>
+<tr>
+<td>0.5–&lt;1</td>
+<td>0.88</td>
+<td>1.04</td>
+<td>1.01</td>
+</tr>
+<tr>
+<td>Full year</td>
+<td>–</td>
+<td>0.84</td>
+<td>0.84</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>It is not caused by the split records from step 1.</strong>
+It is just as clear in single-record policies, and it survives merging
+the pieces back into one record.</li>
+<li><strong>So it is a real “time on cover” effect.</strong> Policies on
+the books for only part of the year claim more per month of cover.
+Plausible reasons are new business and mid-term cancellations, for
+example after a claim, but the data cannot separate them.</li>
+<li><strong>Short records have a different mix.</strong> 32% of records
+under 0.25 years have a vehicle aged 0–1, against 22% of longer records.
+So leaving the effect out could distort the vehicle-age and brand
+multipliers. That is why it matters for a rating plan quoted per full
+year.</li>
+</ul>
+<p><strong>Candidates</strong> (plain GLMs, same 10 folds; test deviance
+on the untouched test set):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Option</th>
+<th>Parameters</th>
+<th>CV deviance vs step 7</th>
+<th>Folds better</th>
+<th>Test deviance vs step 7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>+ log-exposure slope</strong></td>
+<td><strong>20</strong></td>
+<td><strong>−55.3</strong></td>
+<td><strong>9 of 10</strong></td>
+<td><strong>−8.6</strong></td>
+</tr>
+<tr>
+<td>+ log-exposure spline (3 df)</td>
+<td>22</td>
+<td>−56.5</td>
+<td>9 of 10</td>
+<td>−9.6</td>
+</tr>
+<tr>
+<td>+ exposure bands (5)</td>
+<td>23</td>
+<td>−50.2</td>
+<td>8 of 10</td>
+<td>−5.0</td>
+</tr>
+<tr>
+<td>Brand B12 / B11 / Other</td>
+<td>20</td>
+<td>−8.1</td>
+<td>7 of 10</td>
+<td>+0.6</td>
+</tr>
+<tr>
+<td>+ log-exposure slope and brand B11</td>
+<td>21</td>
+<td>−63.2</td>
+<td>9 of 10</td>
+<td>−7.9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision: add a log-exposure term, fitted but not
+charged.</strong> - <strong>Why the slope.</strong> It gives almost all
+of the gain (−55 CV, −8.6 test) for one parameter. The spline adds only
+1 more CV point for 2 more parameters. - <strong>What it means.</strong>
+Its coefficient is −0.23 (p &lt; 0.001), so expected claims grow as
+exposure to the power 0.77, not 1. Half a year of cover carries 0.59 of
+a year’s expected claims, and three months carries 0.34, not 0.25. -
+<strong>Fitted, not charged.</strong> The term is in the model so the
+rating factors are estimated cleanly. The tariff is the model’s
+prediction for a full year of cover (exposure = 1), where the term is
+zero. - <strong>Brand B11 rejected.</strong> Its CV gain (−8.1) does not
+appear on the test set (+0.6), and it makes the combined model worse on
+test (−7.9 against −8.6). B11 was picked out by looking at the training
+residuals, which is the same selection effect the nested CV caught in
+step 3. With 77 claims, it is noted as a watch item, not a rating
+factor.</p>
+<p><strong>What changed in the model</strong> - <strong>The multipliers
+barely move.</strong> The largest change is brand Other vs B12 at +4.2%
+(1.29 → 1.35). Vehicle age moves +2.0% to +2.4%, driver age 56+ +2.4%,
+and everything else under 1.5%. The BonusMalus slopes and Area move
+under 0.5% (figure <code>10_relativity_changes</code>). Rank correlation
+between the old and new full-year prices is 0.995. So the step 7
+multipliers were not materially distorted. The fix confirms them rather
+than overturning them. - <strong>The overall full-year level falls by
+12%</strong> (average full-year frequency 0.083 → 0.073). The step 7
+model blended short and full-year policies into one rate. The fixed
+model says a policyholder covered for the whole year claims about 0.073
+times a year. The overall rate level is set separately in pricing,
+through the base rate and any off-balance adjustment. This finding is
+reported for that decision, not imposed by the model. - <strong>Pricing
+implication.</strong> Short policies claim more than pro-rata. The
+fitted curve (exposure^0.77) supports a short-period premium scale,
+rather than charging strictly pro-rata for policies of less than a
+year.</p>
+<p><strong>Validation</strong> (policies ranked by their full-year
+tariff, so ranking reflects the price, not policy length):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Step 7 GLM</th>
+<th>+ exposure term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameters</td>
+<td>19</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Training deviance</td>
+<td>14,685</td>
+<td>14,628</td>
+</tr>
+<tr>
+<td>Test deviance</td>
+<td>3,823.0</td>
+<td><strong>3,814.4</strong></td>
+</tr>
+<tr>
+<td>Test Gini (ranked by tariff)</td>
+<td>0.185</td>
+<td>0.183</td>
+</tr>
+<tr>
+<td>Residual levels outside 95% limits (of 93; about 5 expected by
+chance)</td>
+<td>7</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The exposure residuals are now flat, with every band within its
+limits (figure <code>10_exposure_residual_before_after</code>).</li>
+<li>The 3 levels still flagged are vehicle age 2 (1.20), density 1k–2k
+(0.88) and brand B11 (1.44). That is fewer than chance alone would
+produce, with no pattern across neighbouring levels.</li>
+<li>Test Gini is unchanged within noise. The fix improves how well
+expected claim counts are predicted (deviance) and how clean the
+multipliers are. It does not change how policies are ranked, as you
+would expect from a rank correlation of 0.995.</li>
+</ul>
+<h2 id="step-10b.-final-simplification-model-evolution-row-5">Step 10b.
+Final simplification (Model Evolution row 5)</h2>
+<p>Script: <code>R/10b_simplify.R</code>. Tables:
+<code>10b_simplify_candidates.csv</code>,
+<code>10b_glm_final_coefficients.csv</code>,
+<code>10b_price_movement.csv</code>. Validation suite in
+<code>glm_final/</code>. The chosen specification is saved in
+<code>data/final_spec.rds</code> and the model in
+<code>data/glm_final.rds</code>.</p>
+<p><strong>Why.</strong> A first bootstrap of the step 10 model and its
+rating plan raised two review points: - <strong>BonusMalus.</strong> The
+free middle slope (−0.3% a point, 95% −1.2% to +0.5%) made a worse
+record slightly cheaper between 65 and 90 (1.83 → 1.69). A rating plan
+like that is hard to defend. - <strong>Vehicle power.</strong> Levels 5
+to 9 had uncertain, erratic multipliers: 8 was below the base, and 5 and
+8 flipped direction in about 35% of refits.</p>
+<p><strong>Rule, fixed before the results were seen.</strong> Among the
+options, take the one with the fewest parameters whose CV deviance is
+within 5 points of the best option; on ties, take the lower CV.</p>
+<p><strong>1. BonusMalus: flat middle segment.</strong> Written as
+min(BonusMalus, 65) plus a hinge at 90, the curve rises from 50 to 65,
+is flat from 65 to 90, and climbs above 90.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Parameters</th>
+<th>CV deviance</th>
+<th>Test deviance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Middle slope free (step 10)</td>
+<td>20</td>
+<td>14,674.2</td>
+<td>3,814.4</td>
+</tr>
+<tr>
+<td><strong>Flat 65-90</strong></td>
+<td><strong>19</strong></td>
+<td><strong>14,671.0</strong></td>
+<td>3,815.0</td>
+</tr>
+</tbody>
+</table>
+<p>The flat version is 3.3 points better in CV with one fewer parameter.
+Test deviance is the same within noise (+0.6).</p>
+<p><strong>2. Vehicle power groupings</strong> (with the flat
+BonusMalus):</p>
+<table>
+<thead>
+<tr>
+<th>Grouping</th>
+<th>Parameters</th>
+<th>CV deviance vs best</th>
+<th>Test deviance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 / 5 / 6 / 7 / 8 / 9 / 10+ (step 10)</td>
+<td>19</td>
+<td>+4.2</td>
+<td>3,815.0</td>
+</tr>
+<tr>
+<td>4-5 / 6-7 / 8-9 / 10+</td>
+<td>16</td>
+<td>+0.1</td>
+<td>3,812.4</td>
+</tr>
+<tr>
+<td>4-5 / 6-9 / 10+</td>
+<td>15</td>
+<td>best (14,666.8)</td>
+<td>3,812.4</td>
+</tr>
+<tr>
+<td>4 / 5-9 / 10+</td>
+<td>15</td>
+<td>+1.5</td>
+<td>3,812.9</td>
+</tr>
+<tr>
+<td>4-6 / 7-9 / 10+</td>
+<td>15</td>
+<td>+2.2</td>
+<td>3,813.7</td>
+</tr>
+<tr>
+<td><strong>4-9 / 10+</strong></td>
+<td><strong>14</strong></td>
+<td><strong>+1.3</strong></td>
+<td><strong>3,813.5</strong></td>
+</tr>
+<tr>
+<td>Left out</td>
+<td>13</td>
+<td>+4.5</td>
+<td>3,816.0</td>
+</tr>
+</tbody>
+</table>
+<p>Every grouping beats keeping all seven levels. The detail in powers 5
+to 9 was noise.</p>
+<p><strong>Decision: vehicle power 4-9 / 10+.</strong> This is a
+deliberate exception to the rule, recorded here. Applied mechanically,
+the rule picks “Left out”, which removes vehicle power entirely: it is
+4.5 from the best, just inside the threshold. We kept the factor and
+applied the rule among the groupings that keep it. The simplest of those
+within the threshold is 4-9 / 10+. The reasons: 1. The agreed change was
+to simplify vehicle power, not to remove a rating factor. 2. The 10+
+effect is consistent: above 1 in 98.6% of refits in the first bootstrap,
+97% in the final one, and p = 0.03 now. 3. Removing a standard rating
+factor is a business decision that needs more than a near-tie in CV. 4.
+Keeping the factor moves current prices less.</p>
+<p><strong>The final model.</strong> It has 14 parameters, against 20 in
+step 10. - <strong>New multipliers:</strong> vehicle power 10+ is 1.16
+(95% 1.01 to 1.34). BonusMalus rises +3.9% a point from 50 to 65, stays
+flat at 1.77 from 65 to 90, then climbs +3.9% a point. -
+<strong>Everything else is within 1% to 3% of step 10.</strong> For
+example, brand Other is 1.36, driver age 24-35 is 0.62, and Area is
++14.7% a step. - <strong>Price movement against step 10</strong>
+(full-year, test policies): median +0.2%, 90% of policies between −7.6%
+and +10.0%, 54% within 5%, rank correlation 0.988. -
+<strong>Residuals:</strong> the same 3 isolated levels as step 10
+(vehicle age 2, density 1k–2k, brand B11), fewer than the about 5
+expected by chance.</p>
+<h3 id="model-evolution-table">Model Evolution table</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Row</th>
+<th>Step</th>
+<th>Change</th>
+<th>Parameters</th>
+<th>CV deviance</th>
+<th>Test deviance</th>
+<th>Test Gini</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Base GLM</td>
+<td>Main effects, BonusMalus straight</td>
+<td>17</td>
+<td>14,760.0</td>
+<td>3,832.5</td>
+<td>0.179</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Feature search</td>
+<td>BonusMalus hinges at 65 and 90</td>
+<td>19</td>
+<td>14,729.6</td>
+<td>3,823.0</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Elastic net</td>
+<td>All 21 interaction pairs offered, none kept</td>
+<td>19</td>
+<td>14,729.6</td>
+<td>3,823.0</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Residual fix</td>
+<td>Log-exposure term, fitted not charged</td>
+<td>20</td>
+<td>14,674.2</td>
+<td>3,814.4</td>
+<td>0.183</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Final simplification</strong></td>
+<td><strong>Flat BonusMalus 65-90, vehicle power 4-9 / 10+</strong></td>
+<td><strong>14</strong></td>
+<td><strong>14,668.1</strong></td>
+<td><strong>3,813.5</strong></td>
+<td><strong>0.187</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The final model is the best on all three measures and has the fewest
+parameters since the base GLM.</p>
+<h2 id="step-11.-bootstrap-stability-of-the-final-glm">Step 11.
+Bootstrap stability of the final GLM</h2>
+<p>Script: <code>R/11_bootstrap.R</code>. Tables:
+<code>11_bootstrap_relativities.csv</code>,
+<code>11_bootstrap_bm_slopes.csv</code>,
+<code>11_bootstrap_bonusmalus.csv</code>,
+<code>11_bootstrap_price_stability.csv</code>. Figures:
+<code>11_bootstrap_relativities.png</code>,
+<code>11_bootstrap_bonusmalus.png</code>,
+<code>11_bootstrap_price_stability.png</code>. The 500 refits are saved
+in <code>data/bootstrap_coefs.rds</code>.</p>
+<p><strong>Method.</strong> - 500 bootstrap samples of the training
+data, each the same size as the original. - Whole policy groups are
+drawn with replacement, so the pieces of a split policy stay together,
+as in the train/test split and the CV folds. - The final model (step
+10b, 14 parameters) is refitted on each sample. The 500 refits took
+about 3 minutes. - For every refit we record each multiplier, the
+BonusMalus curve, and the full-year price of every test policy.</p>
+<p>(A first run of this step on the step 10 model raised the two review
+points that step 10b resolved. The numbers below are for the final
+model.)</p>
+<p><strong>1. The overdispersion correction is the right size.</strong>
+The bootstrap standard errors match the quasi-Poisson ones (median ratio
+1.01; range 0.96 to 1.05). The bootstrap and model-based 95% limits are
+almost identical (figure <code>11_bootstrap_relativities</code>). This
+independently confirms the step 5 decision. The bootstrap makes no
+Poisson assumption at all, yet it gives the same uncertainty as the
+overdispersion correction. For the final model φ is 1.15, lower than the
+1.45 measured on the step 5 model. Step 5 traced most of the extra
+variation to short policies, and the time-on-cover term now models
+them.</p>
+<p><strong>2. How stable each multiplier is.</strong> “Same side of 1”
+is the share of the 500 refits where the multiplier stays on the same
+side of 1.0 as the fitted value.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stability</th>
+<th>Multipliers</th>
+<th>Same side of 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rock solid</strong></td>
+<td>BonusMalus (both slopes), Area (1.15 a step), brand Other vs B12
+(1.36), driver age 24-35 (0.62), vehicle age 15+ (0.71), log-exposure
+term</td>
+<td>100%</td>
+</tr>
+<tr>
+<td><strong>Stable</strong></td>
+<td>Vehicle age 5-9 (1.14), driver age 56+ (0.89), vehicle power 10+
+(1.16)</td>
+<td>97% to 98%</td>
+</tr>
+<tr>
+<td><strong>Mostly stable</strong></td>
+<td>Regular fuel (0.93), vehicle age 10-14 (0.90)</td>
+<td>92% to 94%</td>
+</tr>
+<tr>
+<td><strong>Uncertain direction</strong></td>
+<td>Driver age 18-23 (1.14)</td>
+<td>86%</td>
+</tr>
+</tbody>
+</table>
+<p>No multiplier is now indistinguishable from 1. Before step 10b,
+vehicle power 5 and 8 fell on the other side of 1 in about 35% of
+refits.</p>
+<p><strong>3. The BonusMalus shape is real.</strong> Across the refits,
+the slope is: - 50 to 65: +3.8% a point (95%: 3.1% to 4.7%), positive in
+every refit - 65 to 90: flat by construction (step 10b) - above 90:
++3.8% a point (2.8% to 4.7%), positive in every refit</p>
+<p>The curve keeps its shape in every refit (figure
+<code>11_bootstrap_bonusmalus</code>). Its widest band is at the top: at
+125 the relativity is 6.6, with 95% limits of 4.8 to 8.7, because so few
+policies are above 100.</p>
+<p><strong>4. How much a policy’s price moves.</strong> -
+<strong>Overall level:</strong> the average full-year price moves by
+2.8% between refits (coefficient of variation). Pricing sets this level
+separately, through the base rate. - <strong>Relative prices:</strong>
+each policy’s price relative to the portfolio average moves by a median
+of 6.7%; 90% of policies are under 9.4%. For the step 10 model these
+were 8.7% and 11.3%. Grouping vehicle power removed about a quarter of
+the price noise. - <strong>Thin segments:</strong> policies with
+BonusMalus above 100 move by 13.1%, and drivers aged 18-23 by 12.0%.</p>
+<p><strong>What this means</strong> 1. <strong>The rating plan is
+stable.</strong> BonusMalus, Area, brand, the 24-35 driver discount and
+the old-vehicle discount barely move under resampling. Vehicle power 10+
+is now clearly above the base. 2. <strong>The simplification paid
+off.</strong> The final model has fewer parameters, fits slightly better
+in CV and on test, and its prices are steadier. 3. <strong>Thin segments
+carry more price uncertainty</strong> (high BonusMalus, young drivers).
+That is expected, and it is a reason to apply credibility or judgement
+before using their multipliers in full. The 18-23 multiplier in
+particular rests on 302 test policies and has wide limits (0.92 to
+1.47). 4. <strong>Uncertainty is reported, not hidden.</strong> The
+model-based limits used throughout the notes are confirmed by a method
+that does not rely on the model’s distributional assumptions.</p>
+<h2 id="step-12.-dashboard-assets-and-the-rating-plan">Step 12.
+Dashboard assets and the rating plan</h2>
+<p>Scripts: - <code>R/12a_refresh_validation.R</code> re-runs the
+validation suite for every registered model from its saved predictions,
+after the suite was extended to save its Lorenz and QQ data. -
+<code>R/12_dashboard_assets.R</code> writes
+<code>dashboard/assets/</code> (190 KB in total).</p>
+<p>The dashboard reads only these files. It loads no raw data and no
+CASdatasets, and it refits no models.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eda.rds</code></td>
+<td>Portfolio profile, split summary, caps, all one-way tables, exposure
+histogram, correlations, the two bivariate tables, brand credibility,
+the five decisions with their reasons and CV scores</td>
+</tr>
+<tr>
+<td><code>final_glm.rds</code></td>
+<td>Rating plan, coefficients, bootstrap limits, BonusMalus curve with
+bootstrap band, time-on-cover curve, price stability, step 7/8/10/10b
+evidence, price movement, Model Evolution table</td>
+</tr>
+<tr>
+<td><code>models/&lt;slug&gt;.rds</code></td>
+<td>One bundle per registered model (5 so far) with an identical
+structure: metrics, deciles, ventiles, Lorenz, QQ, residuals vs
+prediction, residuals by variable</td>
+</tr>
+<tr>
+<td><code>models_index.rds</code>, <code>manifest.rds</code></td>
+<td>The list of models and their roles (<code>glm_final</code> is
+“final”, the rest “evolution”); build date and file list</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Registry pattern.</strong> A new model (for example a Stage 2
+GBM) is added by running <code>validate_model()</code> and then
+re-running <code>12_dashboard_assets.R</code>. Its bundle has the same
+structure, so the dashboard can show it without new loading code.</p>
+<p><strong>The rating plan</strong>
+(<code>outputs/tables/12_rating_plan.csv</code>). This is the final GLM
+written as a base rate × multipliers, priced at a full year of cover. It
+reproduces the model’s full-year prediction for all 15,847 test policies
+to 10⁻¹⁵.</p>
+<ul>
+<li><strong>Base rate:</strong> 0.0359 claims a year, for vehicle power
+4-9, vehicle age 0-4, driver age 36-55, BonusMalus 50, brand B12,
+Diesel, Area A.</li>
+<li><strong>Multipliers:</strong></li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Multipliers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vehicle power</td>
+<td>10+: 1.16</td>
+</tr>
+<tr>
+<td>Vehicle age</td>
+<td>5-9: 1.14, 10-14: 0.90, 15+: 0.71</td>
+</tr>
+<tr>
+<td>Driver age</td>
+<td>18-23: 1.14, 24-35: 0.62, 56+: 0.89</td>
+</tr>
+<tr>
+<td>BonusMalus</td>
+<td>55: 1.21, 60: 1.46, 65 to 90: 1.77 (flat), 100: 2.58, 110: 3.76,
+125: 6.61</td>
+</tr>
+<tr>
+<td>Brand</td>
+<td>Other: 1.36</td>
+</tr>
+<tr>
+<td>Fuel</td>
+<td>Regular: 0.93</td>
+</tr>
+<tr>
+<td>Area</td>
+<td>B: 1.15, C: 1.31, D: 1.51, E: 1.73</td>
+</tr>
+</tbody>
+</table>
+<p>The plan never charges a better record more than a worse one:
+BonusMalus rises, holds, then rises again.</p>
+<p><strong>Worked example.</strong> A 28-year-old at BonusMalus 50, in
+Area C, driving a 7-year-old brand B2 car with power 6 on Regular
+fuel:</p>
+<blockquote>
+<p>0.0359 × 1.00 (power 4-9) × 1.14 (age 5-9) × 0.62 (driver 24-35) ×
+1.00 (BM 50) × 1.36 (Other) × 0.93 (Regular) × 1.31 (Area C) ≈
+<strong>0.042 claims a year</strong>.</p>
+</blockquote>
+<p><strong>Review points.</strong> The two points raised by the first
+bootstrap (the BonusMalus dip between 65 and 90, and the noisy vehicle
+power levels) were resolved in step 10b. What remains for judgement is
+the thin segments: young drivers and BonusMalus above 100 have wide
+limits.</p>
+<h2 id="step-13.-shiny-dashboard-v1">Step 13. Shiny dashboard v1</h2>
+<p>Folder: <code>dashboard/</code> (252 KB including assets). Deploy
+script: <code>R/13_deploy_dashboard.R</code>.</p>
+<p>The app reads only <code>dashboard/assets/</code>. It loads no raw
+data or CASdatasets, and it fits no models. It uses shiny, bslib, plotly
+and DT.</p>
+<p><strong>Code layout.</strong> Shiny loads the files in
+<code>dashboard/R/</code> in name order:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01_utils.R</code></td>
+<td>Colours, number formats, plotly styling, tables, KPI tiles</td>
+</tr>
+<tr>
+<td><code>02_registry.R</code></td>
+<td>Loads the assets; decides which models get a tab</td>
+</tr>
+<tr>
+<td><code>03_charts.R</code></td>
+<td>Plotly chart builders, one per chart type, each taking a saved
+table</td>
+</tr>
+<tr>
+<td><code>04_mod_eda.R</code></td>
+<td>EDA tab</td>
+</tr>
+<tr>
+<td><code>05_mod_model.R</code></td>
+<td>Generic model tab: KPI tiles, model card, metrics, validation suite,
+residuals</td>
+</tr>
+<tr>
+<td><code>06_mod_glm.R</code></td>
+<td>Final-GLM panels: relativities, rating plan and calculator,
+stability, Model Evolution</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tabs.</strong> - <strong>EDA:</strong> - <em>Portfolio:</em>
+profile, split, caps, exposure and split policies. -
+<em>Univariate:</em> one-way frequency with 95% limits and exposure for
+9 variables. - <em>Bivariate:</em> driver age × BonusMalus, vehicle age
+× brand, and a correlation heatmap (Spearman or Pearson, table view
+underneath). - <em>Credibility:</em> the classical credibility factor Z
+for every level, for both the raw EDA levels and the model’s rating
+levels. Full credibility needs 1,082 claims (90% chance of being within
+5%), and Z = √(claims / 1,082) below that. 27 of 87 raw levels have Z
+under 0.3, against 2 of the model’s 24 levels (BonusMalus 101-125 and
+Area A, both on fitted slopes). Grouping and banding are what make the
+rating levels credible. The tab also has brand relativities with limits,
+and both two-way tables with Z and thin-cell flags. - <em>Feature
+decisions:</em> the five decisions with CV evidence and the age effect
+with and without BonusMalus. - <strong>Final GLM:</strong> - KPI tiles.
+- <em>Model card</em> and metrics. - <em>Relativities:</em> each factor
+with model and bootstrap limits; the BonusMalus curve; time on cover. -
+<em>Rating plan:</em> calculator, full plan, CSV download. -
+<em>Validation:</em> decile lift, loss ratio by decile, ventiles,
+Lorenz. - <em>Residuals:</em> QQ, residuals against prediction,
+residuals by variable. - <em>Stability:</em> bootstrap. - <em>Model
+evolution:</em> the table, a chart, the evidence for each step, and
+diagnostics for any registered model.</p>
+<p><strong>Registry pattern.</strong> <code>models_index.rds</code>
+gives each model a role: - A model with role <code>final</code> or
+<code>challenger</code> gets its own tab, built by the same generic
+code. - <code>evolution</code> models can be viewed inside the Model
+evolution panel.</p>
+<p>To add a Stage 2 model, take four steps: 1. Run
+<code>validate_model()</code>. 2. Add its card in
+<code>12_dashboard_assets.R</code> and set its role to
+<code>challenger</code>, with a tab label such as “Model A”. 3. Re-run
+the assets script. 4. Optionally, add model-specific panels to
+<code>EXTRAS</code> in <code>02_registry.R</code>.</p>
+<p>No existing code changes.</p>
+<p><strong>Checks.</strong> - Every output of every module was rendered
+with <code>shiny::testServer</code> for all 5 models, with no errors. -
+Every tab was screenshotted in a headless browser and inspected. - The
+calculator’s defaults reproduce the worked example (0.0420), and
+out-of-range inputs are clamped to the plan’s limits.</p>
+<h2 id="step-14.-stage-1-memo">Step 14. Stage 1 memo</h2>
+<p>Source <code>memo/Stage1_Memo.md</code>, print style
+<code>memo/memo.css</code>, built by <code>R/14_render_memo.R</code>
+(pandoc → self-contained HTML → A4 PDF through headless Edge via
+chromote, with page numbers). Output: <code>memo/Stage1_Memo.pdf</code>
+(19 pages) and <code>memo/Stage1_Memo.html</code>.</p>
+<p>Every number in the memo was checked against
+<code>outputs/tables/</code>. One check was new while writing it: the
+top test ventile of <code>glm_final</code> has A/E 0.74 (limits 0.55 to
+0.96), against 1.00 for the same ventile on training. 50% of its test
+policies have BonusMalus above 90 and 27% are aged 18-23. Recorded in
+the memo as the main open validation point and a Stage 2 question.
+Ventile 12 (A/E 1.55, limits 1.12 to 2.09) is the other ventile outside
+its limits; 2 of 20 against about 1 expected.</p>
+<h2 id="step-15.-repository">Step 15. Repository</h2>
+<p><code>README.md</code> (region, dashboard URL, memo, Model Evolution
+table, how to reproduce), <code>.gitignore</code>,
+<code>R/00_run_all.R</code> and <code>Capstone_PACA.Rproj</code>.</p>
+<ul>
+<li><strong><code>R/00_run_all.R</code></strong> runs steps 01 to 12 in
+order, each in its own <code>Rscript</code> session, and stops at the
+first failure. With <code>--docs</code> it also builds the memo and
+notes.</li>
+<li><strong><code>.gitignore</code></strong> excludes <code>data/</code>
+(93 MB, rebuilt by the scripts),
+<code>.Rhistory</code>/<code>.RData</code>/<code>.Renviron</code>, the
+<code>rsconnect/</code> deployment record and the memo HTML
+intermediate.</li>
+<li><strong>What gets committed:</strong> 249 files, 12.6 MB.</li>
+<li><strong>Scripts 13 and 14</strong> now use the current folder when
+it is the project, so they work from a fresh clone.</li>
+<li><strong>Credentials:</strong> a scan of every text file in the
+project found none.</li>
+</ul>
+</body>
+</html>
