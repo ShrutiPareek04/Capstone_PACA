@@ -1,0 +1,21 @@
+# R and RStudio session files (.Rhistory can hold anything typed in the Console, including tokens)
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+
+# Data and fitted models: rebuilt from CASdatasets by the scripts (R/00_run_all.R), and too large for GitHub
+data/
+
+# shinyapps.io deployment record (account details); deploy() recreates it
+rsconnect/
+dashboard/rsconnect/
+
+# Build intermediate: the memo is submitted as the PDF
+memo/Stage1_Memo.html
+
+# Operating system files
+Thumbs.db
+desktop.ini
+.DS_Store
