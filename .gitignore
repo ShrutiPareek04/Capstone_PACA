@@ -12,8 +12,9 @@ data/
 rsconnect/
 dashboard/rsconnect/
 
-# Build intermediate: the memo is submitted as the PDF
-memo/Stage1_Memo.html
+# Build intermediates: the memos and the report are submitted as PDFs
+memo/*.html
+report/*.html
 
 # Operating system files
 Thumbs.db
