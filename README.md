@@ -6,6 +6,7 @@ Pricing capstone. A motor claim-frequency model built on the French MTPL portfol
 |---|---|
 | **Region assigned** | **Provence-Alpes-Côte d'Azur (R93)**: 79,315 policy records, 35,749 policy-years, 2,985 claims |
 | **Dashboard (Stage 1)** | **<https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>** |
+| **Repository** | <https://github.com/ShrutiPareek04/Capstone_PACA> |
 | **Modelling memo (Stage 1)** | [`memo/Stage1_Memo.pdf`](memo/Stage1_Memo.pdf) |
 | **Status** | Stage 1 (GLM) complete. Stage 2 (machine-learning models and explainability) to follow |
 

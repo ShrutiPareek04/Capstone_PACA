@@ -12,6 +12,7 @@ pagetitle: "Modelling Memo - Stage 1 - PACA (R93)"
 | **Status**     | Stage 1 complete, 20 December 2026. Stage 2 sections will be appended to this memo                 |
 | **Final model**| `glm_final`: Poisson GLM, log link, 14 parameters                                                  |
 | **Dashboard**  | <https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>                                     |
+| **Repository** | <https://github.com/ShrutiPareek04/Capstone_PACA>                                                   |
 | **Code**       | `R/01_data_prep.R` to `R/13_deploy_dashboard.R`; every number below comes from `outputs/tables/`   |
 :::
 
