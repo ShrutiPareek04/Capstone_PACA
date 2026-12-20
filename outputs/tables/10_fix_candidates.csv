@@ -1,0 +1,7 @@
+"option","parameters","cv_deviance","test_deviance","cv_vs_step7","folds_better","test_vs_step7"
+"Step 7 GLM (no fix)",19,14729.5633,3822.9553,0,0,0
+"+ log-exposure slope",20,14674.2334,3814.3916,-55.3299,9,-8.5637
+"+ exposure bands (5)",23,14679.3713,3817.9145,-50.1921,8,-5.0408
+"+ log-exposure spline (3 df)",22,14673.0721,3813.3383,-56.4912,9,-9.617
+"Brand B12 / B11 / Other",20,14721.4394,3823.5573,-8.1239,7,0.6019
+"+ log-exposure slope, brand B12 / B11 / Other",21,14666.3628,3815.0422,-63.2005,9,-7.9132

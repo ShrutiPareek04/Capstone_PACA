@@ -1,0 +1,29 @@
+"decision","option","parameters","AIC","cv_deviance","vs_best"
+"VehAge","Left out",18,19246.4246,14780.909,32.5608
+"VehAge","Straight line",19,19226.3696,14759.6953,11.3471
+"VehAge","Spline",21,19214.7798,14748.3482,0
+"VehAge","Bands 0-1/2-5/6-10/11+",21,19226.671,14760.359,12.0108
+"VehAge","Bands 0-4/5-9/10-14/15+",21,19215.9955,14748.5718,0.2235
+"BonusMalus cap","Linear, cap 100",19,19266.2408,14798.357,50.0088
+"BonusMalus cap","Linear, cap 125",19,19244.8624,14777.4668,29.1185
+"BonusMalus cap","Linear, cap 150",19,19244.3655,14776.9345,28.5863
+"BonusMalus cap","Linear, no cap",19,19245.0594,14777.5058,29.1576
+"BonusMalus cap","Curve, cap 100",21,19231.6687,14765.9853,17.6371
+"BonusMalus cap","Curve, cap 125",21,19214.7798,14748.3482,0
+"BonusMalus cap","Curve, cap 150",21,19226.7693,14759.3813,11.0331
+"BonusMalus cap","Curve, no cap",21,19232.6309,14764.2554,15.9072
+"Brand","Left out",20,19237.0704,14771.8274,30.7136
+"Brand","B12 / Other",21,19214.7798,14748.3482,7.2345
+"Brand","B12 / Core / Higher (hindsight)",22,19209.1983,14741.1137,0
+"Brand","All 11 brands",30,19218.6321,14749.5958,8.482
+"Area or density","Left out",20,19257.9649,14792.2172,43.869
+"Area or density","Area as 1-5",21,19214.7798,14748.3482,0
+"Area or density","Area as factor",24,19216.4385,14749.5629,1.2146
+"Area or density","Log density",21,19219.829,14753.4878,5.1396
+"Area or density","Both",22,19216.3119,14750.0614,1.7132
+"DrivAge","Left out",16,19268.0589,14797.7284,68.1648
+"DrivAge","Straight line",17,19267.1327,14796.2211,66.6576
+"DrivAge","Spline",21,19214.7798,14748.3482,18.7847
+"DrivAge","Seven finer bands",22,19226.3958,14760.7542,31.1907
+"DrivAge","Bands 18-23/24-35/36-55/56+",19,19196.2657,14729.5635,0
+"DrivAge","Same, split again at 70",20,19197.572,14731.0287,1.4651

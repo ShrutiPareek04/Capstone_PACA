@@ -1,0 +1,17 @@
+"term","Poisson","Quasi-Poisson","Negative Binomial"
+"VehPowerCap5",FALSE,FALSE,FALSE
+"VehPowerCap6",FALSE,FALSE,FALSE
+"VehPowerCap7",TRUE,FALSE,TRUE
+"VehPowerCap8",FALSE,FALSE,FALSE
+"VehPowerCap9",FALSE,FALSE,FALSE
+"VehPowerCap10+",TRUE,TRUE,TRUE
+"VehAgeBand5-9",FALSE,FALSE,FALSE
+"VehAgeBand10-14",TRUE,FALSE,FALSE
+"VehAgeBand15+",TRUE,TRUE,TRUE
+"DrivAgeBand18-23",FALSE,FALSE,FALSE
+"DrivAgeBand24-35",TRUE,TRUE,TRUE
+"DrivAgeBand56+",TRUE,TRUE,TRUE
+"BonusMalusCap",TRUE,TRUE,TRUE
+"VehBrandGrpOther",TRUE,TRUE,TRUE
+"VehGasRegular",TRUE,FALSE,TRUE
+"AreaInt",TRUE,TRUE,TRUE

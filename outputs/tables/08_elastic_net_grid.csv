@@ -1,0 +1,21 @@
+"setup","alpha","lambda_rule","lambda","cv_deviance","vs_no_interactions","interaction_columns_kept","pairs_kept","main_columns_kept"
+"Main effects free, interactions penalised",0,"lambda.min",9.7652,14729.5563,-0.007,94,21,18
+"Main effects free, interactions penalised",0,"lambda.1se",9.7652,14729.5563,-0.007,94,21,18
+"Main effects free, interactions penalised",0.25,"lambda.min",0.0059,14730.7874,1.2241,0,0,18
+"Main effects free, interactions penalised",0.25,"lambda.1se",0.0059,14730.7874,1.2241,0,0,18
+"Main effects free, interactions penalised",0.5,"lambda.min",0.0029,14730.9367,1.3734,0,0,18
+"Main effects free, interactions penalised",0.5,"lambda.1se",0.0029,14730.9367,1.3734,0,0,18
+"Main effects free, interactions penalised",0.75,"lambda.min",0.002,14730.9937,1.4304,0,0,18
+"Main effects free, interactions penalised",0.75,"lambda.1se",0.002,14730.9937,1.4304,0,0,18
+"Main effects free, interactions penalised",1,"lambda.min",0.0015,14731.0239,1.4606,0,0,18
+"Main effects free, interactions penalised",1,"lambda.1se",0.0015,14731.0239,1.4606,0,0,18
+"Everything penalised",0,"lambda.min",0.0404,14807.3947,77.8314,94,21,18
+"Everything penalised",0,"lambda.1se",0.5257,14950.3064,220.7431,94,21,18
+"Everything penalised",0.25,"lambda.min",0.0042,14797.4629,67.8996,22,15,8
+"Everything penalised",0.25,"lambda.1se",0.0193,14923.0508,193.4875,6,6,3
+"Everything penalised",0.5,"lambda.min",0.0021,14792.9285,63.3652,21,14,7
+"Everything penalised",0.5,"lambda.1se",0.0096,14913.5252,183.9618,6,6,2
+"Everything penalised",0.75,"lambda.min",0.0014,14790.4961,60.9328,20,14,7
+"Everything penalised",0.75,"lambda.1se",0.0072,14931.7531,202.1898,5,5,2
+"Everything penalised",1,"lambda.min",0.0012,14788.911,59.3477,14,11,7
+"Everything penalised",1,"lambda.1se",0.0048,14908.1741,178.6108,5,5,2

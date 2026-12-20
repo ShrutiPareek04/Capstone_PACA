@@ -1,0 +1,97 @@
+"factor","level","relativity"
+"Base rate (full year)","Vehicle power 4-9, Vehicle age 0-4, Driver age 36-55, BonusMalus 50, Brand B12, Fuel Diesel, Area A",0.0359
+"Vehicle power","4-9",1
+"Vehicle power","10+",1.1634
+"Vehicle age","0-4",1
+"Vehicle age","5-9",1.1379
+"Vehicle age","10-14",0.9043
+"Vehicle age","15+",0.7095
+"Driver age","18-23",1.1388
+"Driver age","24-35",0.6172
+"Driver age","36-55",1
+"Driver age","56+",0.8893
+"BonusMalus","50",1
+"BonusMalus","51",1.0387
+"BonusMalus","52",1.079
+"BonusMalus","53",1.1208
+"BonusMalus","54",1.1642
+"BonusMalus","55",1.2093
+"BonusMalus","56",1.2561
+"BonusMalus","57",1.3047
+"BonusMalus","58",1.3553
+"BonusMalus","59",1.4078
+"BonusMalus","60",1.4623
+"BonusMalus","61",1.5189
+"BonusMalus","62",1.5778
+"BonusMalus","63",1.6389
+"BonusMalus","64",1.7024
+"BonusMalus","65",1.7683
+"BonusMalus","66",1.7683
+"BonusMalus","67",1.7683
+"BonusMalus","68",1.7683
+"BonusMalus","69",1.7683
+"BonusMalus","70",1.7683
+"BonusMalus","71",1.7683
+"BonusMalus","72",1.7683
+"BonusMalus","73",1.7683
+"BonusMalus","74",1.7683
+"BonusMalus","75",1.7683
+"BonusMalus","76",1.7683
+"BonusMalus","77",1.7683
+"BonusMalus","78",1.7683
+"BonusMalus","79",1.7683
+"BonusMalus","80",1.7683
+"BonusMalus","81",1.7683
+"BonusMalus","82",1.7683
+"BonusMalus","83",1.7683
+"BonusMalus","84",1.7683
+"BonusMalus","85",1.7683
+"BonusMalus","86",1.7683
+"BonusMalus","87",1.7683
+"BonusMalus","88",1.7683
+"BonusMalus","89",1.7683
+"BonusMalus","90",1.7683
+"BonusMalus","91",1.8362
+"BonusMalus","92",1.9066
+"BonusMalus","93",1.9798
+"BonusMalus","94",2.0558
+"BonusMalus","95",2.1348
+"BonusMalus","96",2.2167
+"BonusMalus","97",2.3018
+"BonusMalus","98",2.3902
+"BonusMalus","99",2.4819
+"BonusMalus","100",2.5772
+"BonusMalus","101",2.6761
+"BonusMalus","102",2.7788
+"BonusMalus","103",2.8855
+"BonusMalus","104",2.9963
+"BonusMalus","105",3.1113
+"BonusMalus","106",3.2307
+"BonusMalus","107",3.3547
+"BonusMalus","108",3.4835
+"BonusMalus","109",3.6172
+"BonusMalus","110",3.7561
+"BonusMalus","111",3.9003
+"BonusMalus","112",4.05
+"BonusMalus","113",4.2054
+"BonusMalus","114",4.3669
+"BonusMalus","115",4.5345
+"BonusMalus","116",4.7086
+"BonusMalus","117",4.8893
+"BonusMalus","118",5.077
+"BonusMalus","119",5.2719
+"BonusMalus","120",5.4743
+"BonusMalus","121",5.6844
+"BonusMalus","122",5.9026
+"BonusMalus","123",6.1292
+"BonusMalus","124",6.3645
+"BonusMalus","125",6.6088
+"Brand","B12",1
+"Brand","Other",1.3644
+"Fuel","Diesel",1
+"Fuel","Regular",0.9293
+"Area","A",1
+"Area","B",1.1466
+"Area","C",1.3147
+"Area","D",1.5075
+"Area","E",1.7285

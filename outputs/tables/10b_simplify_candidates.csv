@@ -1,0 +1,10 @@
+"stage","option","parameters","cv_deviance","test_deviance","vs_best","within_tie","folds_better_than_step10","cv_vs_step10","test_vs_step10","rule_pick","chosen"
+"BonusMalus","Hinges at 65 and 90, middle slope free (step 10)",20,14674.2334,3814.3916,NA,NA,NA,NA,NA,NA,NA
+"BonusMalus","Rise to 65, flat 65-90, climb above 90",19,14670.9542,3815.019,NA,NA,NA,NA,NA,NA,NA
+"Vehicle power","4 / 5 / 6 / 7 / 8 / 9 / 10+ (step 10)",19,14670.9542,3815.019,4.162,TRUE,0,0,0,FALSE,FALSE
+"Vehicle power","4-5 / 6-7 / 8-9 / 10+",16,14666.899,3812.4405,0.1067,TRUE,7,-4.0552,-2.5785,FALSE,FALSE
+"Vehicle power","4-5 / 6-9 / 10+",15,14666.7922,3812.435,0,TRUE,4,-4.162,-2.584,FALSE,FALSE
+"Vehicle power","4 / 5-9 / 10+",15,14668.3313,3812.9416,1.5391,TRUE,6,-2.6229,-2.0774,FALSE,FALSE
+"Vehicle power","4-6 / 7-9 / 10+",15,14669.0285,3813.6606,2.2362,TRUE,5,-1.9257,-1.3584,FALSE,FALSE
+"Vehicle power","4-9 / 10+",14,14668.0708,3813.454,1.2786,TRUE,5,-2.8834,-1.565,FALSE,TRUE
+"Vehicle power","Left out",13,14671.3228,3816.0479,4.5306,TRUE,5,0.3686,1.0289,TRUE,FALSE

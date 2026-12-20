@@ -1,0 +1,6 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"glm_base","Base GLM (main effects)","1. Main effects only",17,14719.8026,3832.5063,0.2281,0.1787,592.9333,620,1.0456
+"glm_fe","GLM + BonusMalus hinges","2. Automated feature search: BonusMalus hinges at 65 and 90",19,14684.8681,3822.9553,0.2363,0.1854,591.1433,620,1.0488
+"enet","Elastic net, all pairs offered","3. Elastic net with pairwise interactions: none kept",19,14684.8682,3822.9572,0.2363,0.1853,591.1428,620,1.0488
+"glm_fix","GLM + exposure adjustment","4. Residual-driven fix: log-exposure term (fitted, not charged)",20,14628.4517,3814.3916,0.2351,0.1835,590.8531,620,1.0493
+"glm_final","Final GLM (simplified)","5. Final simplification: flat BonusMalus 65-90, vehicle power 4-9 / 10+",14,14635.7388,3813.454,0.2314,0.1872,591.2206,620,1.0487

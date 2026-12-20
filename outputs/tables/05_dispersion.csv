@@ -1,0 +1,6 @@
+"measure","value"
+"Pearson dispersion (phi) from Poisson fit",1.4492
+"Negative Binomial theta",0.5815
+"theta standard error",0.0725
+"Quasi-Poisson SE inflation, sqrt(phi)",1.2038
+"Max abs difference in predicted test frequency, NB vs Poisson (%)",3.5572

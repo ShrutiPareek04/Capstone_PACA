@@ -1,0 +1,16 @@
+"view","band","records","exposure","actual","expected","ae","lo","hi"
+"Pieces of split policies","Full year",5,5,0,0.32,0,0,11.5278
+"Pieces of split policies","0-0.1",5297,263.5409,33,18.7789,1.7573,1.2096,2.4679
+"Pieces of split policies","0.1-0.25",4200,725.38,68,51.3158,1.3251,1.029,1.6799
+"Pieces of split policies","0.25-0.5",4923,1856.39,141,126.9746,1.1105,0.9347,1.3096
+"Pieces of split policies","0.5-<1",6151,4387.62,249,283.4504,0.8785,0.7727,0.9946
+"Single-record policies","Full year",8869,8869,610,727.7093,0.8382,0.773,0.9075
+"Single-record policies","0-0.1",9508,659.9004,87,62.0753,1.4015,1.1226,1.7288
+"Single-record policies","0.1-0.25",5516,1046.96,121,98.554,1.2278,1.0188,1.467
+"Single-record policies","0.25-0.5",10331,4341.86,455,417.5179,1.0898,0.9919,1.1947
+"Single-record policies","0.5-<1",8668,6450.5,601,578.3038,1.0392,0.9578,1.1258
+"Split policies merged back","Full year",9136,9148.8925,628,744.8914,0.8431,0.7784,0.9117
+"Split policies merged back","0-0.1",9688,672.5259,91,63.0223,1.4439,1.1626,1.7728
+"Split policies merged back","0.1-0.25",6116,1156.1629,134,106.965,1.2527,1.0496,1.4837
+"Split policies merged back","0.25-0.5",11533,4802.2957,505,453.4577,1.1137,1.0186,1.2152
+"Split policies merged back","0.5-<1",16005,12826.2743,1007,996.6636,1.0104,0.9489,1.0748

@@ -1,0 +1,3 @@
+"model","parameters","train_deviance","cv_deviance","test_deviance"
+"Step 7 GLM (no interactions)",19,14684.8681,14729.5633,3822.9553
+"GLM with all 94 interaction columns, unpenalised",113,14591.24,14875.6819,3856.0306

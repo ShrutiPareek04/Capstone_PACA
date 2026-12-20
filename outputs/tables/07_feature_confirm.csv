@@ -1,0 +1,10 @@
+"variable","option","parameters","AIC","cv_deviance","vs_base","folds_better_than_base","vs_best"
+"BonusMalus","Straight line (base GLM)",17,19227.8864,14759.9991,0,0,30.4358
+"BonusMalus","Spline, 5 df (search winner)",21,19199.8658,14735.2779,-24.7211,7,5.7146
+"BonusMalus","Hinges at 65, 90, 110, 120 (lasso set)",21,19199.2886,14733.669,-26.3301,7,4.1057
+"BonusMalus","Hinges at 65 and 90",19,19196.9519,14729.5633,-30.4358,7,0
+"BonusMalus","Above-50 flag + hinge at 90",18,19211.2692,14741.6676,-18.3314,6,12.1043
+"BonusMalus","Above-50 flag + line + hinge at 90",19,19200.8265,14734.6396,-25.3594,7,5.0763
+"Vehicle age","Bands 0-4/5-9/10-14/15+ (base GLM)",17,19227.8864,14759.9991,0,0,4.6627
+"Vehicle age","Bands 0-4/5-9/10-14/15-19/20+",18,19226.3973,14758.6833,-1.3157,6,3.347
+"Vehicle age","Spline, 3 df",17,19223.5601,14755.3363,-4.6627,5,0

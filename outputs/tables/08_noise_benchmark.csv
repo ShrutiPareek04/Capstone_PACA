@@ -1,0 +1,4 @@
+"model","training_deviance","cv_deviance","test_deviance"
+"Step 7 GLM, no extra columns",14684.8681,14729.5633,3822.9553
+"+ 94 columns of random numbers",14567.0885,14843.1194,3865.8148
+"+ 94 real interaction columns",14591.24,14875.6819,3856.0306

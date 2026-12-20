@@ -1,0 +1,148 @@
+"variable","shape","term","coef"
+"BonusMalus","Current (base GLM)","lin",0.0208
+"BonusMalus","Straight line","lin",0.0208
+"BonusMalus","Polynomial (3)","p1",74.5443
+"BonusMalus","Polynomial (3)","p2",-11.8626
+"BonusMalus","Polynomial (3)","p3",19.4722
+"BonusMalus","Spline (5 df)","s2",0.6158
+"BonusMalus","Spline (5 df)","s4",1.6593
+"BonusMalus","Spline (5 df)","s5",1.5239
+"BonusMalus","Fine bins","[(54,59]]",0.4599
+"BonusMalus","Fine bins","[(59,64]]",0.4894
+"BonusMalus","Fine bins","[(64,69]]",0.5999
+"BonusMalus","Fine bins","[(69,74]]",0.5399
+"BonusMalus","Fine bins","[(74,79]]",0.6208
+"BonusMalus","Fine bins","[(79,84]]",0.5965
+"BonusMalus","Fine bins","[(84,89]]",0.5477
+"BonusMalus","Fine bins","[(89,94]]",0.4795
+"BonusMalus","Fine bins","[(94,99]]",0.9506
+"BonusMalus","Fine bins","[(99,112]]",1.0474
+"BonusMalus","Fine bins","[(112,125]]",1.7435
+"BonusMalus","Lasso steps",">=55",0.4544
+"BonusMalus","Lasso steps",">=60",0.0275
+"BonusMalus","Lasso steps",">=65",0.0776
+"BonusMalus","Lasso steps",">=95",0.3597
+"BonusMalus","Lasso steps",">=105",0.4349
+"BonusMalus","Lasso steps",">=110",0.0848
+"BonusMalus","Lasso steps",">=115",0.0667
+"BonusMalus","Lasso steps",">=120",0.4161
+"BonusMalus","Lasso hinges","lin",0.0358
+"BonusMalus","Lasso hinges","h60",0
+"BonusMalus","Lasso hinges","h65",-0.0322
+"BonusMalus","Lasso hinges","h90",0.0319
+"BonusMalus","Lasso hinges","h110",-0.0072
+"BonusMalus","Lasso hinges","h120",0.0373
+"Driver age","Current (base GLM)","[18-23]",0.0682
+"Driver age","Current (base GLM)","[24-35]",-0.4312
+"Driver age","Current (base GLM)","[56+]",-0.1324
+"Driver age","Straight line","lin",0.0025
+"Driver age","Polynomial (3)","p1",10.8894
+"Driver age","Polynomial (3)","p2",-22.1687
+"Driver age","Polynomial (3)","p3",-8.0249
+"Driver age","Spline (5 df)","s1",0.0194
+"Driver age","Spline (5 df)","s4",-0.8801
+"Driver age","Fine bins","[(20,25]]",-0.0929
+"Driver age","Fine bins","[(25,30]]",-0.3963
+"Driver age","Fine bins","[(30,35]]",-0.303
+"Driver age","Fine bins","[(35,40]]",0.0274
+"Driver age","Fine bins","[(45,50]]",0.145
+"Driver age","Fine bins","[(50,55]]",0.0744
+"Driver age","Fine bins","[(60,65]]",-0.0337
+"Driver age","Fine bins","[(70,75]]",-0.1055
+"Driver age","Fine bins","[(80,90]]",-0.2667
+"Driver age","Lasso steps",">=20",-0.2284
+"Driver age","Lasso steps",">=23",-0.2398
+"Driver age","Lasso steps",">=26",-0.1967
+"Driver age","Lasso steps",">=32",0.0596
+"Driver age","Lasso steps",">=35",0.3344
+"Driver age","Lasso steps",">=44",0.0233
+"Driver age","Lasso steps",">=47",0.0782
+"Driver age","Lasso steps",">=53",-0.0643
+"Driver age","Lasso steps",">=56",-0.0648
+"Driver age","Lasso steps",">=62",-0.0319
+"Driver age","Lasso steps",">=80",-0.2874
+"Driver age","Lasso hinges","lin",-0.0804
+"Driver age","Lasso hinges","h26",0.0405
+"Driver age","Lasso hinges","h29",0.0895
+"Driver age","Lasso hinges","h32",0.0046
+"Driver age","Lasso hinges","h38",-0.042
+"Driver age","Lasso hinges","h41",1e-04
+"Driver age","Lasso hinges","h44",0.0121
+"Driver age","Lasso hinges","h47",-0.0091
+"Driver age","Lasso hinges","h50",-0.0506
+"Driver age","Lasso hinges","h53",-1e-04
+"Driver age","Lasso hinges","h56",0.0283
+"Driver age","Lasso hinges","h62",0.014
+"Driver age","Lasso hinges","h65",0.0024
+"Driver age","Lasso hinges","h68",-0.0738
+"Driver age","Lasso hinges","h71",0.069
+"Driver age","Lasso hinges","h74",0.0821
+"Driver age","Lasso hinges","h77",-0.1455
+"Vehicle age","Current (base GLM)","[5-9]",0.0954
+"Vehicle age","Current (base GLM)","[10-14]",-0.1238
+"Vehicle age","Current (base GLM)","[15+]",-0.3614
+"Vehicle age","Straight line","lin",-0.0204
+"Vehicle age","Polynomial (3)","p1",-23.8265
+"Vehicle age","Polynomial (3)","p2",-23.7537
+"Vehicle age","Polynomial (3)","p3",5.6985
+"Vehicle age","Spline (5 df)","s1",0.0591
+"Vehicle age","Spline (5 df)","s2",0.2831
+"Vehicle age","Spline (5 df)","s3",-0.2238
+"Vehicle age","Spline (5 df)","s4",-0.284
+"Vehicle age","Spline (5 df)","s5",-0.7663
+"Vehicle age","Fine bins","[(1,2]]",0.1953
+"Vehicle age","Fine bins","[(2,3]]",-0.0405
+"Vehicle age","Fine bins","[(3,4]]",0.0405
+"Vehicle age","Fine bins","[(4,5]]",0.1912
+"Vehicle age","Fine bins","[(6,7]]",0.2671
+"Vehicle age","Fine bins","[(7,8]]",0.0669
+"Vehicle age","Fine bins","[(8,9]]",0.061
+"Vehicle age","Fine bins","[(9,10]]",-0.0614
+"Vehicle age","Fine bins","[(10,11]]",0.0524
+"Vehicle age","Fine bins","[(11,12]]",-0.0584
+"Vehicle age","Fine bins","[(12,13]]",-0.2378
+"Vehicle age","Fine bins","[(13,14]]",-0.0568
+"Vehicle age","Fine bins","[(14,15]]",-0.0849
+"Vehicle age","Fine bins","[(15,20]]",-0.2917
+"Vehicle age","Fine bins","[(20,25]]",-1.029
+"Vehicle age","Lasso steps",">=1",0.0093
+"Vehicle age","Lasso steps",">=2",0.1978
+"Vehicle age","Lasso steps",">=3",-0.2396
+"Vehicle age","Lasso steps",">=4",0.1049
+"Vehicle age","Lasso steps",">=5",0.1229
+"Vehicle age","Lasso steps",">=6",-0.1395
+"Vehicle age","Lasso steps",">=7",0.2101
+"Vehicle age","Lasso steps",">=8",-0.1689
+"Vehicle age","Lasso steps",">=9",-0.0048
+"Vehicle age","Lasso steps",">=10",-0.1435
+"Vehicle age","Lasso steps",">=11",0.1049
+"Vehicle age","Lasso steps",">=12",-0.1333
+"Vehicle age","Lasso steps",">=13",-0.1492
+"Vehicle age","Lasso steps",">=14",0.1129
+"Vehicle age","Lasso steps",">=16",-0.4231
+"Vehicle age","Lasso steps",">=17",0.3488
+"Vehicle age","Lasso steps",">=18",-0.0033
+"Vehicle age","Lasso steps",">=19",-0.2439
+"Vehicle age","Lasso steps",">=20",-0.2195
+"Vehicle age","Lasso hinges","lin",0.0109
+"Vehicle age","Lasso hinges","h7",-0.0443
+"Vehicle age","Lasso hinges","h8",-0.0099
+"Vehicle age","Lasso hinges","h20",-0.0866
+"Area","Current (base GLM)","lin",0.1321
+"Area","Straight line","lin",0.1321
+"Area","Polynomial (3)","p1",34.7727
+"Area","Polynomial (3)","p2",7.9347
+"Area","Polynomial (3)","p3",2.832
+"Area","Spline (5 df)","s1",0.3294
+"Area","Spline (5 df)","s3",0.4194
+"Area","Spline (5 df)","s4",0.4003
+"Area","Fine bins","[(1,2]]",-0.0318
+"Area","Fine bins","[(2,3]]",0.1277
+"Area","Fine bins","[(3,4]]",0.1933
+"Area","Fine bins","[(4,5]]",0.4151
+"Area","Lasso steps",">=3",0.143
+"Area","Lasso steps",">=4",0.0615
+"Area","Lasso steps",">=5",0.2164
+"Area","Lasso hinges","lin",0.0209
+"Area","Lasso hinges","h2",0.0713
+"Area","Lasso hinges","h4",0.1122

@@ -1,0 +1,5 @@
+"group","policies","median_cv_relative_pct","p90_cv_relative_pct","median_cv_absolute_pct","overall_level_cv_pct"
+"All other policies",15413,6.626,9.1406,7.2701,2.7924
+"All test policies",15847,6.6711,9.377,7.3332,2.7924
+"BonusMalus above 100",132,13.0568,16.6115,13.3255,2.7924
+"Driver aged 18-23",302,11.9931,13.3287,12.4573,2.7924

@@ -1,0 +1,3 @@
+"model","parameters","train_loglik","AIC","BIC","test_loglik","test_poisson_deviance","test_gini","test_predicted_claims","test_actual_claims"
+"Poisson",17,-9596.9432,19227.8864,19381.8774,-2501.0069,3832.5063,0.1787,592.9333,620
+"Negative Binomial",18,-9530.9869,19097.9738,19261.023,-2479.2026,3831.637,0.1782,595.6085,620
