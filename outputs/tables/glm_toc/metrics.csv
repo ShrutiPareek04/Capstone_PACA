@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"glm_toc","GLM + BonusMalus × time on cover (proposal)","Stage 2 XAI proposal: BonusMalus rise (50-65) × time on cover (fitted, not charged)",15,14608.1537,3813.0231,0.2311,0.1941,590.9219,620,1.0492

@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"gam","GAM (Model A)","Stage 2 Model A: GAM, tp basis, k = 10, Poisson",21.4,14625.3954,3809.7767,0.2369,0.1868,590.9708,620,1.0491

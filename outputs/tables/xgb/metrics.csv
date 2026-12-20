@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"xgb","XGBoost (Model B)","Stage 2 Model B: XGBoost, depth 6, eta 0.080, 294 trees",NA,14162.474,3794.2437,0.2869,0.191,589.7875,620,1.0512
