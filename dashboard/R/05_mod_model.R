@@ -24,14 +24,14 @@ model_validation_ui <- function(id) {
   tagList(
     layout_columns(col_widths = c(6, 6),
       chart_card(textOutput(ns("t_dec"), inline = TRUE), plotlyOutput(ns("decile"), height = "330px"),
-                 card_footer(note("Test policies ranked by predicted frequency into 10 groups of equal exposure. A steep rise means good separation of low and high risks."))),
+                 card_footer(read_note("Test policies ranked by predicted frequency into 10 groups of equal exposure. Bars: actual claim frequency; line: predicted. A steep rise means low and high risks are well separated.", textOutput(ns("w_dec"), inline = TRUE)))),
       chart_card(textOutput(ns("t_lr"), inline = TRUE), plotlyOutput(ns("loss_ratio"), height = "330px"),
-                 card_footer(note("Loss ratio by decile: actual claims over the claims the model prices for. 1.0 means the price is right for that decile; bars are 95% limits.")))),
+                 card_footer(read_note("Actual claims over the claims the model prices for, in each decile, with 95% limits. 1.0 means the price is right; above 1 the decile is under-priced, below 1 over-priced.", textOutput(ns("w_lr"), inline = TRUE))))),
     layout_columns(col_widths = c(6, 6),
       chart_card(textOutput(ns("t_ven"), inline = TRUE), plotlyOutput(ns("ventiles"), height = "360px"),
-                 card_footer(note("Ventile actual against predicted: 20 equal-exposure groups. Points on the dashed line are perfectly calibrated."))),
+                 card_footer(read_note("Actual against predicted frequency in 20 equal-exposure groups, with 95% limits. Points on the dashed line are priced exactly right.", textOutput(ns("w_ven"), inline = TRUE)))),
       chart_card(textOutput(ns("t_lor"), inline = TRUE), plotlyOutput(ns("lorenz"), height = "360px"),
-                 card_footer(note("Lorenz curve: the further it bows below the diagonal, the better the ranking. Gini is twice the area between them.")))),
+                 card_footer(read_note("Policies sorted from lowest to highest predicted risk: the curve shows the share of claims against the share of exposure. The further it bows below the diagonal, the better the ranking; Gini is twice the area between them.", textOutput(ns("w_lor"), inline = TRUE))))),
     card(card_header("Decile table (test data)"), dt_out(ns("dec_table"))))
 }
 
@@ -40,13 +40,13 @@ model_residuals_ui <- function(id) {
   tagList(
     layout_columns(col_widths = c(5, 7),
       chart_card(textOutput(ns("t_qq"), inline = TRUE), plotlyOutput(ns("qq"), height = "340px"),
-                 card_footer(note("Randomised quantile residuals on the training data. If the Poisson assumption holds they follow the dashed line with SD 1."))),
+                 card_footer(read_note("Randomised quantile residuals on the training data against a normal distribution. If the claim-count assumption holds, the points follow the dashed line and their SD is 1.", textOutput(ns("w_qq"), inline = TRUE)))),
       chart_card(textOutput(ns("t_rp"), inline = TRUE), plotlyOutput(ns("res_pred"), height = "340px"),
-                 card_footer(note("Training data in 40 equal-size groups by predicted frequency. A trend away from 1.0 would mean the model over- or under-reacts.")))),
+                 card_footer(read_note("Training data in 40 equal-size groups by predicted frequency: actual over expected claims, with 95% limits. A trend away from 1.0 would mean the model over- or under-reacts.", textOutput(ns("w_rp"), inline = TRUE))))),
     layout_columns(col_widths = c(8, 4),
       card(card_header(textOutput(ns("t_rv"), inline = TRUE)), selectInput(ns("rv_var"), NULL, choices = NULL, width = "40%"),
            plotlyOutput(ns("res_var"), height = "340px"),
-           note("Actual over expected claims on the training data, by levels finer than the model uses. With about 90 levels, about 5 outside the 95% limits is expected by chance.")),
+           read_note("Actual over expected claims on the training data, by levels finer than the model uses, with 95% limits. 1.0 means the model is right for that level; 1 level in 20 outside its limits is expected by chance.", textOutput(ns("w_rv"), inline = TRUE))),
       card(card_header("Levels outside the 95% limits"), dt_out(ns("rv_flags")))))
 }
 
@@ -106,6 +106,27 @@ model_server <- function(id, model_slug) moduleServer(id, function(input, output
   output$t_lor <- renderText({ d <- b()$lorenz; top <- 1 - approx(d$x, d$y, 0.8, ties = mean)$y
     sprintf("Gini %.3f: the riskiest 20%% of exposure has %.0f%% of claims", b()$info$test_gini, 100 * top) })
   output$lorenz <- renderPlotly(ch_lorenz(b()$lorenz, b()$info$test_gini, accent()))
+  output$w_dec <- renderText({ d <- b()$deciles; r <- d$actual_freq[10] / d$actual_freq[1]
+    sprintf("The riskiest tenth of policies claims %.1f times as often as the safest tenth, so the model separates low and high risks %s.", r,
+            if (r >= 3) "clearly" else if (r >= 2) "reasonably well" else "only weakly") })
+  output$w_lr <- renderText({ d <- b()$deciles; out <- which(d$lo > 1 | d$hi < 1)
+    if (!length(out)) "Every decile's limits include 1: within statistical noise, each risk group is priced right."
+    else sprintf("%d of 10 deciles include 1. Outside: %s. The rest are priced right within statistical noise.", 10 - length(out),
+                 paste(sprintf("decile %d (%.2f, %s)", d$g[out], d$ae[out], ifelse(d$ae[out] > 1, "under-priced", "over-priced")), collapse = "; ")) })
+  output$w_ven <- renderText({ d <- b()$ventiles; n <- sum(d$lo <= 1 & d$hi >= 1); top <- d[nrow(d), ]
+    sprintf("%d of 20 groups sit on the line within their limits. The riskiest 5%% claim %.2f times what is predicted%s", n, top$ae,
+            if (top$hi < 1) ": the model over-predicts the very top, so its highest prices are too high." else if (top$lo > 1) ": the model under-predicts the very top, so its highest prices are too low." else ", within statistical noise.") })
+  output$w_lor <- renderText({ d <- b()$lorenz; top <- 1 - approx(d$x, d$y, 0.8, ties = mean)$y
+    sprintf("The riskiest 20%% of exposure produces %.0f%% of the claims, against 20%% for a model that cannot rank. Claims are rare and largely random, so even a good frequency model has a modest Gini: compare models on the same data rather than against a fixed target.", 100 * top) })
+  output$w_qq <- renderText({ s <- b()$qq$residual_sd[1]
+    if (abs(s - 1) <= 0.05) sprintf("SD %.2f and points on the line: claim counts behave as the Poisson model assumes.", s)
+    else sprintf("SD %.2f, %s 1: claim counts vary %s than the model assumes, so its uncertainty needs adjusting or something is missing from it.", s, if (s > 1) "above" else "below", if (s > 1) "more" else "less") })
+  output$w_rp <- renderText({ d <- b()$residual_vs_prediction; d <- d[order(d$lp), ]; n <- sum(d$lo > 1 | d$hi < 1); k <- floor(nrow(d) / 4)
+    trend <- mean(log(tail(d$ae, k))) - mean(log(head(d$ae, k)))   # top quarter against bottom quarter of predictions
+    if (n <= 3) sprintf("%d of 40 groups fall outside their limits, about what chance gives (2): no sign that the model over- or under-reacts across its range.", n)
+    else if (trend > 0.15) sprintf("%d of 40 groups fall outside their limits, more than chance gives (about 2). Low predictions come in below the actual claims' level and high ones above it: on the training data the predictions are flatter than the claims. The test-set charts (Validation) are the fairer check of pricing.", n)
+    else if (trend < -0.15) sprintf("%d of 40 groups fall outside their limits, more than chance gives (about 2). High predictions come in above the actual claims and low ones below: the predictions are more spread out than the claims (over-reacting).", n)
+    else sprintf("%d of 40 groups fall outside their limits, a little more than chance gives (about 2), but scattered both ways with no trend: no sign of systematic over- or under-reaction.", n) })
   output$dec_table <- renderDT(dt_table(with(b()$deciles, data.frame(Decile = g, `Policy-years` = fnum(exposure, 1), `Actual claims` = fnum(actual), `Predicted claims` = fnum(predicted, 1),
     `Actual frequency` = sprintf("%.4f", actual_freq), `Predicted frequency` = sprintf("%.4f", predicted_freq), `Actual / predicted` = sprintf("%.2f (%.2f to %.2f)", ae, lo, hi), check.names = FALSE))))
 
@@ -119,6 +140,11 @@ model_server <- function(id, model_slug) moduleServer(id, function(input, output
   rv_one <- reactive({ req(input$rv_var); d <- rv()[rv()$variable == input$rv_var, ]; req(nrow(d) > 0); d })
   output$t_rv <- renderText({ d <- rv_one(); sprintf("Residuals by %s: %d of %d levels outside the 95%% limits", input$rv_var, sum(d$outside_95 %in% c(TRUE, "TRUE")), nrow(d)) })
   output$res_var <- renderPlotly(ch_residual_variable(rv_one(), accent()))
+  output$w_rv <- renderText({ d <- rv_one(); o <- d[d$outside_95 %in% c(TRUE, "TRUE"), ]
+    if (!nrow(o)) sprintf("All %d levels of %s are within their limits: the model fits this variable well.", nrow(d), input$rv_var)
+    else sprintf("%d of %d levels of %s %s outside %s limits: %s. %s", nrow(o), nrow(d), input$rv_var, if (nrow(o) == 1) "is" else "are", if (nrow(o) == 1) "its" else "their",
+                 paste(sprintf("%s (%.2f, %s)", o$level, o$ae, ifelse(o$ae > 1, "more claims than expected", "fewer than expected")), collapse = "; "),
+                 if (nrow(o) <= ceiling(nrow(d) / 20) + 1) "That is about what chance gives." else "That is more than chance gives, so this variable deserves a closer look.") })
   output$rv_flags <- renderDT({
     d <- rv()[rv()$outside_95 %in% c(TRUE, "TRUE"), ]
     dt_table(data.frame(Variable = d$variable, Level = d$level, `Actual / expected` = sprintf("%.2f (%.2f to %.2f)", d$ae, d$lo, d$hi), check.names = FALSE))

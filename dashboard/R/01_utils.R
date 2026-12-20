@@ -53,5 +53,11 @@ kpi_row <- function(...) div(class = "kpi-row", ...)
 
 note <- function(...) p(class = "note", ...)
 
+# Two-part caption used under every chart, so anyone can read it without the analyst:
+#   how  = what is plotted and how to read it;  what = the conclusion we draw from it (text, or a textOutput for numbers that change)
+how_note  <- function(...) div(class = "note", tags$span(class = "note-label", "How to read it: "), ...)
+what_note <- function(...) div(class = "note note-what", tags$span(class = "note-label", "What it tells us: "), ...)
+read_note <- function(how, what = NULL) tagList(how_note(how), if (!is.null(what)) what_note(what))
+
 chart_card <- function(title, plot, ..., height = NULL) bslib::card(full_screen = TRUE, height = height,
                                                                     bslib::card_header(title), plot, ...)

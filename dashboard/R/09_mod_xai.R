@@ -10,19 +10,19 @@ xai_ui <- function(id) {
       layout_columns(col_widths = c(5, 7),
         card(card_header("Question A: the hidden interaction"), uiOutput(ns("ans_text"))),
         chart_card(textOutput(ns("t_rank"), inline = TRUE), plotlyOutput(ns("rank"), height = "420px"),
-                   card_footer(note("TreeSHAP splits every XGBoost prediction into one effect per variable plus one per pair of variables. Hover a bar for the H-statistic as a second opinion.")))),
+                   card_footer(read_note("TreeSHAP splits every XGBoost prediction into one effect per variable plus one per pair of variables. Bars: the average size of each pair's effect (orange: pairs involving time on cover; blue: two rating factors). Hover a bar for the H-statistic, a second, independent measure.", textOutput(ns("w_rank"), inline = TRUE))))),
       card(card_header("Techniques used, and why"), dt_out(ns("techniques")))),
     nav_panel("BonusMalus × time on cover",
       layout_columns(col_widths = c(6, 6),
         chart_card("The claims show it: the GLM's single time-on-cover curve misprices both ends", plotlyOutput(ns("evidence"), height = "340px"),
-                   card_footer(note("Final GLM actual over expected claims on the training data, by years on cover, for policies at the bonus floor and above it. 95% limits."))),
+                   card_footer(read_note("The final GLM's actual over expected claims on the training data, by years on cover, for policies at the bonus floor (blue) and above it (orange), with 95% limits. 1.0 means the GLM is right.", textOutput(ns("w_evidence"), inline = TRUE)))),
         chart_card(textOutput(ns("t_bm"), inline = TRUE), plotlyOutput(ns("bm_mult"), height = "340px"),
-                   card_footer(note("Charged multipliers for a full year of cover. XGBoost's line is partial dependence over 300 training policies.")))),
+                   card_footer(read_note("Charged BonusMalus multipliers for a full year of cover, relative to BonusMalus 50 (log scale): final GLM (black), proposed GLM (blue) and XGBoost (orange dotted, partial dependence over 300 training policies).", textOutput(ns("w_bm"), inline = TRUE))))),
       chart_card("XGBoost gives bonus and malus drivers different time-on-cover curves; the GLM gives everyone one", plotlyOutput(ns("curves"), height = "330px"),
-                 card_footer(note("Expected claims for part of a year as a share of a full year. Above the dashed line, short policies claim more per day than pro rata."))),
+                 card_footer(read_note("Expected claims for part of a year as a share of a full year, at two BonusMalus levels (blue: lower, orange: higher), one panel per model. Above the dashed line, short policies claim more per day than pro rata.", textOutput(ns("w_curves"), inline = TRUE)))),
       layout_columns(col_widths = c(7, 5),
         chart_card("GLM candidates: letting the time-on-cover curve vary with one rating factor", plotlyOutput(ns("cands"), height = "320px"),
-                   card_footer(note("Same 10 folds, test set and tie rule as Stage 1: fewest parameters within 5 CV points of the best."))),
+                   card_footer(read_note("Each bar adds one term to the final GLM that lets the time-on-cover curve vary with one rating factor; the bar is the change in cross-validation deviance (negative is better). Same 10 folds, test set and tie rule as Stage 1: fewest parameters within 5 CV points of the best. Blue is the proposal.", textOutput(ns("w_cands"), inline = TRUE)))),
         card(card_header("What the proposed term does"), dt_out(ns("power")), uiOutput(ns("move"))))),
     nav_panel("The proposed GLM",
       card(card_header("Proposed modification, not yet deployed"), uiOutput(ns("prop_text"))),
@@ -34,7 +34,7 @@ xai_ui <- function(id) {
       layout_columns(col_widths = c(7, 5),
         card(card_header(textOutput(ns("t_surf"), inline = TRUE)),
              selectInput(ns("surf_pick"), NULL, choices = NULL, width = "45%"), plotlyOutput(ns("surface"), height = "380px"),
-             note("XGBoost's pure interaction: the multiplier on top of the two variables' own effects (2D partial dependence, double-centred). Red: charged more than the main effects add up to.")),
+             read_note("XGBoost's pure interaction for the chosen pair: the multiplier on top of the two variables' own effects (2D partial dependence, double-centred). Red: charged more than the two effects add up to; blue: less; grey: no interaction.", textOutput(ns("w_surf"), inline = TRUE))),
         card(card_header("The strongest rating-factor pair does not carry over to the GLM"), uiOutput(ns("age_text")), dt_out(ns("materiality")))),
       layout_columns(col_widths = c(7, 5),
         card(card_header("GLM terms for BonusMalus × driver age, tested on the claims"), dt_out(ns("age_glm"))),
@@ -80,6 +80,19 @@ xai_server <- function(id) moduleServer(id, function(input, output, session) {
                                     mult("Final GLM", 65), mult("Proposed GLM", 65), mult("XGBoost (Model B)", 65)))
   output$bm_mult <- renderPlotly(ch_bm_multipliers(X$bm_multipliers))
   output$curves <- renderPlotly(ch_toc_curves(X$toc_curves))
+  output$w_rank <- renderText(sprintf("Time on cover appears in the three strongest pairs, led by BonusMalus × time on cover (about %.0f%% on the price). The strongest pair of two charged rating factors, BonusMalus × driver age, ranks %d.",
+    100 * (exp(top$mean_abs_interaction) - 1), bm_age$rank_shap))
+  output$w_evidence <- renderText({ a50 <- aeof(ev$group[1], "1"); a_hi <- aeof(ev$group[6], "1")
+    sprintf("Full-year policies at the bonus floor claim %.0f%% less than the GLM expects (%.2f) and full-year malus policies %.0f%% more (%.2f); short policies show the opposite. One time-on-cover curve for everyone misprices both ends.",
+            100 * (1 - a50$ae), a50$ae, 100 * (a_hi$ae - 1), a_hi$ae) })
+  output$w_bm <- renderText(sprintf("For a full year, the proposed GLM charges BonusMalus 65-90 %.2f times the bonus-floor rate instead of %.2f, close to XGBoost's %.2f. In the training data the current GLM under-charges malus drivers for a full year; the test set confirms this only weakly (see The proposed GLM).",
+    mult("Proposed GLM", 65), mult("Final GLM", 65), mult("XGBoost (Model B)", 65)))
+  output$w_curves <- renderText({ tcv <- X$toc_curves; bms <- sort(unique(tcv$bm))
+    half <- function(m, b) { s <- tcv[tcv$model == m & tcv$bm == b, ]; 100 * approx(s$e, s$rel, 0.5)$y }
+    sprintf("In XGBoost, half a year carries %.0f%% of a full year's claims at %s but %.0f%% at %s (pro rata is 50%%). The final GLM gives both the same curve (%.0f%%); the proposed GLM separates them (%.0f%% and %.0f%%), as XGBoost does.",
+            half("XGBoost (Model B)", bms[1]), bms[1], half("XGBoost (Model B)", bms[2]), bms[2], half("Final GLM", bms[1]), half("Proposed GLM", bms[1]), half("Proposed GLM", bms[2])) })
+  output$w_cands <- renderText(sprintf("Letting the curve vary with BonusMalus helps most: the proposed one-parameter term improves CV by %.1f, in %d of 10 folds. Vehicle age, driver age, brand and Area each gain under 5 points or make CV worse.",
+    -prop$cv_vs_glm, prop$folds_better))
   output$cands <- renderPlotly(ch_candidates(tc))
   output$power <- renderDT(dt_table(data.frame(BonusMalus = pw$BonusMalus, `Final GLM power` = sprintf("%.2f", pw$final_glm_power), `Proposed GLM power` = sprintf("%.2f", pw$exposure_power),
     `Half a year carries` = sprintf("%.0f%% of a full year", 100 * 0.5^pw$exposure_power), check.names = FALSE)))
@@ -109,6 +122,10 @@ xai_server <- function(id) moduleServer(id, function(input, output, session) {
   surf <- reactive({ req(input$surf_pick); ab <- strsplit(input$surf_pick, "\\|")[[1]]; X$surfaces[X$surfaces$a == ab[1] & X$surfaces$b == ab[2], ] })
   output$t_surf <- renderText({ d <- surf(); sprintf("Interaction surface: %s × %s, multipliers from %.2f to %.2f", lab[d$a[1]], lab[d$b[1]], min(d$multiplier), max(d$multiplier)) })
   output$surface <- renderPlotly(ch_surface(surf()))
+  output$w_surf <- renderText({ d <- surf(); m <- X$materiality[X$materiality$a == d$a[1] & X$materiality$b == d$b[1], ]
+    paste0(sprintf("For %s × %s the interaction ranges from %.2f to %.2f times the price", lab[d$a[1]], lab[d$b[1]], min(d$multiplier), max(d$multiplier)),
+           if (nrow(m)) sprintf(" and moves %.1f%% of test prices by more than 10%%.", 100 * m$share_moved_over_10pct[1]) else ".",
+           if (d$a[1] == "BonusMalus" && d$b[1] == "DrivAge") " It is the strongest pair of two rating factors, yet no GLM version of it improved cross-validation (right): real inside XGBoost, too weak to earn a rating term." else " Weaker than BonusMalus × driver age, so not a candidate for the GLM.") })
   output$age_text <- renderUI({ g <- X$bm_age_glm[-1, ]; dt <- X$data_test
     tagList(
       p(sprintf("By TreeSHAP, BonusMalus × driver age is XGBoost's strongest interaction between two charged factors: young drivers are charged less for a malus in the 55-90 range and more above 100; drivers over 55 the reverse. It ranks first or second among rating pairs in %d of %d refits.",

@@ -5,7 +5,7 @@ Pricing capstone. A motor claim-frequency model built on the French MTPL portfol
 | | |
 |---|---|
 | **Region assigned** | **Provence-Alpes-Côte d'Azur (R93)**: 79,315 policy records, 35,749 policy-years, 2,985 claims |
-| **Dashboard** | **<https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>**: tabs EDA · GLM · GAM · XGBoost · XAI |
+| **Dashboard** | **<https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>**: tabs EDA · GLM · GAM · XGBoost · XAI. Every chart has a "How to read it" note and a "What it tells us" note, calculated from the data shown |
 | **Repository** | <https://github.com/ShrutiPareek04/Capstone_PACA> |
 | **Modelling memo** | [`memo/Modelling_Memo.pdf`](memo/Modelling_Memo.pdf) (Stages 1 and 2). The Stage 1 memo as submitted: [`memo/Stage1_Memo.pdf`](memo/Stage1_Memo.pdf) |
 | **Pricing report** | [`report/Pricing_Report.pdf`](report/Pricing_Report.pdf): the regulatory report (13 pages) with the deployment recommendation |

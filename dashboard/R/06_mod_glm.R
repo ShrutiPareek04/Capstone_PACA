@@ -5,7 +5,7 @@ RP <- FINAL$rating_plan
 REL_FACTORS <- c("BonusMalus", "Driver age", "Vehicle age", "Vehicle power", "Brand", "Fuel", "Area", "Time on cover")
 REL_PREFIX <- c(`Vehicle power` = "VehPowerGrp", `Vehicle age` = "VehAgeBand", `Driver age` = "DrivAgeBand", Brand = "VehBrandGrp", Fuel = "VehGas")
 REL_NOTES <- c(
-  BonusMalus = "Rises 3.8% a point from 50 to 65, stays flat from 65 to 90, then rises 3.8% a point to the cap at 125 (6.6 times the 50 rate). The band is the bootstrap 95% range; the dashed line is the base GLM's straight line.",
+  BonusMalus = "Rises 3.8% a point from 50 to 65, stays flat from 65 to 90, then rises 3.8% a point to the cap at 125 (6.6 times the 50 rate). The base GLM's single straight line misses the flat stretch.",
   `Driver age` = "Once BonusMalus is in the model, 24-35 is the cheapest group (0.62). 18-23 is 14% above 36-55, but with wide limits (0.91 to 1.43): there are few young drivers.",
   `Vehicle age` = "Cars aged 5-9 claim 14% more than cars under 5; older cars claim less, down to 29% less at 15 years and over.",
   `Vehicle power` = "Power 10 and over costs 16% more than 4-9. Levels 4 to 9 are one group because their differences were noise (step 10b).",
@@ -44,7 +44,7 @@ glm_panels_before <- function(id) {
       layout_columns(col_widths = c(3, 9),
         card(selectInput(ns("rel_pick"), "Rating factor", REL_FACTORS), uiOutput(ns("rel_note"))),
         chart_card(textOutput(ns("t_rel"), inline = TRUE), plotlyOutput(ns("rel_plot"), height = "400px"),
-                   card_footer(note("Multipliers relative to the base level. Grey: 95% limits from the model, scaled for overdispersion. Blue: 95% range across 500 bootstrap refits."))))
+                   card_footer(how_note(textOutput(ns("w_rel_how"), inline = TRUE)))))
       , card(card_header("Coefficients (log scale) and multipliers"), dt_out(ns("coefs")))),
     nav_panel("Rating plan",
       layout_columns(col_widths = c(4, 8),
@@ -71,7 +71,9 @@ glm_panels_after <- function(id) {
       uiOutput(ns("stab_kpis")),
       layout_columns(col_widths = c(7, 5),
         chart_card("Thin segments move most between refits", plotlyOutput(ns("stab_plot"), height = "300px"),
-                   card_footer(note("How much each test policy's price relative to the portfolio average moves across 500 bootstrap refits (coefficient of variation)."))),
+                   card_footer(read_note("For each group of test policies, the median movement of a policy's price (relative to the portfolio average) across 500 bootstrap refits, as a coefficient of variation.",
+                                         with(FINAL$price_stability, sprintf("A typical policy's relative price moves by about %.1f%% between refits; drivers aged 18-23 (%.1f%%) and BonusMalus above 100 (%.1f%%) move about twice as much, because they rest on few claims. These are the segments where credibility weighting or judgement should be applied.",
+                                           median_cv_relative_pct[group == "All test policies"], median_cv_relative_pct[group == "Driver aged 18-23"], median_cv_relative_pct[group == "BonusMalus above 100"]))))),
         card(card_header("BonusMalus slopes across refits"), dt_out(ns("stab_slopes")),
              note("Both rising segments are positive in every refit. The 65-90 segment is flat by construction."))),
       card(card_header("Every multiplier under resampling"), dt_out(ns("stab_table")),
@@ -79,7 +81,9 @@ glm_panels_after <- function(id) {
     nav_panel("Model evolution",
       card(card_header("Model Evolution table"), dt_out(ns("evo_table")),
            note("Every model goes through the same validation suite. CV deviance is the 10-fold cross-validation score used to make each choice; test data were used only to report.")),
-      chart_card("CV deviance fell from 14,760 to 14,668; the final model is best on all three measures", plotlyOutput(ns("evo_plot"), height = "280px")),
+      chart_card("CV deviance fell from 14,760 to 14,668; the final model is best on all three measures", plotlyOutput(ns("evo_plot"), height = "280px"),
+                 card_footer(read_note("The three scores of each Model Evolution row: CV deviance and test deviance (lower is better) and test Gini (higher is better).",
+                                       "The scores improved at every step except row 3, where the elastic net kept no interaction and the model stayed the same. The biggest single gain came from the time-on-cover fix (row 4, CV −55). The final simplification (row 5) removed 6 parameters and still improved all three scores."))),
       card(card_header("Evidence behind each step"),
         accordion(open = FALSE,
           accordion_panel("Row 2 · Automated feature search", dt_out(ns("ev_search")),
@@ -97,7 +101,11 @@ glm_panels_after <- function(id) {
 
 glm_server <- function(id) moduleServer(id, function(input, output, session) {
   ### Relativities ----
-  output$rel_note <- renderUI(note(REL_NOTES[[input$rel_pick]]))
+  output$rel_note <- renderUI(what_note(REL_NOTES[[input$rel_pick]]))
+  output$w_rel_how <- renderText(switch(input$rel_pick,
+    BonusMalus = "The BonusMalus multiplier at each value from 50 to the cap at 125, relative to 50. The blue band is the 95% range across 500 bootstrap refits; the dashed line is the base GLM's straight line.",
+    `Time on cover` = "Expected claims for part of a year as a share of a full year's claims (curve), against strict pro rata (dashed line). Above the dashed line, short policies claim more per day of cover.",
+    "Multipliers relative to the base level (1.0, dotted line), log scale. Grey: 95% limits from the model, scaled for overdispersion. Blue: 95% range across 500 bootstrap refits. Limits that cross 1.0 mean the level is not clearly different from the base."))
   output$t_rel <- renderText(switch(input$rel_pick,
     BonusMalus = "BonusMalus: the strongest factor, up to 6.6 times the best record",
     `Time on cover` = sprintf("Time on cover: half a year carries %.0f%% of a full year's expected claims", 100 * 0.5^RP$exposure_power),
