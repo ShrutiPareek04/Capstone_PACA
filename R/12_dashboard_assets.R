@@ -4,7 +4,8 @@
 # with the same elements, so Stage 2 models appear in the dashboard by being registered and re-running this script.
 source("R/00_helpers.R")
 A <- "dashboard/assets"; dir.create(file.path(A, "models"), recursive = TRUE, showWarnings = FALSE)
-rd <- function(f) read.csv(file.path(DIR_TAB, f), check.names = FALSE)
+rd <- function(f) read.csv(file.path(DIR_TAB, f), check.names = FALSE, encoding = "UTF-8")
+GROUP_LABELS_DASH <- c(BonusMalus = "BonusMalus", DrivAge = "Driver age", VehAge = "Vehicle age", VehPower = "Vehicle power", AreaInt = "Area", LogDensity = "Density", FuelRegular = "Fuel", LogExp = "Time on cover", Brand = "Brand")
 train <- readRDS(file.path(DIR_DATA, "train.rds")); test <- readRDS(file.path(DIR_DATA, "test.rds"))
 
 ### 1. EDA tab ----
@@ -101,7 +102,7 @@ bm_curve <- tibble(BonusMalus = bm, relativity = plan$relativity[plan$factor == 
 ev <- c(bm_ref = rd("07_feature_confirm.csv")$cv_deviance[1], fe = rd("07_feature_confirm.csv") %>% filter(str_detect(option, "^Hinges at 65 and 90")) %>% pull(cv_deviance),
         enet = readRDS(file.path(DIR_DATA, "elastic_net.rds"))$best$cv_deviance, fix = rd("10_fix_candidates.csv") %>% filter(option == "+ log-exposure slope") %>% pull(cv_deviance),
         final = rd("10b_simplify_candidates.csv") %>% filter(chosen %in% c(TRUE, "TRUE")) %>% pull(cv_deviance))
-evolution <- rd("model_registry.csv") %>% left_join(tibble(slug = c("glm_base", "glm_fe", "enet", "glm_fix", FINAL), cv_deviance = unname(ev)), by = "slug")
+evolution <- rd("model_registry.csv") %>% filter(slug %in% c("glm_base", "glm_fe", "enet", "glm_fix", FINAL)) %>% left_join(tibble(slug = c("glm_base", "glm_fe", "enet", "glm_fix", FINAL), cv_deviance = unname(ev)), by = "slug")
 final <- list(slug = FINAL, rating_plan = rating_plan, coefficients = rd("10b_glm_final_coefficients.csv"), bootstrap = rd("11_bootstrap_relativities.csv"),
               simplify_candidates = rd("10b_simplify_candidates.csv"), price_movement = rd("10b_price_movement.csv"), power_spec = spec,
               bm_curve = bm_curve, bm_slopes = rd("11_bootstrap_bm_slopes.csv"), price_stability = rd("11_bootstrap_price_stability.csv"),
@@ -142,6 +143,26 @@ cards <- list(
   glm_final = c(glm_setup, with_time, dispersion = phi_of("glm_final.rds"),
                 list(factors = bind_rows(fac("Vehicle power", "2 groups", "4-9 (base), 10+"), f_vehage, f_drivage,
                                          fac("BonusMalus", "Piecewise line, capped at 125", "Rises 50-65, flat 65-90, rises above 90; base 50"), f_rest, f_time))))
+# Stage 2: the two challengers and the GLM proposal from the XAI question. size_value/size_caption replace the parameter count where it does not apply.
+gs <- readRDS(file.path(DIR_DATA, "gam_spec.rds")); xs <- readRDS(file.path(DIR_DATA, "xgb_spec.rds")); h2h <- rd("18_head_to_head.csv")
+toc <- rd("19d_time_on_cover_candidates.csv") %>% filter(proposed %in% c(TRUE, "TRUE"))
+cards$gam <- list(family = "GAM", distribution = "Poisson", link = "Log", exposure = "Offset + smooth term", exposure_detail = "Smooth of log exposure; came out a straight line",
+  method = "mgcv bam (fREML). Basis, k, brand grouping, location, interactions and family chosen in stages by 10-fold CV, same folds and tie rule as the GLM",
+  errors = "Smoothness chosen by REML; Bayesian credible bands", size_value = sprintf("%.1f", h2h$size[h2h$slug == "gam"] %>% readr::parse_number()), size_caption = "effective parameters (edf)",
+  factors = fac("BonusMalus", "Smooth, thin-plate, k = 10", "Capped at 125", "Driver age", "Smooth, k = 10", "18 to 90+", "Vehicle age", "Smooth, k = 10", "0 to 40 years",
+                "Vehicle power", "Smooth, k = 6", "4 to 12+; came out a straight line", "Brand", "2 groups", "B12 (base), Other", "Fuel", "2 levels", "Diesel (base), Regular",
+                "Area", "Scale 1 to 5", "Same as the GLM", "Interactions", "Tensor smooths tried", "None kept: CV worse", "Time on cover", "Smooth, fitted, not charged", "Straight line on the log scale"))
+cards$xgb <- list(family = "Gradient boosting", distribution = "Poisson", link = "Log", exposure = "Base margin + feature", exposure_detail = "log(exposure) as offset and as a feature; not charged",
+  method = sprintf("xgboost, 40-configuration random search scored by 10-fold CV deviance (same folds); early stopping; chosen: depth %d, learning rate %.3f, %d trees",
+                   xs$params$max_depth, xs$params$eta, xs$nrounds),
+  errors = "No standard errors; stability checked by refitting with 5 seeds", size_value = format(xs$nrounds), size_caption = sprintf("trees of depth %d", xs$params$max_depth),
+  factors = fac("BonusMalus", "Raw value, capped at 125", "Trees find the shape", "Driver age", "Raw value", "Trees find the shape", "Vehicle age", "Raw value", "Trees find the shape",
+                "Vehicle power", "Raw value", "As recorded", "Brand", "11 indicator columns", "Each brand separately", "Fuel", "Indicator", "Regular vs Diesel",
+                "Area and density", "Area 1-5 and log density", "Both offered", "Interactions", "Learned by the trees", "Any pair, up to depth 6", "Time on cover", "Feature + base margin", "Fitted, not charged"))
+cards$glm_toc <- c(glm_setup, list(exposure = "Offset + fitted terms", exposure_detail = "Exposure power depends on BonusMalus; not charged", dispersion = phi_of("glm_toc.rds"),
+  factors = bind_rows(fac("Vehicle power", "2 groups", "4-9 (base), 10+"), f_vehage, f_drivage,
+                      fac("BonusMalus", "Piecewise line, capped at 125", "Rises 50-65, flat 65-90, rises above 90; base 50"), f_rest,
+                      fac("Time on cover", "Fitted, not charged", sprintf("Power changes with BonusMalus 50-65 (%s); the tariff is a full-year price", toc$terms)))))
 parts <- c(metrics = "metrics", deciles = "decile_lift", ventiles = "ventiles", lorenz = "lorenz", qq = "residual_qq",
            residual_vs_prediction = "residual_vs_prediction", residual_by_variable = "residual_by_variable")
 for (s in reg$slug) {
@@ -152,10 +173,48 @@ for (s in reg$slug) {
   saveRDS(bundle, file.path(A, "models", paste0(s, ".rds")))
 }
 # role "final" and (in Stage 2) "challenger" get their own dashboard tab; "evolution" models are viewable inside the Final GLM tab
-models_index <- reg %>% select(slug, model, step) %>%
-  mutate(family = map_chr(slug, ~ cards[[.x]]$family), role = ifelse(slug == FINAL, "final", "evolution"),
-         tab_label = ifelse(slug == FINAL, "Final GLM", NA_character_), accent = COL$blue)
+# "proposal" (the XAI question's GLM modification) is shown inside the XAI tab, not as a tab of its own
+roles <- tribble(~slug, ~role, ~tab_label, ~accent,
+  FINAL, "final", "GLM", COL$blue,
+  "gam", "challenger", "GAM", COL$blue,
+  "xgb", "challenger", "XGBoost", COL$orange,
+  "glm_toc", "proposal", NA_character_, COL$blue)
+models_index <- reg %>% select(slug, model, step) %>% left_join(roles, by = "slug") %>%
+  mutate(family = map_chr(slug, ~ cards[[.x]]$family), role = coalesce(role, "evolution"), accent = coalesce(accent, COL$blue))
 saveRDS(models_index, file.path(A, "models_index.rds"))
+
+### 4b. Stage 2: challenger panels, head-to-head comparison, XAI question A ----
+ranking <- rd("19_interaction_ranking.csv") %>% arrange(desc(mean_abs_interaction)) %>%
+  mutate(label_a = GROUP_LABELS_DASH[a], label_b = GROUP_LABELS_DASH[b], kind = ifelse(involves_time_on_cover %in% c(TRUE, "TRUE"), "Involves time on cover", "Two rating factors"))
+techniques <- tribble(~technique, ~question, ~why,
+  "TreeSHAP interaction values", "Which pairs of variables interact in XGBoost, and how strongly?",
+    "Exact for tree models: every prediction splits into main effects plus one term per pair, on the log-rate scale the GLM uses, so all 36 pairs are ranked on one scale.",
+  "Friedman's H-statistic", "Does a second, model-agnostic method agree on the ranking?",
+    "Built from partial dependence, not from the trees, so it is an independent check. Reported both as a share of the pair's joint effect and in absolute size.",
+  "2D partial dependence", "What shape does the interaction have?",
+    "The double-centred surface shows where the effect sits (which ages, which BonusMalus levels), which is what a GLM term has to copy.",
+  "Partial dependence by BonusMalus", "How does the time-on-cover curve differ between bonus and malus drivers?",
+    "Shows XGBoost's curve for each BonusMalus level next to the GLM's single curve.",
+  "Actual / expected on the final GLM", "Is the pattern in the claims themselves, not only in XGBoost?",
+    "Residuals of the GLM by time on cover and BonusMalus; independent of XGBoost.",
+  "Bootstrap refits of XGBoost", "Would a different sample give the same answer?",
+    "5 refits on resampled policy groups: does the top pair stay on top, and does the shape repeat?",
+  "Surrogate GLM on XGBoost's prices", "What GLM coefficients would reproduce XGBoost's pattern?",
+    "A GLM fitted to XGBoost's log prices translates the trees into GLM terms.",
+  "Cross-validated GLM candidates", "Does the GLM gain from the term on the claims?",
+    "Same 10 folds, test set and tie rule as Stage 1, so the proposal is judged exactly like every other GLM change.")
+stage2 <- list(
+  gam = list(tuning = rd("16_gam_tuning.csv"), kcheck = rd("16_gam_kcheck.csv"), terms = rd("16_gam_terms.csv"), curves = rd("16_gam_curves.csv"), spec = gs),
+  xgb = list(tuning = rd("17_xgb_tuning.csv"), gain = rd("17_xgb_importance.csv") %>% mutate(label = GROUP_LABELS_DASH[feature]),
+             shap = rd("19_shap_main_effects.csv"), seeds = rd("17b_xgb_seed_check.csv"), seed_summary = rd("17b_xgb_seed_summary.csv"), spec = xs),
+  compare = list(head_to_head = h2h, price_vs_glm = rd("18_price_vs_glm.csv"), double_lift = rd("18_double_lift.csv")),
+  xai = list(ranking = ranking, h_all = rd("19d_h_statistic_all_pairs.csv"), share = rd("19_interaction_share.csv")[[1]], surfaces = rd("19_interaction_surfaces.csv"), materiality = rd("19_interaction_materiality.csv"),
+             bm_age_glm = rd("19b_glm_interaction_candidates.csv"), bootstrap = rd("19c_bootstrap_stability.csv"), surrogate = rd("19c_surrogate_terms.csv"), data_test = rd("19c_data_test.csv"),
+             toc_candidates = rd("19d_time_on_cover_candidates.csv"), toc_curves = rd("19d_time_on_cover_curves.csv"), evidence = rd("19d_evidence_ae.csv"),
+             bm_multipliers = rd("19d_bm_multipliers_full.csv"), exposure_power = rd("19d_exposure_power_by_bm.csv"), price_movement = rd("19d_price_movement.csv"),
+             techniques = techniques, toc_bootstrap = rd("20_proposal_bootstrap.csv"), toc_holdout = rd("20_proposal_holdout_evidence.csv"),
+             toc_double_lift = rd("20_proposal_double_lift.csv")))
+saveRDS(stage2, file.path(A, "stage2.rds"))
 
 ### 5. Manifest ----
 files <- list.files(A, recursive = TRUE, full.names = TRUE)

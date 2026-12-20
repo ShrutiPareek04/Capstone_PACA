@@ -1,0 +1,6 @@
+"refit","bm_time_on_cover_rank_all","bm_time_on_cover_strength","bm_age_rank_rating","bm_age_strength","top_pair_all","top_rating_pair","bm_age_surface_correlation"
+1,1,0.0609,2,0.0357,"BonusMalus x LogExp","BonusMalus x Brand",0.8574
+2,1,0.0879,1,0.0445,"BonusMalus x LogExp","BonusMalus x DrivAge",0.6009
+3,1,0.0686,1,0.0425,"BonusMalus x LogExp","BonusMalus x DrivAge",0.8377
+4,1,0.0731,1,0.0353,"BonusMalus x LogExp","BonusMalus x DrivAge",0.8627
+5,2,0.0667,3,0.0256,"VehAge x LogExp","VehAge x LogDensity",0.75

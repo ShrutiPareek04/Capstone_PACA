@@ -1,0 +1,3 @@
+"model","median_pct","p5_pct","p95_pct","within_10pct","rank_correlation"
+"GAM (Model A)",0.6327,-18.9591,20.4848,0.6508,0.9521
+"XGBoost (Model B)",-3.0683,-26.0398,42.6582,0.3931,0.8687

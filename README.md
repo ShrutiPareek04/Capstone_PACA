@@ -5,10 +5,13 @@ Pricing capstone. A motor claim-frequency model built on the French MTPL portfol
 | | |
 |---|---|
 | **Region assigned** | **Provence-Alpes-Côte d'Azur (R93)**: 79,315 policy records, 35,749 policy-years, 2,985 claims |
-| **Dashboard (Stage 1)** | **<https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>** |
+| **Dashboard** | **<https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>**: tabs EDA · GLM · GAM · XGBoost · XAI |
 | **Repository** | <https://github.com/ShrutiPareek04/Capstone_PACA> |
-| **Modelling memo (Stage 1)** | [`memo/Stage1_Memo.pdf`](memo/Stage1_Memo.pdf) |
-| **Status** | Stage 1 (GLM) complete. Stage 2 (machine-learning models and explainability) to follow |
+| **Modelling memo** | [`memo/Modelling_Memo.pdf`](memo/Modelling_Memo.pdf) (Stages 1 and 2). The Stage 1 memo as submitted: [`memo/Stage1_Memo.pdf`](memo/Stage1_Memo.pdf) |
+| **Pricing report** | [`report/Pricing_Report.pdf`](report/Pricing_Report.pdf): the regulatory report (13 pages) with the deployment recommendation |
+| **Stage 2 models** | **Model A: GAM** (mgcv, penalised smooths). **Model B: XGBoost** (gradient-boosted trees, Poisson) |
+| **XAI question** | **Question A, the hidden interaction hunt:** the most material interaction in XGBoost that the GLM misses, and a concrete GLM change to capture it |
+| **Status** | Stage 1 (GLM) and Stage 2 (challengers, comparison, XAI, dashboard, regulatory report) complete |
 
 ## Stage 1 result
 
@@ -29,13 +32,36 @@ Lower deviance is better; higher Gini is better.
 
 **The problem found in the residuals.** Short policy records claimed more per year of cover than the exposure offset allows. Records under 0.05 years had actual/expected 2.15, and full-year records 0.84. A log-exposure term fixed this. The full story, including what did not work, is in the memo.
 
+## Stage 2 result
+
+All three models were tuned on the same 10 folds and scored on the same test set.
+
+| Model | Size | CV deviance | Test deviance | Test Gini | Top 5% of policies, A/E |
+|---|---|--:|--:|--:|--:|
+| Final GLM | 14 parameters | 14,668.1 | 3,813.5 | 0.187 | 0.74 |
+| Model A: GAM | 21.4 effective parameters | 14,679.9 | 3,809.8 | 0.187 | 0.87 |
+| Model B: XGBoost | 294 trees, depth 6 | **14,624.9** | **3,794.2** | **0.191** | **0.93** |
+
+- **The GAM** independently drew the GLM's shapes (the BonusMalus hinges and the time-on-cover curve) and kept none of the interaction surfaces it was offered. It confirms the GLM rather than beating it.
+- **XGBoost** is the most accurate, mainly by pricing particular groups better: where it is much dearer than the GLM, the GLM's actual/expected is 1.50 against its 1.15.
+
+**XAI answer (Question A): BonusMalus × time on cover.** It is XGBoost's strongest interaction of all 36 pairs, by TreeSHAP and by the H-statistic, and stays on top in 4 of 5 bootstrap refits.
+- The GLM gives every policy one time-on-cover curve (claims grow with exposure^0.77). In XGBoost, and in the GLM's own residuals, the curve depends on BonusMalus: at the bonus floor, short policies claim well above pro rata, while malus drivers claim close to pro rata.
+- Full-year policies at the bonus floor claim 20% less than the GLM expects, and full-year malus policies 16% more.
+- **Proposed GLM change:** one extra parameter, BonusMalus (50-65) × log exposure. It improves CV deviance by 23.1 (7 of 10 folds) and the full-year Gini from 0.187 to 0.194. It is documented as a proposal (`glm_toc`); the Stage 1 GLM is unchanged. Its sign holds in all 500 bootstrap refits, but on the test set it is only directional (deviance −0.4; key groups within their 95% limits), and it does not close the gap to XGBoost at the extremes.
+
+**Recommendation (pricing report §8):** deploy the current GLM; adopt the BonusMalus × time-on-cover term at the next rate review if a fresh year of data confirms it, with a cap per renewal; keep XGBoost as a monitoring challenger, not for pricing.
+
+The strongest pair of two rating factors, BonusMalus × driver age, moves few prices, and no GLM version of it improves CV.
+
 ## What is in the repository
 
 | Path | Contents |
 |---|---|
 | `R/` | The analysis, one script per step, numbered in run order. `00_run_all.R` runs them all |
+| `report/` | The regulatory pricing report, markdown source and PDF |
 | `outputs/tables/`, `outputs/figures/` | Every table and chart the scripts produce, including the validation suite for each model in its own subfolder |
-| `memo/` | The Stage 1 modelling memo: `Stage1_Memo.pdf`, with its source `Stage1_Memo.md` and print style `memo.css` |
+| `memo/` | The modelling memo `Modelling_Memo.pdf` (Stages 1 and 2) and the Stage 1 memo as submitted, `Stage1_Memo.pdf`, with their markdown sources and print style `memo.css` |
 | `dashboard/` | The Shiny app. It reads only `dashboard/assets/` (results saved by `R/12_dashboard_assets.R`) and fits nothing itself |
 | `EDA_notes.md`, `GLM_notes.md` | Working notes with every number, step by step |
 | `Explained.md` | A plain-language guide to each step |
@@ -47,7 +73,7 @@ Lower deviance is better; higher Gini is better.
 **Requirements**
 
 - R 4.4 (developed on R 4.4.3).
-- CRAN packages: `install.packages(c("tidyverse", "glmnet", "MASS"))`.
+- CRAN packages: `install.packages(c("tidyverse", "glmnet", "MASS", "mgcv", "xgboost"))` (developed with mgcv 1.9.1 and xgboost 1.7.10.1).
 - For the dashboard: `install.packages(c("shiny", "bslib", "DT", "plotly", "rsconnect"))`.
 - For the memo PDF: `install.packages("chromote")`, plus pandoc (it ships with RStudio) and Chrome or Edge.
 - CASdatasets 1.2-0. It is not on CRAN; see the [CASdatasets page](http://cas.uqam.ca/) for installation.
@@ -62,7 +88,7 @@ system("Rscript R/00_run_all.R")          # every modelling step, then the dashb
 system("Rscript R/00_run_all.R --docs")   # the same, plus the memo PDF and the notes HTML
 ```
 
-Each script can also be run on its own, in number order, because each one reads only what earlier scripts saved. The random seed is fixed (`SEED <- 2026` in `R/00_helpers.R`), so the split, the folds and the bootstrap repeat exactly. The cross-validation and bootstrap steps take several minutes each.
+Each script can also be run on its own, in number order, because each one reads only what earlier scripts saved. The random seed is fixed (`SEED <- 2026` in `R/00_helpers.R`), so the split, the folds and the bootstrap repeat exactly. The cross-validation and bootstrap steps take several minutes each; the XGBoost random search (step 17) takes one to two hours and resumes from its cache if interrupted.
 
 **Dashboard**
 
@@ -90,3 +116,6 @@ Each script can also be run on its own, in number order, because each one reads 
    - the residual-driven fix;
    - a final simplification.
 6. **Validation.** Decile lift, loss ratio by decile, ventiles, the Lorenz curve and Gini, randomised quantile residuals, and residuals by variable. A 500-refit bootstrap checked the stability of the multipliers and prices.
+7. **Stage 2 challengers.** A GAM tuned in stages (basis, flexibility, brand, location, interactions, family) and XGBoost tuned by a 40-configuration random search with early stopping, both by the same cross-validation, plus a 5-seed stability check.
+8. **Comparison.** Deviance, Gini, decile lift, loss ratio, Lorenz curves and double lift against the GLM, on the same test set.
+9. **Explainability.** TreeSHAP interaction values, Friedman's H-statistic, partial dependence, the GLM's own residuals, bootstrap refits and cross-validated GLM candidate terms.

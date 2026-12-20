@@ -1,0 +1,7 @@
+"group","band","actual","ae_final_glm","ae_proposed_glm","ae_xgboost","final_glm_lo","final_glm_hi"
+"BonusMalus 50 (bonus floor)","under 0.25",32,0.9789,0.7932,0.902,0.6695,1.3819
+"BonusMalus 50 (bonus floor)","0.25 to under 1",182,1.1504,1.1597,1.0942,0.9894,1.3303
+"BonusMalus 50 (bonus floor)","1 (full year)",94,0.9218,0.9897,1.0357,0.7449,1.1281
+"BonusMalus above 50","under 0.25",41,0.8751,1.0562,1.0156,0.628,1.1872
+"BonusMalus above 50","0.25 to under 1",198,1.0318,1.0159,1.0255,0.893,1.1859
+"BonusMalus above 50","1 (full year)",73,1.2249,1.124,1.1448,0.9601,1.5401

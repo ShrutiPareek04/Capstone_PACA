@@ -1,0 +1,4 @@
+"pair","a","b","share_moved_over_5pct","share_moved_over_10pct","p5_pct","p95_pct"
+"BonusMalus × Driver age","BonusMalus","DrivAge",0.1983,0.0273,-6.237,8.3582
+"BonusMalus × Vehicle age","BonusMalus","VehAge",0.0556,0.0015,-4.2515,3.8457
+"BonusMalus × Brand","BonusMalus","Brand",0.0194,0.0031,-2.0602,3.7308

@@ -1,0 +1,9 @@
+"term","estimate","pct_per_point"
+"DrivAgeBand18-23:BM_rise",-0.0075,-0.751
+"DrivAgeBand24-35:BM_rise",-0.0164,-1.6224
+"DrivAgeBand56+:BM_rise",0.006,0.6064
+"DrivAgeBand18-23:BM_h90",0.0075,0.7509
+"DrivAgeBand24-35:BM_h90",0.0089,0.8963
+"DrivAgeBand56+:BM_h90",-0.0085,-0.8479
+"R2 additive surrogate",0.8525,NA
+"R2 with interaction terms",0.8634,NA

@@ -1,0 +1,4 @@
+"option","cv_deviance","test_deviance","coef","se","cv_vs_glm","test_vs_glm","folds_better"
+"Final GLM (no interaction)",14668.0708,3813.454,NA,NA,0,0,0
+"XGBoost's implied interaction, fixed as an offset",14667.1082,3812.7513,NA,NA,-0.9626,-0.7027,5
+"+ climb above 90 slower for drivers 56+ (1 parameter)",14670.511,3813.3336,-0.0244,0.0151,2.4402,-0.1204,8

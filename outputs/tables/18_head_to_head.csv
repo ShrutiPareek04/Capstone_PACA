@@ -1,0 +1,4 @@
+"slug","model","size","cv_deviance","test_deviance","test_gini","test_actual_over_predicted","train_gini","top_bottom_ratio","top_decile_ae","top_ventile_ae","top_ventile_lo","top_ventile_hi","residual_levels_outside","residual_levels"
+"glm_final","Final GLM","14 parameters",14668.0708,3813.454,0.1872,1.0487,0.2314,3.7526,0.8375,0.7354,0.554,0.9572,3,93
+"gam","GAM (Model A)","21.4 effective parameters",14679.85,3809.7767,0.1868,1.0491,0.2369,3.1667,0.9329,0.8682,0.6672,1.1108,4,93
+"xgb","XGBoost (Model B)","294 trees of depth 6",14624.863,3794.2437,0.191,1.0512,0.2869,3.7742,0.9589,0.9279,0.7206,1.1763,1,93

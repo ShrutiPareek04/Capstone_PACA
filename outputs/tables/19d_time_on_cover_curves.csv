@@ -1,0 +1,295 @@
+"model","bm","e","rel"
+"XGBoost (Model B)","BonusMalus 50",0.04,0.1044
+"XGBoost (Model B)","BonusMalus 50",0.06,0.1566
+"XGBoost (Model B)","BonusMalus 50",0.08,0.1441
+"XGBoost (Model B)","BonusMalus 50",0.1,0.1976
+"XGBoost (Model B)","BonusMalus 50",0.12,0.2303
+"XGBoost (Model B)","BonusMalus 50",0.14,0.2687
+"XGBoost (Model B)","BonusMalus 50",0.16,0.2973
+"XGBoost (Model B)","BonusMalus 50",0.18,0.3274
+"XGBoost (Model B)","BonusMalus 50",0.2,0.3618
+"XGBoost (Model B)","BonusMalus 50",0.22,0.3654
+"XGBoost (Model B)","BonusMalus 50",0.24,0.3986
+"XGBoost (Model B)","BonusMalus 50",0.26,0.4246
+"XGBoost (Model B)","BonusMalus 50",0.28,0.4552
+"XGBoost (Model B)","BonusMalus 50",0.3,0.4939
+"XGBoost (Model B)","BonusMalus 50",0.32,0.488
+"XGBoost (Model B)","BonusMalus 50",0.34,0.5146
+"XGBoost (Model B)","BonusMalus 50",0.36,0.5466
+"XGBoost (Model B)","BonusMalus 50",0.38,0.5776
+"XGBoost (Model B)","BonusMalus 50",0.4,0.608
+"XGBoost (Model B)","BonusMalus 50",0.42,0.6073
+"XGBoost (Model B)","BonusMalus 50",0.44,0.6539
+"XGBoost (Model B)","BonusMalus 50",0.46,0.665
+"XGBoost (Model B)","BonusMalus 50",0.48,0.7122
+"XGBoost (Model B)","BonusMalus 50",0.5,0.6895
+"XGBoost (Model B)","BonusMalus 50",0.52,0.6319
+"XGBoost (Model B)","BonusMalus 50",0.54,0.6513
+"XGBoost (Model B)","BonusMalus 50",0.56,0.7978
+"XGBoost (Model B)","BonusMalus 50",0.58,0.7651
+"XGBoost (Model B)","BonusMalus 50",0.6,0.8087
+"XGBoost (Model B)","BonusMalus 50",0.62,0.7209
+"XGBoost (Model B)","BonusMalus 50",0.64,0.7442
+"XGBoost (Model B)","BonusMalus 50",0.66,0.7674
+"XGBoost (Model B)","BonusMalus 50",0.68,0.793
+"XGBoost (Model B)","BonusMalus 50",0.7,0.8266
+"XGBoost (Model B)","BonusMalus 50",0.72,0.8484
+"XGBoost (Model B)","BonusMalus 50",0.74,0.8646
+"XGBoost (Model B)","BonusMalus 50",0.76,0.889
+"XGBoost (Model B)","BonusMalus 50",0.78,0.8918
+"XGBoost (Model B)","BonusMalus 50",0.8,0.9063
+"XGBoost (Model B)","BonusMalus 50",0.82,0.9306
+"XGBoost (Model B)","BonusMalus 50",0.84,0.9873
+"XGBoost (Model B)","BonusMalus 50",0.86,1.0108
+"XGBoost (Model B)","BonusMalus 50",0.88,1.026
+"XGBoost (Model B)","BonusMalus 50",0.9,1.0392
+"XGBoost (Model B)","BonusMalus 50",0.92,0.9956
+"XGBoost (Model B)","BonusMalus 50",0.94,1.0172
+"XGBoost (Model B)","BonusMalus 50",0.96,0.9696
+"XGBoost (Model B)","BonusMalus 50",0.98,0.9881
+"XGBoost (Model B)","BonusMalus 50",1,1
+"Final GLM","BonusMalus 50",0.04,0.0839
+"Final GLM","BonusMalus 50",0.06,0.1147
+"Final GLM","BonusMalus 50",0.08,0.1431
+"Final GLM","BonusMalus 50",0.1,0.1699
+"Final GLM","BonusMalus 50",0.12,0.1955
+"Final GLM","BonusMalus 50",0.14,0.2201
+"Final GLM","BonusMalus 50",0.16,0.244
+"Final GLM","BonusMalus 50",0.18,0.2671
+"Final GLM","BonusMalus 50",0.2,0.2897
+"Final GLM","BonusMalus 50",0.22,0.3118
+"Final GLM","BonusMalus 50",0.24,0.3334
+"Final GLM","BonusMalus 50",0.26,0.3545
+"Final GLM","BonusMalus 50",0.28,0.3753
+"Final GLM","BonusMalus 50",0.3,0.3958
+"Final GLM","BonusMalus 50",0.32,0.416
+"Final GLM","BonusMalus 50",0.34,0.4359
+"Final GLM","BonusMalus 50",0.36,0.4555
+"Final GLM","BonusMalus 50",0.38,0.4748
+"Final GLM","BonusMalus 50",0.4,0.4939
+"Final GLM","BonusMalus 50",0.42,0.5128
+"Final GLM","BonusMalus 50",0.44,0.5315
+"Final GLM","BonusMalus 50",0.46,0.55
+"Final GLM","BonusMalus 50",0.48,0.5684
+"Final GLM","BonusMalus 50",0.5,0.5865
+"Final GLM","BonusMalus 50",0.52,0.6045
+"Final GLM","BonusMalus 50",0.54,0.6223
+"Final GLM","BonusMalus 50",0.56,0.64
+"Final GLM","BonusMalus 50",0.58,0.6575
+"Final GLM","BonusMalus 50",0.6,0.6749
+"Final GLM","BonusMalus 50",0.62,0.6921
+"Final GLM","BonusMalus 50",0.64,0.7093
+"Final GLM","BonusMalus 50",0.66,0.7263
+"Final GLM","BonusMalus 50",0.68,0.7431
+"Final GLM","BonusMalus 50",0.7,0.7599
+"Final GLM","BonusMalus 50",0.72,0.7766
+"Final GLM","BonusMalus 50",0.74,0.7931
+"Final GLM","BonusMalus 50",0.76,0.8096
+"Final GLM","BonusMalus 50",0.78,0.8259
+"Final GLM","BonusMalus 50",0.8,0.8422
+"Final GLM","BonusMalus 50",0.82,0.8583
+"Final GLM","BonusMalus 50",0.84,0.8744
+"Final GLM","BonusMalus 50",0.86,0.8904
+"Final GLM","BonusMalus 50",0.88,0.9063
+"Final GLM","BonusMalus 50",0.9,0.9221
+"Final GLM","BonusMalus 50",0.92,0.9378
+"Final GLM","BonusMalus 50",0.94,0.9535
+"Final GLM","BonusMalus 50",0.96,0.9691
+"Final GLM","BonusMalus 50",0.98,0.9846
+"Final GLM","BonusMalus 50",1,1
+"Proposed GLM","BonusMalus 50",0.04,0.1303
+"Proposed GLM","BonusMalus 50",0.06,0.1684
+"Proposed GLM","BonusMalus 50",0.08,0.2021
+"Proposed GLM","BonusMalus 50",0.1,0.2327
+"Proposed GLM","BonusMalus 50",0.12,0.2612
+"Proposed GLM","BonusMalus 50",0.14,0.288
+"Proposed GLM","BonusMalus 50",0.16,0.3134
+"Proposed GLM","BonusMalus 50",0.18,0.3376
+"Proposed GLM","BonusMalus 50",0.2,0.3609
+"Proposed GLM","BonusMalus 50",0.22,0.3834
+"Proposed GLM","BonusMalus 50",0.24,0.4051
+"Proposed GLM","BonusMalus 50",0.26,0.4262
+"Proposed GLM","BonusMalus 50",0.28,0.4466
+"Proposed GLM","BonusMalus 50",0.3,0.4666
+"Proposed GLM","BonusMalus 50",0.32,0.486
+"Proposed GLM","BonusMalus 50",0.34,0.5051
+"Proposed GLM","BonusMalus 50",0.36,0.5237
+"Proposed GLM","BonusMalus 50",0.38,0.5419
+"Proposed GLM","BonusMalus 50",0.4,0.5598
+"Proposed GLM","BonusMalus 50",0.42,0.5774
+"Proposed GLM","BonusMalus 50",0.44,0.5946
+"Proposed GLM","BonusMalus 50",0.46,0.6116
+"Proposed GLM","BonusMalus 50",0.48,0.6283
+"Proposed GLM","BonusMalus 50",0.5,0.6448
+"Proposed GLM","BonusMalus 50",0.52,0.661
+"Proposed GLM","BonusMalus 50",0.54,0.677
+"Proposed GLM","BonusMalus 50",0.56,0.6927
+"Proposed GLM","BonusMalus 50",0.58,0.7083
+"Proposed GLM","BonusMalus 50",0.6,0.7237
+"Proposed GLM","BonusMalus 50",0.62,0.7388
+"Proposed GLM","BonusMalus 50",0.64,0.7538
+"Proposed GLM","BonusMalus 50",0.66,0.7687
+"Proposed GLM","BonusMalus 50",0.68,0.7833
+"Proposed GLM","BonusMalus 50",0.7,0.7979
+"Proposed GLM","BonusMalus 50",0.72,0.8122
+"Proposed GLM","BonusMalus 50",0.74,0.8264
+"Proposed GLM","BonusMalus 50",0.76,0.8405
+"Proposed GLM","BonusMalus 50",0.78,0.8544
+"Proposed GLM","BonusMalus 50",0.8,0.8682
+"Proposed GLM","BonusMalus 50",0.82,0.8819
+"Proposed GLM","BonusMalus 50",0.84,0.8955
+"Proposed GLM","BonusMalus 50",0.86,0.9089
+"Proposed GLM","BonusMalus 50",0.88,0.9222
+"Proposed GLM","BonusMalus 50",0.9,0.9355
+"Proposed GLM","BonusMalus 50",0.92,0.9486
+"Proposed GLM","BonusMalus 50",0.94,0.9616
+"Proposed GLM","BonusMalus 50",0.96,0.9745
+"Proposed GLM","BonusMalus 50",0.98,0.9873
+"Proposed GLM","BonusMalus 50",1,1
+"XGBoost (Model B)","BonusMalus 75",0.04,0.0663
+"XGBoost (Model B)","BonusMalus 75",0.06,0.0994
+"XGBoost (Model B)","BonusMalus 75",0.08,0.0915
+"XGBoost (Model B)","BonusMalus 75",0.1,0.1267
+"XGBoost (Model B)","BonusMalus 75",0.12,0.1477
+"XGBoost (Model B)","BonusMalus 75",0.14,0.1723
+"XGBoost (Model B)","BonusMalus 75",0.16,0.1918
+"XGBoost (Model B)","BonusMalus 75",0.18,0.2087
+"XGBoost (Model B)","BonusMalus 75",0.2,0.2298
+"XGBoost (Model B)","BonusMalus 75",0.22,0.23
+"XGBoost (Model B)","BonusMalus 75",0.24,0.2505
+"XGBoost (Model B)","BonusMalus 75",0.26,0.2682
+"XGBoost (Model B)","BonusMalus 75",0.28,0.2882
+"XGBoost (Model B)","BonusMalus 75",0.3,0.3155
+"XGBoost (Model B)","BonusMalus 75",0.32,0.3264
+"XGBoost (Model B)","BonusMalus 75",0.34,0.3465
+"XGBoost (Model B)","BonusMalus 75",0.36,0.368
+"XGBoost (Model B)","BonusMalus 75",0.38,0.3966
+"XGBoost (Model B)","BonusMalus 75",0.4,0.4174
+"XGBoost (Model B)","BonusMalus 75",0.42,0.4411
+"XGBoost (Model B)","BonusMalus 75",0.44,0.4833
+"XGBoost (Model B)","BonusMalus 75",0.46,0.4959
+"XGBoost (Model B)","BonusMalus 75",0.48,0.5112
+"XGBoost (Model B)","BonusMalus 75",0.5,0.5258
+"XGBoost (Model B)","BonusMalus 75",0.52,0.5144
+"XGBoost (Model B)","BonusMalus 75",0.54,0.552
+"XGBoost (Model B)","BonusMalus 75",0.56,0.7339
+"XGBoost (Model B)","BonusMalus 75",0.58,0.7301
+"XGBoost (Model B)","BonusMalus 75",0.6,0.7819
+"XGBoost (Model B)","BonusMalus 75",0.62,0.6383
+"XGBoost (Model B)","BonusMalus 75",0.64,0.6215
+"XGBoost (Model B)","BonusMalus 75",0.66,0.6409
+"XGBoost (Model B)","BonusMalus 75",0.68,0.6622
+"XGBoost (Model B)","BonusMalus 75",0.7,0.7103
+"XGBoost (Model B)","BonusMalus 75",0.72,0.729
+"XGBoost (Model B)","BonusMalus 75",0.74,0.7944
+"XGBoost (Model B)","BonusMalus 75",0.76,0.7912
+"XGBoost (Model B)","BonusMalus 75",0.78,0.7937
+"XGBoost (Model B)","BonusMalus 75",0.8,0.8066
+"XGBoost (Model B)","BonusMalus 75",0.82,0.8283
+"XGBoost (Model B)","BonusMalus 75",0.84,0.874
+"XGBoost (Model B)","BonusMalus 75",0.86,0.8948
+"XGBoost (Model B)","BonusMalus 75",0.88,0.9083
+"XGBoost (Model B)","BonusMalus 75",0.9,0.9271
+"XGBoost (Model B)","BonusMalus 75",0.92,0.8932
+"XGBoost (Model B)","BonusMalus 75",0.94,0.9126
+"XGBoost (Model B)","BonusMalus 75",0.96,0.9378
+"XGBoost (Model B)","BonusMalus 75",0.98,0.9708
+"XGBoost (Model B)","BonusMalus 75",1,1
+"Final GLM","BonusMalus 75",0.04,0.0839
+"Final GLM","BonusMalus 75",0.06,0.1147
+"Final GLM","BonusMalus 75",0.08,0.1431
+"Final GLM","BonusMalus 75",0.1,0.1699
+"Final GLM","BonusMalus 75",0.12,0.1955
+"Final GLM","BonusMalus 75",0.14,0.2201
+"Final GLM","BonusMalus 75",0.16,0.244
+"Final GLM","BonusMalus 75",0.18,0.2671
+"Final GLM","BonusMalus 75",0.2,0.2897
+"Final GLM","BonusMalus 75",0.22,0.3118
+"Final GLM","BonusMalus 75",0.24,0.3334
+"Final GLM","BonusMalus 75",0.26,0.3545
+"Final GLM","BonusMalus 75",0.28,0.3753
+"Final GLM","BonusMalus 75",0.3,0.3958
+"Final GLM","BonusMalus 75",0.32,0.416
+"Final GLM","BonusMalus 75",0.34,0.4359
+"Final GLM","BonusMalus 75",0.36,0.4555
+"Final GLM","BonusMalus 75",0.38,0.4748
+"Final GLM","BonusMalus 75",0.4,0.4939
+"Final GLM","BonusMalus 75",0.42,0.5128
+"Final GLM","BonusMalus 75",0.44,0.5315
+"Final GLM","BonusMalus 75",0.46,0.55
+"Final GLM","BonusMalus 75",0.48,0.5684
+"Final GLM","BonusMalus 75",0.5,0.5865
+"Final GLM","BonusMalus 75",0.52,0.6045
+"Final GLM","BonusMalus 75",0.54,0.6223
+"Final GLM","BonusMalus 75",0.56,0.64
+"Final GLM","BonusMalus 75",0.58,0.6575
+"Final GLM","BonusMalus 75",0.6,0.6749
+"Final GLM","BonusMalus 75",0.62,0.6921
+"Final GLM","BonusMalus 75",0.64,0.7093
+"Final GLM","BonusMalus 75",0.66,0.7263
+"Final GLM","BonusMalus 75",0.68,0.7431
+"Final GLM","BonusMalus 75",0.7,0.7599
+"Final GLM","BonusMalus 75",0.72,0.7766
+"Final GLM","BonusMalus 75",0.74,0.7931
+"Final GLM","BonusMalus 75",0.76,0.8096
+"Final GLM","BonusMalus 75",0.78,0.8259
+"Final GLM","BonusMalus 75",0.8,0.8422
+"Final GLM","BonusMalus 75",0.82,0.8583
+"Final GLM","BonusMalus 75",0.84,0.8744
+"Final GLM","BonusMalus 75",0.86,0.8904
+"Final GLM","BonusMalus 75",0.88,0.9063
+"Final GLM","BonusMalus 75",0.9,0.9221
+"Final GLM","BonusMalus 75",0.92,0.9378
+"Final GLM","BonusMalus 75",0.94,0.9535
+"Final GLM","BonusMalus 75",0.96,0.9691
+"Final GLM","BonusMalus 75",0.98,0.9846
+"Final GLM","BonusMalus 75",1,1
+"Proposed GLM","BonusMalus 75",0.04,0.0448
+"Proposed GLM","BonusMalus 75",0.06,0.0663
+"Proposed GLM","BonusMalus 75",0.08,0.0875
+"Proposed GLM","BonusMalus 75",0.1,0.1085
+"Proposed GLM","BonusMalus 75",0.12,0.1293
+"Proposed GLM","BonusMalus 75",0.14,0.1501
+"Proposed GLM","BonusMalus 75",0.16,0.1707
+"Proposed GLM","BonusMalus 75",0.18,0.1912
+"Proposed GLM","BonusMalus 75",0.2,0.2117
+"Proposed GLM","BonusMalus 75",0.22,0.2321
+"Proposed GLM","BonusMalus 75",0.24,0.2524
+"Proposed GLM","BonusMalus 75",0.26,0.2727
+"Proposed GLM","BonusMalus 75",0.28,0.2929
+"Proposed GLM","BonusMalus 75",0.3,0.313
+"Proposed GLM","BonusMalus 75",0.32,0.3331
+"Proposed GLM","BonusMalus 75",0.34,0.3532
+"Proposed GLM","BonusMalus 75",0.36,0.3732
+"Proposed GLM","BonusMalus 75",0.38,0.3932
+"Proposed GLM","BonusMalus 75",0.4,0.4131
+"Proposed GLM","BonusMalus 75",0.42,0.4331
+"Proposed GLM","BonusMalus 75",0.44,0.4529
+"Proposed GLM","BonusMalus 75",0.46,0.4728
+"Proposed GLM","BonusMalus 75",0.48,0.4926
+"Proposed GLM","BonusMalus 75",0.5,0.5124
+"Proposed GLM","BonusMalus 75",0.52,0.5321
+"Proposed GLM","BonusMalus 75",0.54,0.5519
+"Proposed GLM","BonusMalus 75",0.56,0.5716
+"Proposed GLM","BonusMalus 75",0.58,0.5913
+"Proposed GLM","BonusMalus 75",0.6,0.6109
+"Proposed GLM","BonusMalus 75",0.62,0.6305
+"Proposed GLM","BonusMalus 75",0.64,0.6502
+"Proposed GLM","BonusMalus 75",0.66,0.6697
+"Proposed GLM","BonusMalus 75",0.68,0.6893
+"Proposed GLM","BonusMalus 75",0.7,0.7089
+"Proposed GLM","BonusMalus 75",0.72,0.7284
+"Proposed GLM","BonusMalus 75",0.74,0.7479
+"Proposed GLM","BonusMalus 75",0.76,0.7674
+"Proposed GLM","BonusMalus 75",0.78,0.7869
+"Proposed GLM","BonusMalus 75",0.8,0.8063
+"Proposed GLM","BonusMalus 75",0.82,0.8258
+"Proposed GLM","BonusMalus 75",0.84,0.8452
+"Proposed GLM","BonusMalus 75",0.86,0.8646
+"Proposed GLM","BonusMalus 75",0.88,0.884
+"Proposed GLM","BonusMalus 75",0.9,0.9034
+"Proposed GLM","BonusMalus 75",0.92,0.9227
+"Proposed GLM","BonusMalus 75",0.94,0.9421
+"Proposed GLM","BonusMalus 75",0.96,0.9614
+"Proposed GLM","BonusMalus 75",0.98,0.9807
+"Proposed GLM","BonusMalus 75",1,1

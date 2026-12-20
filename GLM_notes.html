@@ -71,6 +71,20 @@ v1</a></li>
 <li><a href="#step-15.-repository" id="toc-step-15.-repository">Step 15.
 Repository</a></li>
 </ul></li>
+<li><a href="#stage-2" id="toc-stage-2">Stage 2</a>
+<ul>
+<li><a href="#step-16.-model-a-gam-r16_gam.r" id="toc-step-16.-model-a-gam-r16_gam.r">Step 16. Model A: GAM
+(<code>R/16_gam.R</code>)</a></li>
+<li><a href="#step-17.-model-b-xgboost-r17_xgboost.r-r17b_xgb_seed_check.r" id="toc-step-17.-model-b-xgboost-r17_xgboost.r-r17b_xgb_seed_check.r">Step
+17. Model B: XGBoost (<code>R/17_xgboost.R</code>,
+<code>R/17b_xgb_seed_check.R</code>)</a></li>
+<li><a href="#step-18.-head-to-head-r18_compare_models.r" id="toc-step-18.-head-to-head-r18_compare_models.r">Step 18.
+Head-to-head (<code>R/18_compare_models.R</code>)</a></li>
+<li><a href="#step-19.-xai-question-a-the-hidden-interaction-r19.r" id="toc-step-19.-xai-question-a-the-hidden-interaction-r19.r">Step 19.
+XAI Question A: the hidden interaction (<code>R/19*.R</code>)</a></li>
+<li><a href="#dashboard-single-app-steps-13-and-19" id="toc-dashboard-single-app-steps-13-and-19">Dashboard (single app,
+steps 13 and 19)</a></li>
+</ul></li>
 </ul>
 </nav>
 <h1 id="stage-1-glm-working-notes-for-the-modelling-memo">Stage 1 GLM:
@@ -1472,9 +1486,9 @@ table, how to reproduce), <code>.gitignore</code>,
 <code>R/00_run_all.R</code> and <code>Capstone_PACA.Rproj</code>.</p>
 <ul>
 <li><strong><code>R/00_run_all.R</code></strong> runs steps 01 to 12 in
-order, each in its own <code>Rscript</code> session, and stops at the
-first failure. With <code>--docs</code> it also builds the memo and
-notes.</li>
+order (Stage 2 scripts 16-19d added later, before 12a and 12), each in
+its own <code>Rscript</code> session, and stops at the first failure.
+With <code>--docs</code> it also builds the memo and notes.</li>
 <li><strong><code>.gitignore</code></strong> excludes <code>data/</code>
 (93 MB, rebuilt by the scripts),
 <code>.Rhistory</code>/<code>.RData</code>/<code>.Renviron</code>, the
@@ -1486,5 +1500,408 @@ it is the project, so they work from a fresh clone.</li>
 <li><strong>Credentials:</strong> a scan of every text file in the
 project found none.</li>
 </ul>
+<h1 id="stage-2">Stage 2</h1>
+<p>Same data, folds (<code>train$Fold</code>, by policy group), test
+set, seed (2026), validation suite (<code>validate_model()</code>) and
+tie rule (within 5 CV deviance, fewest parameters) as Stage 1. Models
+with a time-on-cover term are ranked for Gini by their full-year rate
+(<code>full_year()</code>: Exposure 1, LogExp 0).</p>
+<h2 id="step-16.-model-a-gam-r16_gam.r">Step 16. Model A: GAM
+(<code>R/16_gam.R</code>)</h2>
+<p>mgcv 1.9.1, <code>bam(method = &quot;fREML&quot;, discrete = TRUE)</code>,
+Poisson log link, offset log(Exposure). Smooths: s(BonusMalusCap),
+s(DrivAge), s(VehAge) with k = K; s(VehPowerC = pmin(VehPower, 12)) and
+s(LogExp) with k = min(K, 6). Parametric: VehBrandGrp, VehGas,
+AreaInt.</p>
+<p>Staged tuning (<code>16_gam_tuning.csv</code>), each stage scored by
+10-fold CV:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Options</th>
+<th>Chosen</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basis</td>
+<td>tp, cr</td>
+<td>tp</td>
+<td>0.2 apart: tie, first listed</td>
+</tr>
+<tr>
+<td>k</td>
+<td>5, 10, 20</td>
+<td>10</td>
+<td>k = 5 is 35 worse; 20 within the tie</td>
+</tr>
+<tr>
+<td>Brand</td>
+<td>B12/Other, random effect on 11 brands</td>
+<td>B12/Other</td>
+<td>random effect 0.1 better: tie, fewer edf</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>Area 1-5, s(log density)</td>
+<td>Area</td>
+<td>density 4.7 worse</td>
+</tr>
+<tr>
+<td>Interaction</td>
+<td>none, ti(BM, age), te(BM, age), ti(VehAge, age), ti(age, Area)</td>
+<td>none</td>
+<td>all worse (+1.2 to +19.1)</td>
+</tr>
+<tr>
+<td>Family</td>
+<td>Poisson, Negative Binomial</td>
+<td>Poisson</td>
+<td>NB 1.3 worse</td>
+</tr>
+</tbody>
+</table>
+<p>Result (<code>gam</code>): edf 21.4; CV 14,679.9 (GLM +11.8); test
+3,809.8 (−3.7); Gini 0.187 (0.000); A/P 1.049; top test ventile A/E 0.87
+(0.67 to 1.11); 4 of 93 residual levels outside limits (vehicle age 2
+and 7, density 1k-2k, B11); QQ SD 1.00. <code>k.check</code>: k-index
+0.90-0.93, p ≥ 0.29 for every smooth. s(VehPowerC) and s(LogExp) are
+linear (edf 1.00). The BonusMalus smooth reproduces the hinge shape
+(rise to 65, flat to 90, climb). Price movement against the GLM
+(full-year, level-matched): median +0.6%, p5 −19.0%, p95 +20.5%, 65%
+within 10%, rank correlation 0.952.</p>
+<h2 id="step-17.-model-b-xgboost-r17_xgboost.r-r17b_xgb_seed_check.r">Step
+17. Model B: XGBoost (<code>R/17_xgboost.R</code>,
+<code>R/17b_xgb_seed_check.R</code>)</h2>
+<p>xgboost 1.7.10.1, <code>count:poisson</code>, <code>hist</code>.
+Features (<code>R/00_xgb_features.R</code>): BonusMalusCap, DrivAge,
+VehAge, VehPower, AreaInt, log Density, FuelRegular, LogExp and 11 brand
+indicators; base margin log(Exposure).</p>
+<p>Random search, 40 configurations (seed 2026): depth 2-6, eta
+0.02-0.10 (log-uniform), gamma {0, 0.1, 0.5, 1, 2}, subsample 0.6-1,
+colsample 0.5-1, min_child_weight 1-50 (log-uniform). Each
+configuration: 10 folds, early stopping (patience 150, maximum 4,000
+rounds) on the summed exact fold deviance (converted from xgboost’s
+Poisson log-likelihood), seed SEED + config. Cached per configuration in
+<code>data/xgb_tuning_cache.rds</code>.</p>
+<p>Chosen (config 22): depth 6, eta 0.080, gamma 2.0, subsample 0.62,
+colsample 0.57, min_child_weight 24.3, 294 trees. CV 14,624.9. The
+second best (depth 4) is 2.6 behind, so the choice is a near-tie. Depth
+6 and gamma 2 are at the edge of the search range; deeper trees were not
+tried.</p>
+<p>Seed check (5 seeds, <code>17b_*</code>): CV 14,623.3 (SD 4.9, range
+14,618-14,630); test 3,791.3 (SD 3.4); Gini 0.194 (SD 0.005).
+Differences below about 10 CV points are seed noise.</p>
+<p>Result (<code>xgb</code>): training deviance 14,162 (GLM 14,636);
+test 3,794.2 (−19.2); Gini 0.191 (+0.004); A/P 1.051; top ventile A/E
+0.93 (0.72 to 1.18); 1 of 93 residual levels outside limits (vehicle age
+7). Gain: BonusMalus 0.285, LogExp 0.195, DrivAge 0.145, density 0.133,
+VehAge 0.103, brand 0.076, VehPower 0.026, Area 0.023, fuel 0.014. Price
+movement against the GLM: median −3.1%, p5 −26.0%, p95 +42.7%, 39%
+within 10%, rank correlation 0.869.</p>
+<h2 id="step-18.-head-to-head-r18_compare_models.r">Step 18.
+Head-to-head (<code>R/18_compare_models.R</code>)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>GLM</th>
+<th>GAM</th>
+<th>XGBoost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size</td>
+<td>14 parameters</td>
+<td>21.4 edf</td>
+<td>294 trees, depth 6</td>
+</tr>
+<tr>
+<td>CV deviance</td>
+<td>14,668.1</td>
+<td>14,679.9</td>
+<td>14,624.9</td>
+</tr>
+<tr>
+<td>Test deviance</td>
+<td>3,813.5</td>
+<td>3,809.8</td>
+<td>3,794.2</td>
+</tr>
+<tr>
+<td>Test Gini</td>
+<td>0.187</td>
+<td>0.187</td>
+<td>0.191</td>
+</tr>
+<tr>
+<td>Top / bottom decile frequency</td>
+<td>3.75</td>
+<td>3.17</td>
+<td>3.77</td>
+</tr>
+<tr>
+<td>Top ventile A/E</td>
+<td>0.74 (0.55-0.96)</td>
+<td>0.87 (0.67-1.11)</td>
+<td>0.93 (0.72-1.18)</td>
+</tr>
+<tr>
+<td>Residual levels outside 95%</td>
+<td>3 / 93</td>
+<td>4 / 93</td>
+<td>1 / 93</td>
+</tr>
+</tbody>
+</table>
+<p>Double lift (<code>18_double_lift.csv</code>), test policies in 10
+equal-exposure groups of challenger / GLM price: in group 10 (challenger
+much dearer), GLM A/E 1.41 against GAM 1.16, and GLM 1.50 against
+XGBoost 1.15. In group 1, GLM 0.90 against GAM 1.13 and XGBoost 1.14.
+Where the models disagree most, the challengers are much closer to the
+claims at the dear end; at the cheap end the GLM is slightly closer
+(0.90 against 1.13-1.14).</p>
+<h2 id="step-19.-xai-question-a-the-hidden-interaction-r19.r">Step 19.
+XAI Question A: the hidden interaction (<code>R/19*.R</code>)</h2>
+<p><strong>Ranking (<code>19_xai_interactions.R</code>,
+<code>19d</code>).</strong> TreeSHAP interaction values
+(<code>predinteraction = TRUE</code>) on 8,000 training policies, brand
+columns summed into one group (9 groups, 36 pairs). Interactions account
+for 38.6% of the absolute log prediction. Friedman’s H from partial
+dependence on 300 background policies: on full-year prices for the
+rating pairs (step 19), and for all 36 pairs with actual time on cover
+(<code>19d_h_statistic_all_pairs.csv</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Mean |TreeSHAP|</th>
+<th>H</th>
+<th>Absolute H</th>
+<th>Rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BonusMalus × time on cover</td>
+<td>0.087</td>
+<td>0.235</td>
+<td>0.086</td>
+<td>1 / 1</td>
+</tr>
+<tr>
+<td>Vehicle age × time on cover</td>
+<td>0.042</td>
+<td>0.165</td>
+<td>0.041</td>
+<td>2 / 2</td>
+</tr>
+<tr>
+<td>Time on cover × brand</td>
+<td>0.035</td>
+<td>0.152</td>
+<td>0.039</td>
+<td>3 / 3</td>
+</tr>
+<tr>
+<td>BonusMalus × driver age</td>
+<td>0.031</td>
+<td>0.127</td>
+<td>0.033</td>
+<td>4 / 6</td>
+</tr>
+</tbody>
+</table>
+<p>Bootstrap (<code>19c</code>, 5 XGBoost refits on resampled policy
+groups, 4,000 policies): BonusMalus × time on cover ranks 1, 1, 1, 1, 2
+of all pairs. BonusMalus × driver age ranks 2, 1, 1, 1, 3 among rating
+pairs; its surface correlates 0.60-0.86 with the original.</p>
+<p><strong>Answer: BonusMalus × time on cover.</strong> Evidence
+independent of XGBoost (<code>19d_evidence_ae.csv</code>, final GLM,
+training data):</p>
+<table>
+<thead>
+<tr>
+<th>Years on cover</th>
+<th>BonusMalus 50</th>
+<th>BonusMalus above 50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-0.1</td>
+<td>1.18 (0.89-1.52)</td>
+<td>0.77 (0.59-0.98)</td>
+</tr>
+<tr>
+<td>0.1-0.25</td>
+<td>1.26 (1.03-1.53)</td>
+<td>0.77 (0.61-0.95)</td>
+</tr>
+<tr>
+<td>0.25-0.5</td>
+<td>1.14 (1.01-1.29)</td>
+<td>0.95 (0.85-1.05)</td>
+</tr>
+<tr>
+<td>0.5-&lt;1</td>
+<td>1.00 (0.91-1.10)</td>
+<td>1.11 (1.01-1.22)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.80 (0.71-0.89)</td>
+<td>1.16 (1.03-1.30)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>GLM candidates
+(<code>19d_time_on_cover_candidates.csv</code>)</strong>, each adding
+one rating factor × LogExp to <code>glm_final</code>:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Option</th>
+<th>Parameters</th>
+<th>CV vs GLM</th>
+<th>Folds better</th>
+<th>Test vs GLM</th>
+<th>Full-year Gini</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BM_rise:LogExp</td>
+<td>15</td>
+<td>−23.1</td>
+<td>7</td>
+<td>−0.4</td>
+<td>0.194</td>
+</tr>
+<tr>
+<td>BM_h90:LogExp</td>
+<td>15</td>
+<td>−10.2</td>
+<td>6</td>
+<td>−2.0</td>
+<td>0.189</td>
+</tr>
+<tr>
+<td>both</td>
+<td>16</td>
+<td>−24.9</td>
+<td>6</td>
+<td>−1.6</td>
+<td>0.194</td>
+</tr>
+<tr>
+<td>VehAgeBand:LogExp</td>
+<td>17</td>
+<td>−3.6</td>
+<td>5</td>
+<td>−1.9</td>
+<td>0.187</td>
+</tr>
+<tr>
+<td>DrivAgeBand:LogExp</td>
+<td>17</td>
+<td>+4.7</td>
+<td>4</td>
+<td>−0.6</td>
+<td>0.187</td>
+</tr>
+<tr>
+<td>VehBrandGrp:LogExp</td>
+<td>15</td>
+<td>+0.3</td>
+<td>6</td>
+<td>−1.4</td>
+<td>0.188</td>
+</tr>
+<tr>
+<td>AreaInt:LogExp</td>
+<td>15</td>
+<td>−0.2</td>
+<td>6</td>
+<td>−0.6</td>
+<td>0.184</td>
+</tr>
+</tbody>
+</table>
+<p>Tie rule picks BM_rise:LogExp (coefficient 0.0221, quasi-z 4.9).
+Registered as <code>glm_toc</code> (role <code>proposal</code>).
+Exposure power 0.63 at BonusMalus 50, 0.74 at 55, 0.85 at 60, 0.96 at
+65+ (GLM: 0.77 for all). Full-year BonusMalus multipliers: 65-90 1.77 →
+2.17 (XGBoost PD 1.93); 125 6.61 → 8.09 (7.85). Relative full-year price
+change on test (<code>19d_price_movement_by_bm.csv</code>): BonusMalus
+50 (61% of exposure) median −8.4%; 51-64 +1.0%; 65-90 +12.7%; 91-125
++12.8%; 68% of policies within 10%; rank correlation 0.983. Validation
+(<code>glm_toc</code>, test): 9 of 10 deciles include 1 (deciles 5 and 6
+swap, 0.76 / 1.47); 2 ventiles outside; top ventile 0.71; 3 of 93
+residual levels outside; QQ SD 1.00.</p>
+<p><strong>Step 20: checks of the proposal
+(<code>20_proposal_bootstrap.R</code>).</strong> Bootstrap, 500 refits
+by policy group (<code>20_proposal_bootstrap.csv</code>): coefficient
+0.0221 [0.0128, 0.0313], positive in 100%; exposure power at 50 0.633
+[0.560, 0.715], at 65+ 0.965 [0.858, 1.08]; full-year multiplier 65-90
+2.17 [1.89, 2.47], 100 3.16 [2.66, 3.65], 125 8.09 [5.75, 10.9]; median
+policy price CV 7.0%, p90 9.6%. Hold-out A/E by BonusMalus 50 / above ×
+exposure band (<code>20_proposal_holdout_evidence.csv</code>, final /
+proposal / XGBoost): BM50 full year 0.92 (0.74-1.13) / 0.99 / 1.04; BM50
+&lt;0.25 0.98 / 0.79 / 0.90; BM50 0.25-&lt;1 1.15 / 1.16 / 1.09;
+above-floor full year 1.22 (0.96-1.54) / 1.12 / 1.14; above-floor
+&lt;0.25 0.88 / 1.06 / 1.02; above-floor 0.25-&lt;1 1.03 / 1.02 / 1.03.
+Double lift sorted by XGBoost / final GLM
+(<code>20_proposal_double_lift.csv</code>): group 10 1.50 / 1.49 / 1.15;
+group 1 0.90 / 0.91 / 1.14.</p>
+<p>Status: proposal; <code>glm_final</code> unchanged. Report
+recommendation: deploy <code>glm_final</code>; adopt the term at the
+next review if out-of-time data confirm it, with a ±10% per-renewal cap;
+XGBoost stays a monitoring challenger.</p>
+<p><strong>BonusMalus × driver age (<code>19b</code>,
+<code>19c</code>).</strong> Strongest rating pair by TreeSHAP. Moves
+19.8% of test prices by more than 5% and 2.7% by more than 10%. GLM
+versions (slopes by age band, under 36 vs 36+): CV +4.7 to +11.8, F-test
+p 0.33-0.94. XGBoost’s own pattern, fitted on its log prices (surrogate
+lm) and fixed as an offset: CV −1.0, test −0.7 (a tie). Not adopted.</p>
+<h2 id="dashboard-single-app-steps-13-and-19">Dashboard (single app,
+steps 13 and 19)</h2>
+<p>One app at
+https://shrutipareek42000.shinyapps.io/paca-claim-frequency/ with tabs
+EDA · GLM · GAM · XGBoost · XAI. New files:
+<code>07_charts_stage2.R</code>, <code>08_mod_stage2.R</code> (GAM and
+XGBoost panels and the head-to-head panel, registered in
+<code>EXTRAS</code>), <code>09_mod_xai.R</code>. Assets:
+<code>stage2.rds</code> and bundles for <code>gam</code>,
+<code>xgb</code>, <code>glm_toc</code>. Roles: <code>glm_final</code>
+final, <code>gam</code>/<code>xgb</code> challenger,
+<code>glm_toc</code> proposal, the rest evolution. Checks:
+<code>testServer</code> on every output of every new module,
+<code>plotly_build</code> on every new chart (0 warnings),
+headless-browser screenshots of every panel locally and on the live
+app.</p>
 </body>
 </html>

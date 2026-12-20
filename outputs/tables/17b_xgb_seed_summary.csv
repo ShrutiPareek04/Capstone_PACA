@@ -1,0 +1,2 @@
+"cv_deviance_mean","cv_deviance_sd","cv_deviance_min","cv_deviance_max","test_deviance_mean","test_deviance_sd","test_deviance_min","test_deviance_max","test_gini_mean","test_gini_sd","test_gini_min","test_gini_max"
+14623.3158,4.9366,14618.4873,14630.3606,3790.8617,3.3949,3786.8509,3794.1571,0.1942,0.0047,0.1898,0.2013

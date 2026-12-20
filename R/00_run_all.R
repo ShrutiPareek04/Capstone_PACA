@@ -1,9 +1,11 @@
-# 00_run_all.R - rebuild every Stage 1 result from the raw CASdatasets data, in order
+# 00_run_all.R - rebuild every Stage 1 and Stage 2 result from the raw CASdatasets data, in order
 # Run from the project folder (open Capstone_PACA.Rproj in RStudio, or cd into the folder):
 #   Rscript R/00_run_all.R            all modelling steps, then the dashboard assets
 #   Rscript R/00_run_all.R --docs     the same, then the memo PDF and the notes HTML as well
 # Each script runs in its own fresh R session, exactly as during development, and the run stops at the first error.
-# Expect it to take a while: the cross-validation (03, 07, 08) and bootstrap (11) steps take several minutes each.
+# Expect it to take a while: the cross-validation (03, 07, 08) and bootstrap (11) steps take several minutes each, and the
+# XGBoost random search (17) takes one to two hours. 17 keeps a cache (data/xgb_tuning_cache.rds), so an interrupted run resumes
+# where it stopped; delete the cache to retune from scratch. Keep the computer awake: sleep pauses the run.
 stopifnot("Run this from the project folder (the one containing R/ and dashboard/)" = file.exists("R/00_helpers.R"))
 
 steps <- c(
@@ -20,6 +22,16 @@ steps <- c(
   "10_residual_fix.R",         # row 4: residual-driven fix
   "10b_simplify.R",            # row 5: final model
   "11_bootstrap.R",            # bootstrap stability
+  # Stage 2: challengers, comparison, explainability (XAI question A)
+  "16_gam.R",                  # Model A: GAM, tuned in stages by cross-validation
+  "17_xgboost.R",              # Model B: XGBoost, 40-configuration random search
+  "17b_xgb_seed_check.R",      # Model B: the chosen settings refitted with 5 seeds
+  "18_compare_models.R",       # head-to-head: deviance, Gini, lift, Lorenz, loss ratio, double lift
+  "19_xai_interactions.R",     # XAI: TreeSHAP interactions, H-statistic, interaction surfaces
+  "19b_glm_interaction_fix.R", # XAI: BonusMalus x driver age as GLM terms
+  "19c_interaction_checks.R",  # XAI: bootstrap stability, surrogate GLM, data test
+  "19d_time_on_cover_interaction.R", # XAI: the answer, BonusMalus x time on cover, and the proposed GLM (glm_toc)
+  "20_proposal_bootstrap.R",   # stability of the proposed GLM (500 bootstrap refits)
   "12a_refresh_validation.R",  # validation suite for every registered model
   "12_dashboard_assets.R")     # rating plan and dashboard/assets/
 if ("--docs" %in% commandArgs(TRUE)) steps <- c(steps, "14_render_memo.R", "99_render_notes.R")

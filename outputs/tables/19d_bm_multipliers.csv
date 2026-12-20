@@ -1,0 +1,25 @@
+"model","bm","rel"
+"Final GLM",55,1.2093
+"Final GLM",60,1.4623
+"Final GLM",65,1.7683
+"Final GLM",75,1.7683
+"Final GLM",90,1.7683
+"Final GLM",100,2.5772
+"Final GLM",110,3.7561
+"Final GLM",125,6.6088
+"Proposed GLM",55,1.2937
+"Proposed GLM",60,1.6736
+"Proposed GLM",65,2.1652
+"Proposed GLM",75,2.1652
+"Proposed GLM",90,2.1652
+"Proposed GLM",100,3.1552
+"Proposed GLM",110,4.5979
+"Proposed GLM",125,8.0885
+"XGBoost (Model B)",55,1.4771
+"XGBoost (Model B)",60,1.5869
+"XGBoost (Model B)",65,1.9265
+"XGBoost (Model B)",75,2.0224
+"XGBoost (Model B)",90,2.1651
+"XGBoost (Model B)",100,2.7437
+"XGBoost (Model B)",110,5.0526
+"XGBoost (Model B)",125,7.8481

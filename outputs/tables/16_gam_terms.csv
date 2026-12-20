@@ -1,0 +1,10 @@
+"term","type","estimate","edf","p_value"
+"(Intercept)","parametric",-3.0039,NA,0
+"VehBrandGrpOther","parametric",0.3174,NA,0
+"VehGasRegular","parametric",-0.0646,NA,0.1262
+"AreaInt","parametric",0.1381,NA,0
+"s(BonusMalusCap)","smooth",NA,4.6944,0
+"s(DrivAge)","smooth",NA,7.0767,0
+"s(VehAge)","smooth",NA,3.5783,0
+"s(VehPowerC)","smooth",NA,1.0001,0.0093
+"s(LogExp)","smooth",NA,1.0018,0

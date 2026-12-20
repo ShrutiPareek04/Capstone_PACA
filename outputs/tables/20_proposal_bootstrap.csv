@@ -1,0 +1,7 @@
+"quantity","fitted","boot_lo","boot_hi","share_same_sign_as_fitted","quasi_lo","quasi_hi"
+"Coefficient: BonusMalus rise x log exposure",0.0221,0.0128,0.0313,1,0.0133,0.0309
+"Exposure power at BonusMalus 50",0.6332,0.5596,0.7148,NA,NA,NA
+"Exposure power at BonusMalus 65+",0.9647,0.858,1.0789,NA,NA,NA
+"Full-year multiplier, BonusMalus 65-90",2.1652,1.8938,2.467,NA,NA,NA
+"Full-year multiplier, BonusMalus 100",3.1552,2.6599,3.6521,NA,NA,NA
+"Full-year multiplier, BonusMalus 125",8.0885,5.7457,10.9045,NA,NA,NA

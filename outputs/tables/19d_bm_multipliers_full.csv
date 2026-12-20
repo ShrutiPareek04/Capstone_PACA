@@ -1,0 +1,229 @@
+"model","bm","rel"
+"Final GLM",50,1
+"Final GLM",51,1.0387
+"Final GLM",52,1.079
+"Final GLM",53,1.1208
+"Final GLM",54,1.1642
+"Final GLM",55,1.2093
+"Final GLM",56,1.2561
+"Final GLM",57,1.3047
+"Final GLM",58,1.3553
+"Final GLM",59,1.4078
+"Final GLM",60,1.4623
+"Final GLM",61,1.5189
+"Final GLM",62,1.5778
+"Final GLM",63,1.6389
+"Final GLM",64,1.7024
+"Final GLM",65,1.7683
+"Final GLM",66,1.7683
+"Final GLM",67,1.7683
+"Final GLM",68,1.7683
+"Final GLM",69,1.7683
+"Final GLM",70,1.7683
+"Final GLM",71,1.7683
+"Final GLM",72,1.7683
+"Final GLM",73,1.7683
+"Final GLM",74,1.7683
+"Final GLM",75,1.7683
+"Final GLM",76,1.7683
+"Final GLM",77,1.7683
+"Final GLM",78,1.7683
+"Final GLM",79,1.7683
+"Final GLM",80,1.7683
+"Final GLM",81,1.7683
+"Final GLM",82,1.7683
+"Final GLM",83,1.7683
+"Final GLM",84,1.7683
+"Final GLM",85,1.7683
+"Final GLM",86,1.7683
+"Final GLM",87,1.7683
+"Final GLM",88,1.7683
+"Final GLM",89,1.7683
+"Final GLM",90,1.7683
+"Final GLM",91,1.8362
+"Final GLM",92,1.9066
+"Final GLM",93,1.9798
+"Final GLM",94,2.0558
+"Final GLM",95,2.1348
+"Final GLM",96,2.2167
+"Final GLM",97,2.3018
+"Final GLM",98,2.3902
+"Final GLM",99,2.4819
+"Final GLM",100,2.5772
+"Final GLM",101,2.6761
+"Final GLM",102,2.7788
+"Final GLM",103,2.8855
+"Final GLM",104,2.9963
+"Final GLM",105,3.1113
+"Final GLM",106,3.2307
+"Final GLM",107,3.3547
+"Final GLM",108,3.4835
+"Final GLM",109,3.6172
+"Final GLM",110,3.7561
+"Final GLM",111,3.9003
+"Final GLM",112,4.05
+"Final GLM",113,4.2054
+"Final GLM",114,4.3669
+"Final GLM",115,4.5345
+"Final GLM",116,4.7086
+"Final GLM",117,4.8893
+"Final GLM",118,5.077
+"Final GLM",119,5.2719
+"Final GLM",120,5.4743
+"Final GLM",121,5.6844
+"Final GLM",122,5.9026
+"Final GLM",123,6.1292
+"Final GLM",124,6.3645
+"Final GLM",125,6.6088
+"Proposed GLM",50,1
+"Proposed GLM",51,1.0528
+"Proposed GLM",52,1.1085
+"Proposed GLM",53,1.1671
+"Proposed GLM",54,1.2288
+"Proposed GLM",55,1.2937
+"Proposed GLM",56,1.3621
+"Proposed GLM",57,1.434
+"Proposed GLM",58,1.5098
+"Proposed GLM",59,1.5896
+"Proposed GLM",60,1.6736
+"Proposed GLM",61,1.7621
+"Proposed GLM",62,1.8552
+"Proposed GLM",63,1.9533
+"Proposed GLM",64,2.0565
+"Proposed GLM",65,2.1652
+"Proposed GLM",66,2.1652
+"Proposed GLM",67,2.1652
+"Proposed GLM",68,2.1652
+"Proposed GLM",69,2.1652
+"Proposed GLM",70,2.1652
+"Proposed GLM",71,2.1652
+"Proposed GLM",72,2.1652
+"Proposed GLM",73,2.1652
+"Proposed GLM",74,2.1652
+"Proposed GLM",75,2.1652
+"Proposed GLM",76,2.1652
+"Proposed GLM",77,2.1652
+"Proposed GLM",78,2.1652
+"Proposed GLM",79,2.1652
+"Proposed GLM",80,2.1652
+"Proposed GLM",81,2.1652
+"Proposed GLM",82,2.1652
+"Proposed GLM",83,2.1652
+"Proposed GLM",84,2.1652
+"Proposed GLM",85,2.1652
+"Proposed GLM",86,2.1652
+"Proposed GLM",87,2.1652
+"Proposed GLM",88,2.1652
+"Proposed GLM",89,2.1652
+"Proposed GLM",90,2.1652
+"Proposed GLM",91,2.2483
+"Proposed GLM",92,2.3345
+"Proposed GLM",93,2.4241
+"Proposed GLM",94,2.5171
+"Proposed GLM",95,2.6137
+"Proposed GLM",96,2.714
+"Proposed GLM",97,2.8182
+"Proposed GLM",98,2.9263
+"Proposed GLM",99,3.0386
+"Proposed GLM",100,3.1552
+"Proposed GLM",101,3.2763
+"Proposed GLM",102,3.402
+"Proposed GLM",103,3.5326
+"Proposed GLM",104,3.6681
+"Proposed GLM",105,3.8089
+"Proposed GLM",106,3.955
+"Proposed GLM",107,4.1068
+"Proposed GLM",108,4.2644
+"Proposed GLM",109,4.428
+"Proposed GLM",110,4.5979
+"Proposed GLM",111,4.7744
+"Proposed GLM",112,4.9576
+"Proposed GLM",113,5.1478
+"Proposed GLM",114,5.3454
+"Proposed GLM",115,5.5505
+"Proposed GLM",116,5.7635
+"Proposed GLM",117,5.9846
+"Proposed GLM",118,6.2143
+"Proposed GLM",119,6.4528
+"Proposed GLM",120,6.7004
+"Proposed GLM",121,6.9575
+"Proposed GLM",122,7.2245
+"Proposed GLM",123,7.5017
+"Proposed GLM",124,7.7896
+"Proposed GLM",125,8.0885
+"XGBoost (Model B)",50,1
+"XGBoost (Model B)",51,1.0462
+"XGBoost (Model B)",52,1.122
+"XGBoost (Model B)",53,1.122
+"XGBoost (Model B)",54,1.1155
+"XGBoost (Model B)",55,1.4771
+"XGBoost (Model B)",56,1.4422
+"XGBoost (Model B)",57,1.1892
+"XGBoost (Model B)",58,2.1248
+"XGBoost (Model B)",59,1.8005
+"XGBoost (Model B)",60,1.5869
+"XGBoost (Model B)",61,1.7796
+"XGBoost (Model B)",62,2.9385
+"XGBoost (Model B)",63,2.3296
+"XGBoost (Model B)",64,1.8604
+"XGBoost (Model B)",65,1.9265
+"XGBoost (Model B)",66,2.0578
+"XGBoost (Model B)",67,2.0578
+"XGBoost (Model B)",68,2.0009
+"XGBoost (Model B)",69,1.9899
+"XGBoost (Model B)",70,1.9899
+"XGBoost (Model B)",71,1.9811
+"XGBoost (Model B)",72,1.9811
+"XGBoost (Model B)",73,1.9869
+"XGBoost (Model B)",74,2.0224
+"XGBoost (Model B)",75,2.0224
+"XGBoost (Model B)",76,1.9876
+"XGBoost (Model B)",77,2.1251
+"XGBoost (Model B)",78,2.1407
+"XGBoost (Model B)",79,2.1238
+"XGBoost (Model B)",80,2.1238
+"XGBoost (Model B)",81,2.1565
+"XGBoost (Model B)",82,2.1723
+"XGBoost (Model B)",83,2.1387
+"XGBoost (Model B)",84,2.1387
+"XGBoost (Model B)",85,2.1651
+"XGBoost (Model B)",86,2.1651
+"XGBoost (Model B)",87,2.1651
+"XGBoost (Model B)",88,2.1651
+"XGBoost (Model B)",89,2.1651
+"XGBoost (Model B)",90,2.1651
+"XGBoost (Model B)",91,2.1651
+"XGBoost (Model B)",92,2.1694
+"XGBoost (Model B)",93,2.1916
+"XGBoost (Model B)",94,2.27
+"XGBoost (Model B)",95,2.6246
+"XGBoost (Model B)",96,2.7207
+"XGBoost (Model B)",97,2.8152
+"XGBoost (Model B)",98,2.7367
+"XGBoost (Model B)",99,2.7367
+"XGBoost (Model B)",100,2.7437
+"XGBoost (Model B)",101,2.7551
+"XGBoost (Model B)",102,2.7551
+"XGBoost (Model B)",103,2.7688
+"XGBoost (Model B)",104,2.7688
+"XGBoost (Model B)",105,2.8197
+"XGBoost (Model B)",106,3.7362
+"XGBoost (Model B)",107,4.4539
+"XGBoost (Model B)",108,4.4539
+"XGBoost (Model B)",109,4.6779
+"XGBoost (Model B)",110,5.0526
+"XGBoost (Model B)",111,5.0526
+"XGBoost (Model B)",112,5.0526
+"XGBoost (Model B)",113,5.2005
+"XGBoost (Model B)",114,5.4205
+"XGBoost (Model B)",115,6.2221
+"XGBoost (Model B)",116,6.2221
+"XGBoost (Model B)",117,6.2221
+"XGBoost (Model B)",118,6.3336
+"XGBoost (Model B)",119,6.3336
+"XGBoost (Model B)",120,6.3336
+"XGBoost (Model B)",121,6.5445
+"XGBoost (Model B)",122,6.5445
+"XGBoost (Model B)",123,7.0874
+"XGBoost (Model B)",124,7.0874
+"XGBoost (Model B)",125,7.8481

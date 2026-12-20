@@ -1,0 +1,37 @@
+"a","b","H","H_abs","pair","rank_h_abs"
+"BonusMalus","LogExp",0.2349,0.0862,"BonusMalus × Time on cover",1
+"VehAge","LogExp",0.165,0.0413,"Vehicle age × Time on cover",2
+"LogExp","Brand",0.1523,0.0387,"Time on cover × Brand",3
+"BonusMalus","Brand",0.1186,0.0343,"BonusMalus × Brand",4
+"BonusMalus","LogDensity",0.1113,0.0336,"BonusMalus × Density",5
+"BonusMalus","DrivAge",0.1268,0.0325,"BonusMalus × Driver age",6
+"BonusMalus","VehAge",0.1213,0.0314,"BonusMalus × Vehicle age",7
+"LogDensity","LogExp",0.1162,0.0303,"Density × Time on cover",8
+"VehAge","LogDensity",0.1574,0.0245,"Vehicle age × Density",9
+"DrivAge","LogExp",0.0954,0.0238,"Driver age × Time on cover",10
+"VehPower","LogExp",0.088,0.0209,"Vehicle power × Time on cover",11
+"DrivAge","LogDensity",0.1157,0.0205,"Driver age × Density",12
+"LogDensity","Brand",0.0854,0.0174,"Density × Brand",13
+"DrivAge","Brand",0.0987,0.0166,"Driver age × Brand",14
+"VehAge","Brand",0.0885,0.0153,"Vehicle age × Brand",15
+"DrivAge","VehAge",0.1061,0.0153,"Driver age × Vehicle age",16
+"VehPower","Brand",0.1013,0.0138,"Vehicle power × Brand",17
+"VehPower","LogDensity",0.0811,0.0107,"Vehicle power × Density",18
+"FuelRegular","LogExp",0.045,0.0105,"Fuel × Time on cover",19
+"AreaInt","LogExp",0.0369,0.0085,"Area × Time on cover",20
+"BonusMalus","FuelRegular",0.0296,0.0075,"BonusMalus × Fuel",21
+"BonusMalus","VehPower",0.0277,0.007,"BonusMalus × Vehicle power",22
+"DrivAge","AreaInt",0.0461,0.0056,"Driver age × Area",23
+"VehAge","FuelRegular",0.0652,0.0054,"Vehicle age × Fuel",24
+"DrivAge","FuelRegular",0.0439,0.005,"Driver age × Fuel",25
+"VehAge","AreaInt",0.0542,0.0049,"Vehicle age × Area",26
+"VehAge","VehPower",0.0568,0.0049,"Vehicle age × Vehicle power",27
+"DrivAge","VehPower",0.0402,0.0047,"Driver age × Vehicle power",28
+"VehPower","FuelRegular",0.1658,0.0046,"Vehicle power × Fuel",29
+"AreaInt","Brand",0.0298,0.0044,"Area × Brand",30
+"BonusMalus","AreaInt",0.0148,0.0038,"BonusMalus × Area",31
+"AreaInt","FuelRegular",0.0716,0.0029,"Area × Fuel",32
+"VehPower","AreaInt",0.0546,0.0023,"Vehicle power × Area",33
+"LogDensity","FuelRegular",0.0166,0.0022,"Density × Fuel",34
+"FuelRegular","Brand",0.014,0.0019,"Fuel × Brand",35
+"AreaInt","LogDensity",0.0035,6e-04,"Area × Density",36

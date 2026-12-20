@@ -91,7 +91,7 @@ glm_panels_after <- function(id) {
           accordion_panel("Row 5 · Final simplification", dt_out(ns("ev_simplify")), uiOutput(ns("ev_move")),
                           note("The rule: fewest parameters within 5 CV points of the best. It picked dropping vehicle power; the documented exception keeps it as 4-9 / 10+ (see the notes).")))),
       card(card_header("Diagnostics of any model in the table"),
-           selectInput(ns("evo_pick"), NULL, setNames(MODELS_INDEX$slug, paste0(seq_len(nrow(MODELS_INDEX)), ". ", MODELS_INDEX$model)), width = "40%"),
+           selectInput(ns("evo_pick"), NULL, setNames(FINAL$evolution$slug, paste0(seq_len(nrow(FINAL$evolution)), ". ", FINAL$evolution$model)), width = "40%"),
            uiOutput(NS(ns("evo"))("kpis")), model_validation_ui(ns("evo")))))
 }
 

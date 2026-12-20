@@ -1,0 +1,37 @@
+"a","b","mean_abs_interaction","p90_abs_interaction","H","H_abs","pair","involves_time_on_cover","same_information","candidate","rank_shap","rank_h"
+"BonusMalus","LogExp",0.0868,0.1581,NA,NA,"BonusMalus × Time on cover",TRUE,FALSE,FALSE,1,NA
+"VehAge","LogExp",0.0415,0.0803,NA,NA,"Vehicle age × Time on cover",TRUE,FALSE,FALSE,2,NA
+"LogExp","Brand",0.0345,0.0744,NA,NA,"Time on cover × Brand",TRUE,FALSE,FALSE,3,NA
+"BonusMalus","DrivAge",0.0306,0.058,0.1155,0.044,"BonusMalus × Driver age",FALSE,FALSE,TRUE,4,1
+"LogDensity","LogExp",0.0272,0.0606,NA,NA,"Density × Time on cover",TRUE,FALSE,FALSE,5,NA
+"BonusMalus","VehAge",0.0241,0.0395,0.0761,0.0305,"BonusMalus × Vehicle age",FALSE,FALSE,TRUE,6,3
+"DrivAge","LogExp",0.0223,0.0487,NA,NA,"Driver age × Time on cover",TRUE,FALSE,FALSE,7,NA
+"BonusMalus","Brand",0.0221,0.0404,0.0428,0.0179,"BonusMalus × Brand",FALSE,FALSE,TRUE,8,6
+"VehAge","LogDensity",0.0197,0.0406,0.1356,0.0195,"Vehicle age × Density",FALSE,FALSE,TRUE,9,5
+"BonusMalus","LogDensity",0.0162,0.0363,0.0793,0.0339,"BonusMalus × Density",FALSE,FALSE,TRUE,10,2
+"VehPower","LogExp",0.0144,0.0387,NA,NA,"Vehicle power × Time on cover",TRUE,FALSE,FALSE,11,NA
+"VehAge","Brand",0.0141,0.0241,0.1026,0.0135,"Vehicle age × Brand",FALSE,FALSE,TRUE,12,11
+"LogDensity","Brand",0.0138,0.0305,0.1076,0.0157,"Density × Brand",FALSE,FALSE,TRUE,13,7
+"DrivAge","LogDensity",0.0135,0.0276,0.1236,0.0198,"Driver age × Density",FALSE,FALSE,TRUE,14,4
+"DrivAge","VehAge",0.0134,0.0282,0.087,0.015,"Driver age × Vehicle age",FALSE,FALSE,TRUE,15,8
+"DrivAge","Brand",0.0115,0.0271,0.0895,0.0134,"Driver age × Brand",FALSE,FALSE,TRUE,16,12
+"VehPower","Brand",0.0091,0.0211,0.0793,0.0079,"Vehicle power × Brand",FALSE,FALSE,TRUE,17,15
+"BonusMalus","FuelRegular",0.0085,0.0142,0.0339,0.0137,"BonusMalus × Fuel",FALSE,FALSE,TRUE,18,10
+"VehPower","LogDensity",0.0085,0.0204,0.1159,0.012,"Vehicle power × Density",FALSE,FALSE,TRUE,19,13
+"BonusMalus","VehPower",0.0085,0.0182,0.0371,0.0149,"BonusMalus × Vehicle power",FALSE,FALSE,TRUE,20,9
+"FuelRegular","LogExp",0.008,0.0245,NA,NA,"Fuel × Time on cover",TRUE,FALSE,FALSE,21,NA
+"AreaInt","LogExp",0.0069,0.0164,NA,NA,"Area × Time on cover",TRUE,FALSE,FALSE,22,NA
+"VehAge","AreaInt",0.0048,0.0099,0.0554,0.0061,"Vehicle age × Area",FALSE,FALSE,TRUE,23,17
+"DrivAge","AreaInt",0.0047,0.0086,0.0465,0.0059,"Driver age × Area",FALSE,FALSE,TRUE,24,18
+"VehAge","VehPower",0.0042,0.009,0.049,0.0055,"Vehicle age × Vehicle power",FALSE,FALSE,TRUE,25,20
+"VehAge","FuelRegular",0.004,0.0114,0.064,0.0069,"Vehicle age × Fuel",FALSE,FALSE,TRUE,26,16
+"DrivAge","VehPower",0.0039,0.0094,0.0423,0.0055,"Driver age × Vehicle power",FALSE,FALSE,TRUE,27,19
+"BonusMalus","AreaInt",0.0037,0.0087,0.0241,0.0097,"BonusMalus × Area",FALSE,FALSE,TRUE,28,14
+"AreaInt","Brand",0.0035,0.007,0.0393,0.004,"Area × Brand",FALSE,FALSE,TRUE,29,22
+"VehPower","FuelRegular",0.0034,0.0085,0.0687,0.0033,"Vehicle power × Fuel",FALSE,FALSE,TRUE,30,25
+"DrivAge","FuelRegular",0.0034,0.0053,0.0418,0.0052,"Driver age × Fuel",FALSE,FALSE,TRUE,31,21
+"LogDensity","FuelRegular",0.0027,0.0057,0.0332,0.0033,"Density × Fuel",FALSE,FALSE,TRUE,32,26
+"AreaInt","FuelRegular",0.0026,0.0052,0.095,0.0036,"Area × Fuel",FALSE,FALSE,TRUE,33,24
+"VehPower","AreaInt",0.0016,0.0035,0.0749,0.0036,"Vehicle power × Area",FALSE,FALSE,TRUE,34,23
+"FuelRegular","Brand",0.0015,0.0029,0.0055,5e-04,"Fuel × Brand",FALSE,FALSE,TRUE,35,27
+"AreaInt","LogDensity",6e-04,0.0011,7e-04,1e-04,"Area × Density",FALSE,TRUE,FALSE,36,28

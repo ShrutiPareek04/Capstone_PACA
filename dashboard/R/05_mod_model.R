@@ -62,7 +62,8 @@ model_server <- function(id, model_slug) moduleServer(id, function(input, output
       kpi("Test Poisson deviance", fnum(m$test_deviance, 1), vs(sprintf("%s vs %s · lower is better", fsigned(m$test_deviance - r$test_deviance), r$model))),
       kpi("Test Gini", sprintf("%.3f", m$test_gini), vs(sprintf("%s vs %s · higher is better", fsigned(m$test_gini - r$test_gini, 3), r$model))),
       kpi("Actual / predicted claims", sprintf("%.3f", m$test_actual_over_predicted), sprintf("%s actual against %s predicted on test", fnum(m$test_actual), fnum(m$test_predicted, 0))),
-      kpi("Parameters", m$parameters, vs(sprintf("%s has %d", r$model, r$parameters))))
+      if (is.null(b()$card$size_value)) kpi("Parameters", m$parameters, vs(sprintf("%s has %d", r$model, r$parameters)))
+      else kpi("Size", b()$card$size_value, sprintf("%s (%s has %d parameters)", b()$card$size_caption, r$model, r$parameters)))
   })
 
   output$card <- renderUI({

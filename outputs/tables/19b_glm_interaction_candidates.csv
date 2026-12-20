@@ -1,0 +1,7 @@
+"option","terms","parameters","cv_deviance","cv_vs_glm","folds_better","test_deviance","test_vs_glm","test_gini","p_value_F","surface_rmse_vs_xgb","surface_gap_closed","test_gap_closed"
+"Final GLM (no interaction)","",14,14668.0708,0,0,3813.454,0,0.1872,NA,0.0415,0,0
+"+ BonusMalus rise (50-65) slope by age band","BM_rise:DrivAgeBand",17,14677.2055,9.1347,2,3812.694,-0.76,0.187,0.8461,0.0566,-0.3643,0.0396
+"+ BonusMalus climb (above 90) slope by age band","BM_h90:DrivAgeBand",17,14672.7584,4.6875,8,3813.5979,0.1439,0.1879,0.3341,0.0956,-1.3033,-0.0075
+"+ both slopes by age band","BM_rise:DrivAgeBand + BM_h90:DrivAgeBand",20,14679.8454,11.7746,5,3812.7096,-0.7444,0.1881,0.5197,0.0802,-0.9332,0.0388
+"+ rise slope, under 36 vs 36+","BM_rise:Under36",15,14673.4685,5.3977,2,3813.4067,-0.0473,0.1873,0.9403,0.0405,0.0243,0.0025
+"+ rise and climb slopes, under 36 vs 36+","BM_rise:Under36 + BM_h90:Under36",16,14673.804,5.7331,3,3812.5356,-0.9184,0.1876,0.6066,0.0386,0.0694,0.0478

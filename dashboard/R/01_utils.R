@@ -7,7 +7,7 @@ FONT <- 'system-ui, -apple-system, "Segoe UI", sans-serif'
 
 fnum <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 fpct <- function(x, d = 1) paste0(formatC(x, format = "f", digits = d), "%")
-fsigned <- function(x, d = 1) paste0(ifelse(x > 0, "+", ifelse(x < 0, "\u2212", "")), formatC(abs(x), format = "f", digits = d, big.mark = ","))
+fsigned <- function(x, d = 1) { r <- round(x, d); paste0(ifelse(r > 0, "+", ifelse(r < 0, "\u2212", "")), formatC(abs(r), format = "f", digits = d, big.mark = ",")) }
 
 # One plotly look for every chart: recessive grid and axes, legend above the plot, system font.
 pl_style <- function(p, x = NULL, y = NULL, ylog = FALSE, xlog = FALSE, legend = TRUE, ...) {

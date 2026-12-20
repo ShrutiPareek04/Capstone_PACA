@@ -4,3 +4,6 @@
 "enet","Elastic net, all pairs offered","3. Elastic net with pairwise interactions: none kept",19,14684.8682,3822.9572,0.2363,0.1853,591.1428,620,1.0488
 "glm_fix","GLM + exposure adjustment","4. Residual-driven fix: log-exposure term (fitted, not charged)",20,14628.4517,3814.3916,0.2351,0.1835,590.8531,620,1.0493
 "glm_final","Final GLM (simplified)","5. Final simplification: flat BonusMalus 65-90, vehicle power 4-9 / 10+",14,14635.7388,3813.454,0.2314,0.1872,591.2206,620,1.0487
+"gam","GAM (Model A)","Stage 2 Model A: GAM, tp basis, k = 10, Poisson",21.4,14625.3954,3809.7767,0.2369,0.1868,590.9708,620,1.0491
+"xgb","XGBoost (Model B)","Stage 2 Model B: XGBoost, depth 6, eta 0.080, 294 trees",NA,14162.474,3794.2437,0.2869,0.191,589.7875,620,1.0512
+"glm_toc","GLM + BonusMalus × time on cover (proposal)","Stage 2 XAI proposal: BonusMalus rise (50-65) × time on cover (fitted, not charged)",15,14608.1537,3813.0231,0.2311,0.1941,590.9219,620,1.0492

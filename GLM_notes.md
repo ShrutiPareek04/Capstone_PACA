@@ -461,8 +461,102 @@ Every number in the memo was checked against `outputs/tables/`. One check was ne
 
 `README.md` (region, dashboard URL, memo, Model Evolution table, how to reproduce), `.gitignore`, `R/00_run_all.R` and `Capstone_PACA.Rproj`.
 
-- **`R/00_run_all.R`** runs steps 01 to 12 in order, each in its own `Rscript` session, and stops at the first failure. With `--docs` it also builds the memo and notes.
+- **`R/00_run_all.R`** runs steps 01 to 12 in order (Stage 2 scripts 16-19d added later, before 12a and 12), each in its own `Rscript` session, and stops at the first failure. With `--docs` it also builds the memo and notes.
 - **`.gitignore`** excludes `data/` (93 MB, rebuilt by the scripts), `.Rhistory`/`.RData`/`.Renviron`, the `rsconnect/` deployment record and the memo HTML intermediate.
 - **What gets committed:** 249 files, 12.6 MB.
 - **Scripts 13 and 14** now use the current folder when it is the project, so they work from a fresh clone.
 - **Credentials:** a scan of every text file in the project found none.
+
+# Stage 2
+
+Same data, folds (`train$Fold`, by policy group), test set, seed (2026), validation suite (`validate_model()`) and tie rule (within 5 CV deviance, fewest parameters) as Stage 1. Models with a time-on-cover term are ranked for Gini by their full-year rate (`full_year()`: Exposure 1, LogExp 0).
+
+## Step 16. Model A: GAM (`R/16_gam.R`)
+
+mgcv 1.9.1, `bam(method = "fREML", discrete = TRUE)`, Poisson log link, offset log(Exposure). Smooths: s(BonusMalusCap), s(DrivAge), s(VehAge) with k = K; s(VehPowerC = pmin(VehPower, 12)) and s(LogExp) with k = min(K, 6). Parametric: VehBrandGrp, VehGas, AreaInt.
+
+Staged tuning (`16_gam_tuning.csv`), each stage scored by 10-fold CV:
+
+| Stage | Options | Chosen | Note |
+|---|---|---|---|
+| Basis | tp, cr | tp | 0.2 apart: tie, first listed |
+| k | 5, 10, 20 | 10 | k = 5 is 35 worse; 20 within the tie |
+| Brand | B12/Other, random effect on 11 brands | B12/Other | random effect 0.1 better: tie, fewer edf |
+| Location | Area 1-5, s(log density) | Area | density 4.7 worse |
+| Interaction | none, ti(BM, age), te(BM, age), ti(VehAge, age), ti(age, Area) | none | all worse (+1.2 to +19.1) |
+| Family | Poisson, Negative Binomial | Poisson | NB 1.3 worse |
+
+Result (`gam`): edf 21.4; CV 14,679.9 (GLM +11.8); test 3,809.8 (−3.7); Gini 0.187 (0.000); A/P 1.049; top test ventile A/E 0.87 (0.67 to 1.11); 4 of 93 residual levels outside limits (vehicle age 2 and 7, density 1k-2k, B11); QQ SD 1.00. `k.check`: k-index 0.90-0.93, p ≥ 0.29 for every smooth. s(VehPowerC) and s(LogExp) are linear (edf 1.00). The BonusMalus smooth reproduces the hinge shape (rise to 65, flat to 90, climb). Price movement against the GLM (full-year, level-matched): median +0.6%, p5 −19.0%, p95 +20.5%, 65% within 10%, rank correlation 0.952.
+
+## Step 17. Model B: XGBoost (`R/17_xgboost.R`, `R/17b_xgb_seed_check.R`)
+
+xgboost 1.7.10.1, `count:poisson`, `hist`. Features (`R/00_xgb_features.R`): BonusMalusCap, DrivAge, VehAge, VehPower, AreaInt, log Density, FuelRegular, LogExp and 11 brand indicators; base margin log(Exposure).
+
+Random search, 40 configurations (seed 2026): depth 2-6, eta 0.02-0.10 (log-uniform), gamma {0, 0.1, 0.5, 1, 2}, subsample 0.6-1, colsample 0.5-1, min_child_weight 1-50 (log-uniform). Each configuration: 10 folds, early stopping (patience 150, maximum 4,000 rounds) on the summed exact fold deviance (converted from xgboost's Poisson log-likelihood), seed SEED + config. Cached per configuration in `data/xgb_tuning_cache.rds`.
+
+Chosen (config 22): depth 6, eta 0.080, gamma 2.0, subsample 0.62, colsample 0.57, min_child_weight 24.3, 294 trees. CV 14,624.9. The second best (depth 4) is 2.6 behind, so the choice is a near-tie. Depth 6 and gamma 2 are at the edge of the search range; deeper trees were not tried.
+
+Seed check (5 seeds, `17b_*`): CV 14,623.3 (SD 4.9, range 14,618-14,630); test 3,791.3 (SD 3.4); Gini 0.194 (SD 0.005). Differences below about 10 CV points are seed noise.
+
+Result (`xgb`): training deviance 14,162 (GLM 14,636); test 3,794.2 (−19.2); Gini 0.191 (+0.004); A/P 1.051; top ventile A/E 0.93 (0.72 to 1.18); 1 of 93 residual levels outside limits (vehicle age 7). Gain: BonusMalus 0.285, LogExp 0.195, DrivAge 0.145, density 0.133, VehAge 0.103, brand 0.076, VehPower 0.026, Area 0.023, fuel 0.014. Price movement against the GLM: median −3.1%, p5 −26.0%, p95 +42.7%, 39% within 10%, rank correlation 0.869.
+
+## Step 18. Head-to-head (`R/18_compare_models.R`)
+
+| | GLM | GAM | XGBoost |
+|---|---|---|---|
+| Size | 14 parameters | 21.4 edf | 294 trees, depth 6 |
+| CV deviance | 14,668.1 | 14,679.9 | 14,624.9 |
+| Test deviance | 3,813.5 | 3,809.8 | 3,794.2 |
+| Test Gini | 0.187 | 0.187 | 0.191 |
+| Top / bottom decile frequency | 3.75 | 3.17 | 3.77 |
+| Top ventile A/E | 0.74 (0.55-0.96) | 0.87 (0.67-1.11) | 0.93 (0.72-1.18) |
+| Residual levels outside 95% | 3 / 93 | 4 / 93 | 1 / 93 |
+
+Double lift (`18_double_lift.csv`), test policies in 10 equal-exposure groups of challenger / GLM price: in group 10 (challenger much dearer), GLM A/E 1.41 against GAM 1.16, and GLM 1.50 against XGBoost 1.15. In group 1, GLM 0.90 against GAM 1.13 and XGBoost 1.14. Where the models disagree most, the challengers are much closer to the claims at the dear end; at the cheap end the GLM is slightly closer (0.90 against 1.13-1.14).
+
+## Step 19. XAI Question A: the hidden interaction (`R/19*.R`)
+
+**Ranking (`19_xai_interactions.R`, `19d`).** TreeSHAP interaction values (`predinteraction = TRUE`) on 8,000 training policies, brand columns summed into one group (9 groups, 36 pairs). Interactions account for 38.6% of the absolute log prediction. Friedman's H from partial dependence on 300 background policies: on full-year prices for the rating pairs (step 19), and for all 36 pairs with actual time on cover (`19d_h_statistic_all_pairs.csv`).
+
+| Pair | Mean \|TreeSHAP\| | H | Absolute H | Rank |
+|---|---|---|---|---|
+| BonusMalus × time on cover | 0.087 | 0.235 | 0.086 | 1 / 1 |
+| Vehicle age × time on cover | 0.042 | 0.165 | 0.041 | 2 / 2 |
+| Time on cover × brand | 0.035 | 0.152 | 0.039 | 3 / 3 |
+| BonusMalus × driver age | 0.031 | 0.127 | 0.033 | 4 / 6 |
+
+Bootstrap (`19c`, 5 XGBoost refits on resampled policy groups, 4,000 policies): BonusMalus × time on cover ranks 1, 1, 1, 1, 2 of all pairs. BonusMalus × driver age ranks 2, 1, 1, 1, 3 among rating pairs; its surface correlates 0.60-0.86 with the original.
+
+**Answer: BonusMalus × time on cover.** Evidence independent of XGBoost (`19d_evidence_ae.csv`, final GLM, training data):
+
+| Years on cover | BonusMalus 50 | BonusMalus above 50 |
+|---|---|---|
+| 0-0.1 | 1.18 (0.89-1.52) | 0.77 (0.59-0.98) |
+| 0.1-0.25 | 1.26 (1.03-1.53) | 0.77 (0.61-0.95) |
+| 0.25-0.5 | 1.14 (1.01-1.29) | 0.95 (0.85-1.05) |
+| 0.5-<1 | 1.00 (0.91-1.10) | 1.11 (1.01-1.22) |
+| 1 | 0.80 (0.71-0.89) | 1.16 (1.03-1.30) |
+
+**GLM candidates (`19d_time_on_cover_candidates.csv`)**, each adding one rating factor × LogExp to `glm_final`:
+
+| Option | Parameters | CV vs GLM | Folds better | Test vs GLM | Full-year Gini |
+|---|---|---|---|---|---|
+| BM_rise:LogExp | 15 | −23.1 | 7 | −0.4 | 0.194 |
+| BM_h90:LogExp | 15 | −10.2 | 6 | −2.0 | 0.189 |
+| both | 16 | −24.9 | 6 | −1.6 | 0.194 |
+| VehAgeBand:LogExp | 17 | −3.6 | 5 | −1.9 | 0.187 |
+| DrivAgeBand:LogExp | 17 | +4.7 | 4 | −0.6 | 0.187 |
+| VehBrandGrp:LogExp | 15 | +0.3 | 6 | −1.4 | 0.188 |
+| AreaInt:LogExp | 15 | −0.2 | 6 | −0.6 | 0.184 |
+
+Tie rule picks BM_rise:LogExp (coefficient 0.0221, quasi-z 4.9). Registered as `glm_toc` (role `proposal`). Exposure power 0.63 at BonusMalus 50, 0.74 at 55, 0.85 at 60, 0.96 at 65+ (GLM: 0.77 for all). Full-year BonusMalus multipliers: 65-90 1.77 → 2.17 (XGBoost PD 1.93); 125 6.61 → 8.09 (7.85). Relative full-year price change on test (`19d_price_movement_by_bm.csv`): BonusMalus 50 (61% of exposure) median −8.4%; 51-64 +1.0%; 65-90 +12.7%; 91-125 +12.8%; 68% of policies within 10%; rank correlation 0.983. Validation (`glm_toc`, test): 9 of 10 deciles include 1 (deciles 5 and 6 swap, 0.76 / 1.47); 2 ventiles outside; top ventile 0.71; 3 of 93 residual levels outside; QQ SD 1.00.
+
+**Step 20: checks of the proposal (`20_proposal_bootstrap.R`).** Bootstrap, 500 refits by policy group (`20_proposal_bootstrap.csv`): coefficient 0.0221 [0.0128, 0.0313], positive in 100%; exposure power at 50 0.633 [0.560, 0.715], at 65+ 0.965 [0.858, 1.08]; full-year multiplier 65-90 2.17 [1.89, 2.47], 100 3.16 [2.66, 3.65], 125 8.09 [5.75, 10.9]; median policy price CV 7.0%, p90 9.6%. Hold-out A/E by BonusMalus 50 / above × exposure band (`20_proposal_holdout_evidence.csv`, final / proposal / XGBoost): BM50 full year 0.92 (0.74-1.13) / 0.99 / 1.04; BM50 <0.25 0.98 / 0.79 / 0.90; BM50 0.25-<1 1.15 / 1.16 / 1.09; above-floor full year 1.22 (0.96-1.54) / 1.12 / 1.14; above-floor <0.25 0.88 / 1.06 / 1.02; above-floor 0.25-<1 1.03 / 1.02 / 1.03. Double lift sorted by XGBoost / final GLM (`20_proposal_double_lift.csv`): group 10 1.50 / 1.49 / 1.15; group 1 0.90 / 0.91 / 1.14.
+
+Status: proposal; `glm_final` unchanged. Report recommendation: deploy `glm_final`; adopt the term at the next review if out-of-time data confirm it, with a ±10% per-renewal cap; XGBoost stays a monitoring challenger.
+
+**BonusMalus × driver age (`19b`, `19c`).** Strongest rating pair by TreeSHAP. Moves 19.8% of test prices by more than 5% and 2.7% by more than 10%. GLM versions (slopes by age band, under 36 vs 36+): CV +4.7 to +11.8, F-test p 0.33-0.94. XGBoost's own pattern, fitted on its log prices (surrogate lm) and fixed as an offset: CV −1.0, test −0.7 (a tie). Not adopted.
+
+## Dashboard (single app, steps 13 and 19)
+
+One app at https://shrutipareek42000.shinyapps.io/paca-claim-frequency/ with tabs EDA · GLM · GAM · XGBoost · XAI. New files: `07_charts_stage2.R`, `08_mod_stage2.R` (GAM and XGBoost panels and the head-to-head panel, registered in `EXTRAS`), `09_mod_xai.R`. Assets: `stage2.rds` and bundles for `gam`, `xgb`, `glm_toc`. Roles: `glm_final` final, `gam`/`xgb` challenger, `glm_toc` proposal, the rest evolution. Checks: `testServer` on every output of every new module, `plotly_build` on every new chart (0 warnings), headless-browser screenshots of every panel locally and on the live app.

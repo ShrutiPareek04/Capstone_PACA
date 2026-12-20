@@ -1,0 +1,17 @@
+"stage","option","family","edf","cv_deviance","test_deviance","vs_best","within_tie","chosen"
+"1. Basis","Thin-plate regression spline (tp)","poisson",21.35,14679.85,3809.78,0.21,TRUE,TRUE
+"1. Basis","Cubic regression spline (cr)","poisson",21.37,14679.64,3809.61,0,TRUE,FALSE
+"2. k","k = 5","poisson",16.29,14713.59,3810.34,35.01,FALSE,FALSE
+"2. k","k = 10","poisson",21.35,14679.85,3809.78,1.28,TRUE,TRUE
+"2. k","k = 20","poisson",23.35,14678.58,3808.99,0,TRUE,FALSE
+"3. Brand","B12 / Other (as the GLM)","poisson",21.35,14679.85,3809.78,0.12,TRUE,TRUE
+"3. Brand","All 11 brands, random effect (credibility-weighted)","poisson",27.22,14679.74,3808.35,0,TRUE,FALSE
+"4. Location","Area as 1-5 (as the GLM)","poisson",21.35,14679.85,3809.78,0,TRUE,TRUE
+"4. Location","Smooth of log density","poisson",23.66,14684.58,3812.96,4.72,TRUE,FALSE
+"5. Interaction","None","poisson",21.35,14679.85,3809.78,0,TRUE,TRUE
+"5. Interaction","+ ti(BonusMalus, driver age)","poisson",23.37,14681.04,3805.98,1.19,TRUE,FALSE
+"5. Interaction","te(BonusMalus, driver age) replacing both","poisson",27.52,14698.93,3804.37,19.08,FALSE,FALSE
+"5. Interaction","+ ti(vehicle age, driver age)","poisson",22.38,14685.96,3809.78,6.1,FALSE,FALSE
+"5. Interaction","+ ti(driver age, location)","poisson",22.34,14681.14,3809.54,1.29,TRUE,FALSE
+"6. Family","Poisson","poisson",21.35,14679.85,3809.78,0,TRUE,TRUE
+"6. Family","Negative Binomial","nb",21.03,14681.17,3809.68,1.31,TRUE,FALSE

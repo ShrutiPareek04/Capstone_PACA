@@ -1,5 +1,5 @@
 ---
-title: "Plain-language guide to steps 1–15"
+title: "Plain-language guide to steps 1–20"
 subtitle: "Claim frequency model for Provence-Alpes-Côte d'Azur (R93)"
 ---
 
@@ -593,13 +593,12 @@ The full price list is in `outputs/tables/12_rating_plan.csv`, and it reproduces
 
 # Step 13. The dashboard
 
-The dashboard is a small website that shows everything above without anyone running R. It has two tabs:
+The dashboard is a small website that shows everything above without anyone running R. Stage 1 built two tabs:
 
 - **EDA:** the data and the five feature decisions, with charts you can hover over for exact numbers.
-- **Final GLM:** the scores at the top, then the model card, multipliers, rating plan (with a calculator: type in a driver and car to see the expected claims), validation charts, residuals, stability and the Model Evolution table.
+- **GLM:** the scores at the top, then the model card, multipliers, rating plan (with a calculator: type in a driver and car to see the expected claims), validation charts, residuals, stability and the Model Evolution table.
 
-It shows only saved results, so it is fast and cannot give a different answer from the notes. Each model has a "bundle" of results in the same format. That is the **registry pattern**: when the Stage 2 machine-learning models are added, each gets its own tab with the same layout, without rewriting the dashboard.
-
+It shows only saved results, so it is fast and cannot give a different answer from the notes. Each model has a "bundle" of results in the same format. That is the **registry pattern**: Stage 2 added three tabs (**GAM**, **XGBoost** and **XAI**) to the same app at the same address, and each model tab reuses the GLM tab's layout without rewriting the dashboard (step 19).
 To try it on your computer, open RStudio in the project folder and run `shiny::runApp("dashboard")`. Publishing it to shinyapps.io is explained step by step in `R/13_deploy_dashboard.R`.
 
 # Step 14. The Stage 1 memo
@@ -626,10 +625,159 @@ The repository is the course's proof that the code reproduces the memo. Four fil
 
 About 250 files (13 MB) go to GitHub.
 
+# Stage 2: can machine learning do better?
+
+Stage 1 built one interpretable model, the GLM. Stage 2 asks the question the CEO will be asked by the board and the regulator: **how much accuracy are we giving up for that interpretability?** To answer it we built two machine-learning "challengers", compared them with the GLM on the same test data, and then used explainability tools (XAI) to find out *what* the best challenger knows that the GLM does not.
+
+The ground rules did not change. Every challenger was tuned on the **same 10 cross-validation folds** as the GLM, judged on the **same untouched test set**, and run through the **same validation suite**. The tie rule (within 5 CV points, the simpler option wins) applies too.
+
+# Step 16. Model A: the GAM
+
+## The question
+
+The GLM forces every variable into a shape we chose: bands for ages, hinges for BonusMalus. What if we let the data draw the curves themselves?
+
+## What a GAM is
+
+A **GAM** (generalised additive model) is a GLM in which each variable gets a smooth, flexible curve instead of a fixed shape. It is still **additive**: the price is still a base rate times one multiplier per variable, so it stays almost as easy to explain as the GLM. A penalty stops the curves from wiggling more than the data justify. The **edf** (effective degrees of freedom) says how much a curve bends: 1.0 is a straight line.
+
+## What we did
+
+We tuned it in stages, one choice at a time: the type of curve, how flexible it may be (k), how to treat brand and location, whether to add interaction surfaces, and Poisson against Negative Binomial. Every option was scored by cross-validation and the tie rule.
+
+## What we found
+
+![GAM against the GLM](outputs/figures/16_gam_vs_glm_shapes.png)
+
+*How to read it: blue is the GAM's curve with its 95% band; orange is the GLM's multiplier for the same variable.*
+
+- **The GAM kept every simple choice.** Brand stays B12 against the rest, Area stays a 1-to-5 scale, the family stays Poisson, and **no interaction surface helped**: each one made cross-validation worse.
+- **It drew the GLM's shapes on its own.** Nobody told it where the BonusMalus hinges are, yet it found a rise from 50 to 65, a flat stretch to 90 and a climb after. Time on cover came out a straight line on the log scale, exactly the GLM's power curve. That is strong independent support for the Stage 1 choices.
+- **Where it differs:** driver age bends inside the GLM's bands. From 18 to 23 the risk falls steeply (1.50 down to 0.77), and from 36 to 47 it rises (0.76 up to 1.03). The GLM averages each band.
+- **Scores:** cross-validation **11.8 worse** than the GLM, test deviance **3.7 better**, Gini the same (0.187). Its prices are close to the GLM's: 65% of policies within 10%.
+
+## The decision
+
+The GAM is a fair challenger but not a better model: it spends 21 effective parameters to match what the GLM does with 14. Its value is as a **check**: it confirms the GLM's shapes were not forced on the data.
+
+# Step 17. Model B: XGBoost
+
+## The question
+
+What does a model with no shape assumptions at all find?
+
+## What XGBoost is
+
+**XGBoost** builds hundreds of small decision trees, each one correcting the mistakes of the ones before ("gradient boosting"). A tree can combine several variables in one split path, so XGBoost finds **interactions** by itself. The price is interpretability: there is no rate table, only 294 trees.
+
+## What we did
+
+- **Random search:** 40 combinations of settings (tree depth, learning rate, subsampling, and so on), each scored by 10-fold cross-validation, with the number of trees set by early stopping.
+- **Seed check:** XGBoost uses random subsamples, so the same settings give slightly different scores with a different random seed. We refitted the chosen settings with 5 seeds to see how big that noise is.
+
+![XGBoost tuning](outputs/figures/17_xgb_tuning.png)
+
+## What we found
+
+- **Chosen:** trees of depth 6, learning rate 0.08, 294 trees.
+- **Best scores of the three models:** cross-validation **43 better** than the GLM, test deviance **19 better** (3,794.2), Gini 0.191 against 0.187.
+- **The seed noise is small:** across 5 seeds the CV score moves by about ±5, so the gain over the GLM (43) is real.
+- **What it uses most:** BonusMalus, then time on cover, then driver age and density.
+- **Its prices are quite different:** only 39% of policies are within 10% of the GLM's price, and 5% are more than 43% dearer.
+
+# Step 18. Head-to-head: GLM, GAM and XGBoost
+
+All three models, the same test policies, the same charts.
+
+![Lift](outputs/figures/18_lift_overlay.png)
+
+![Double lift](outputs/figures/18_double_lift.png)
+
+*How to read the double lift: policies are sorted by how much dearer the challenger is than the GLM. In group 10, where the challenger is much dearer, the GLM's actual / expected is 1.41 (against the GAM) and 1.50 (against XGBoost): the GLM under-charges those policies, and the challengers are much nearer 1.0. At the cheap end (group 1) the GLM is slightly closer.*
+
+| | GLM | GAM | XGBoost |
+|---|---|---|---|
+| CV deviance | 14,668.1 | 14,679.9 | **14,624.9** |
+| Test deviance | 3,813.5 | 3,809.8 | **3,794.2** |
+| Test Gini | 0.187 | 0.187 | **0.191** |
+| Top 5% of policies, actual / predicted | 0.74 | 0.87 | **0.93** |
+| Residual levels outside limits (of 93) | 3 | 4 | **1** |
+
+**What it means.** XGBoost is the most accurate, and it fixes the open point from the Stage 1 memo: the riskiest 5% of policies, where the GLM over-predicts (0.74), is much better priced (0.93). But the gain in ranking is small (Gini 0.191 against 0.187). Most of XGBoost's advantage is in pricing **specific groups** better, not in ranking everyone better. That raises the obvious question: *which groups, and why?* That is step 19.
+
+# Step 19. XAI: the hidden interaction hunt (Question A)
+
+## The question
+
+The course offered three explainability questions. We chose **Question A**: *what is the single most important interaction XGBoost has found that the GLM is missing or getting wrong, how strong is it, and how would we change the GLM to capture it?*
+
+An **interaction** means the effect of one variable depends on another. For example: "a high BonusMalus matters more for young drivers than for old ones".
+
+## The tools
+
+| Tool | What it does, in plain words |
+|---|---|
+| **TreeSHAP interaction values** | Splits each XGBoost price into one piece per variable plus one piece per *pair* of variables. The average size of a pair's piece is its interaction strength. |
+| **H-statistic** | A second opinion, built a different way: how much of a pair's joint effect can't be explained by the two variables separately. |
+| **Partial dependence** | "Hold everything else as it is, change just this variable (or pair): how does the price move?" Draws the shape of an effect. |
+| **Actual / expected on the GLM** | Checks the claims themselves, so the finding doesn't rest on XGBoost alone. |
+| **Bootstrap refits** | Refit XGBoost on 5 resampled datasets: does the same answer come out? |
+| **Cross-validated GLM candidates** | Add the term to the GLM and score it exactly like every Stage 1 change. |
+
+## What we found
+
+![Interaction ranking](outputs/figures/19d_interaction_ranking_all.png)
+
+**The answer: BonusMalus × time on cover.** It is the strongest of all 36 pairs by both TreeSHAP and the H-statistic, and it stays at the top in 4 of 5 bootstrap refits (second in the other).
+
+**What it means.** In step 10 we found that short policies claim more per day than long ones, and gave the GLM one curve for everybody: claims grow with time on cover to the power 0.77. XGBoost says the curve is **different for bonus and malus drivers**:
+
+![Time-on-cover curves](outputs/figures/19d_time_on_cover_curves.png)
+
+- At the **bonus floor** (BonusMalus 50), short policies claim well above pro rata: half a year carries about 64% of a full year's claims.
+- **Malus drivers** claim close to pro rata: half a year carries about 51%.
+
+**The claims say the same, without XGBoost:**
+
+![Evidence](outputs/figures/19d_evidence_ae.png)
+
+Full-year policies at the bonus floor claim **20% less** than the GLM expects (actual / expected 0.80); full-year malus policies claim **16% more** (1.16). Short policies show the opposite.
+
+**Why this matters for prices.** The time-on-cover term is fitted but not charged: the tariff is a full-year price. Because the GLM has only one curve, the gap leaks into the charged BonusMalus multipliers: **the GLM under-charges malus drivers for a full year.**
+
+## The proposed GLM change
+
+One extra parameter: let the slope of BonusMalus from 50 to 65 change with time on cover. We tried the same idea with every rating factor; this one won by the tie rule.
+
+- Cross-validation **23.1 better**, in 7 of 10 folds; full-year Gini 0.194 against 0.187.
+- The BonusMalus 65 multiplier rises from **1.77 to 2.17** (XGBoost: 1.93). The rating plan keeps the same form: a base rate times one multiplier per factor.
+- Prices move: bonus-floor drivers (61% of policies) get about 8% cheaper relative to the average, and drivers at BonusMalus 65 and above about 13% dearer. 68% of policies move less than 10%.
+
+![BonusMalus multipliers](outputs/figures/19d_bm_multipliers.png)
+
+**Two more checks (step 20).**
+
+- **Bootstrap:** refitted 500 times on resampled data, the new coefficient is positive **every time**. The pattern is stable in the training data.
+- **Hold-out test set:** the pattern shows up **in the same direction, but weakly**. Full-year bonus-floor policies: actual / expected 0.92 now, 0.99 with the change. Full-year malus policies: 1.22 now, 1.12 with the change. Neither gap is big enough to be sure it is not chance (both 95% limits include 1). It also does **not** fix the riskiest 5% (0.71) or the gap to XGBoost in the double lift (1.49 against 1.50 now). XGBoost's advantage there comes from other patterns.
+
+**The decision.** The change is **documented as a proposal**, and the Stage 1 GLM is unchanged. The report recommends: **deploy the current GLM now**, and adopt the change at the next rate review **if a fresh year of data confirms it**, with a cap on how much any one price can move. The reason: the evidence in the training data is strong, the hold-out evidence is weak, and the change would make 21% of policies about 13% dearer. (Adopting it now, with caps, is a defensible alternative. The report says so.)
+
+## The strongest pair of two rating factors: BonusMalus × driver age
+
+Among pairs of *charged* factors, the strongest is BonusMalus × driver age: XGBoost charges young drivers less for a malus between 55 and 90, and more above 100. We checked it carefully because it is the natural "textbook" answer. It is **not** the answer to Question A:
+
+- It is small: it moves only 2.7% of prices by more than 10%.
+- Every GLM version of it makes cross-validation **worse** (+4.7 to +11.8), and even XGBoost's own pattern, copied into the GLM, gains only 1.0, which is a tie.
+
+So it is real inside XGBoost but too weak in this data to earn a place in a rate table. This agrees with step 8, where the elastic net kept no interaction.
+
+## The dashboard
+
+The same app (same link) now has five tabs: **EDA · GLM · GAM · XGBoost · XAI**. The GAM and XGBoost tabs reuse the GLM tab's layout (registry pattern) and add their own panels: shapes or feature importance, tuning, and a head-to-head against the GLM. The XAI tab gives the answer, the evidence, the proposed GLM with its full validation, and the driver-age check.
+
 # What comes next
 
-Stage 1 is complete once the repository is pushed. Stage 2 adds two machine-learning models, a head-to-head comparison with the GLM, an explainability question, three dashboard tabs, a video and the regulatory report.
-
+The regulatory report (`report/Pricing_Report.pdf`, 13 pages, in the style of CAS Monograph 16) brings it together for the Board and the ACPR: data, the GLM with a worked price example, the challengers, the comparison, interpretability, the hold-out check of the proposal, stability, fairness, and the deployment recommendation (deploy the current GLM; revisit the new term at the next review; keep XGBoost as a challenger). Then the video.
 # Questions you may be asked, and short answers
 
 **Why not just use the model with the best training score?**
@@ -666,3 +814,21 @@ It improved the cross-validation score but not the test score. We had chosen it 
 
 **How reliable are your multipliers?**
 We refitted the model 500 times on resampled data (bootstrap). The main factors keep their direction in every refit, and the ranges match the model's own. Only the young-driver (18–23) multiplier is clearly uncertain, because there are few young drivers.
+
+**Which model is the most accurate?**
+XGBoost: test deviance 3,794 against 3,814 for the GLM, and the best-calibrated top 5% of policies. But its ranking (Gini) is only slightly better, 0.191 against 0.187.
+
+**Why not just deploy XGBoost?**
+It has no rate table and its prices differ a lot from the GLM's (only 39% within 10%). Every price would need explaining policy by policy to customers and the regulator. Step 19 shows that its biggest advantage, BonusMalus × time on cover, can be written as one extra GLM parameter, though the test set confirms it only weakly so far.
+
+**What did the GAM add?**
+Independent confirmation. Without being told, it drew the same BonusMalus shape and time-on-cover curve as the GLM, and no interaction surface helped it.
+
+**What interaction is the GLM missing?**
+BonusMalus × time on cover: short policies at the bonus floor claim well above pro rata, while malus drivers claim close to pro rata. The GLM uses one curve for everyone, so it under-charges malus drivers for a full year. One extra GLM parameter captures it in training (CV 23 better). On the test set the effect points the same way but is not yet significant, so the report recommends retesting it on next year's data before adopting it.
+
+**Why not adopt the new parameter straight away?**
+Because the test set, the only data it was not chosen on, supports it only weakly (deviance 0.4 better; the key groups within their 95% limits). Yet it would make 21% of policies about 13% dearer. A price change that size should rest on evidence confirmed on new data. Adopting it now with caps is a defensible alternative.
+
+**Why isn't BonusMalus × driver age the answer?**
+It is XGBoost's strongest interaction between two charged factors, but it moves few prices, and every GLM version of it makes cross-validation worse.
