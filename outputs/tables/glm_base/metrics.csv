@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"glm_base","Base GLM (main effects)","1. Main effects only",17,14719.8026,3832.5063,0.2281,0.1787,592.9333,620,1.0456

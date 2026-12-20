@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"glm_fe","GLM + BonusMalus hinges","2. Automated feature search: BonusMalus hinges at 65 and 90",19,14684.8681,3822.9553,0.2363,0.1854,591.1433,620,1.0488

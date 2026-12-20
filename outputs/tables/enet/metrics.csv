@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"enet","Elastic net, all pairs offered","3. Elastic net with pairwise interactions: none kept",19,14684.8682,3822.9572,0.2363,0.1853,591.1428,620,1.0488

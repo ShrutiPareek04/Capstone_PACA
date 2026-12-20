@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"glm_fix","GLM + exposure adjustment","4. Residual-driven fix: log-exposure term (fitted, not charged)",20,14628.4517,3814.3916,0.2351,0.1835,590.8531,620,1.0493

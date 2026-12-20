@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"glm_final","Final GLM (simplified)","5. Final simplification: flat BonusMalus 65-90, vehicle power 4-9 / 10+",14,14635.7388,3813.454,0.2314,0.1872,591.2206,620,1.0487
