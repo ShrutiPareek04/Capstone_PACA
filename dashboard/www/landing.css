@@ -1,0 +1,76 @@
+/* landing.css - intro map (see landing.js) */
+body.lp-open { overflow: hidden; }
+.lp { position: fixed; inset: 0; z-index: 2000; background: #fbf8f6; overflow: hidden; transition: opacity 0.7s ease; }
+.lp.leaving { opacity: 0; pointer-events: none; }
+.lp-map, .lp-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The whole map fades in as one layer: the browser runs this on the graphics card, so it stays smooth while the page loads */
+.lp-map { opacity: 0; animation: lp-in 0.9s ease 0.15s forwards; will-change: opacity; }
+
+/* Regions: plum shades (set per region in the SVG), white department borders that stay thin when zoomed */
+.lp .dept { stroke: #ffffff; stroke-width: 0.8px; vector-effect: non-scaling-stroke; transition: opacity 0.6s ease, filter 0.2s ease; }
+.lp .region:not(.sel):hover .dept { opacity: 0.82; }
+.lp .region.sel { cursor: pointer; outline: none; }
+.lp .region.sel .dept { fill: #d98a62; }
+.lp .region.sel:hover .dept, .lp .region.sel:focus-visible .dept { fill: #e3a17f; }
+.lp.zooming .region:not(.sel) .dept { opacity: 0.35; }
+@keyframes lp-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Pulse and callout on the study region (appear after the map has drawn) */
+.lp-ring { fill: none; stroke: #d98a62; stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none;
+  transform-box: fill-box; transform-origin: center; opacity: 0; }
+.lp.ready .lp-ring { animation: lp-pulse 2.2s ease-out 0.3s infinite; }
+@keyframes lp-pulse { 0% { opacity: 0.9; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.7); } }
+.lp-callout { opacity: 0; pointer-events: none; }
+.lp.ready .lp-callout { animation: lp-in 0.6s ease 0.1s forwards; }
+.lp-callout line { stroke: #191919; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.lp-callout text { font-size: 19px; font-weight: 600; fill: #4a2545; text-anchor: middle; }
+.lp-callout .lp-callout-sub { font-size: 15px; font-weight: 400; fill: #a8603d; }
+.lp.zooming .lp-ring, .lp.zooming .lp-callout { visibility: hidden; }
+
+/* Department names, shown once zoomed in */
+.lp-lab { font-size: 5.2px; font-weight: 600; fill: #ffffff; text-anchor: middle; pointer-events: none; opacity: 0;
+  transition: opacity 0.5s ease; paint-order: stroke; stroke: rgba(120, 60, 35, 0.55); stroke-width: 0.9px; }
+.lp.zoomed .lp-lab { opacity: 1; }
+
+/* Text column */
+.lp-text { position: absolute; left: 6vw; top: 50%; transform: translateY(-50%); max-width: 32vw; transition: opacity 0.4s ease; }
+.lp-kicker { color: #8e4585; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; margin-bottom: 0.6rem; }
+.lp-text h1 { font-size: clamp(2.4rem, 4.4vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 0.5rem; color: #4a2545; }
+.lp-by { margin: 0 0 1rem; font-size: 1.05rem; color: #666666; }
+.lp-by a { color: #8e4585; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(142, 69, 133, 0.35); }
+.lp-by a:hover { border-bottom-color: #8e4585; }
+.lp-sub { color: #444444; font-size: 1.08rem; line-height: 1.5; margin-bottom: 1.4rem; }
+.lp-hint { color: #666666; font-size: 0.92rem; margin-bottom: 0.8rem; }
+.lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.lp-cta { background: #191919; color: #ffffff; border: none; border-radius: 6px; padding: 0.6rem 1.1rem; font-weight: 600; }
+.lp-cta:hover, .lp-cta:focus-visible { background: #d98a62; color: #ffffff; }
+.lp-skip { color: #666666; padding: 0.6rem 0.2rem; text-decoration: none; }
+.lp-skip:hover { color: #191919; text-decoration: underline; }
+.lp.zooming .lp-text, .lp.zooming .lp-source { opacity: 0; pointer-events: none; }
+
+/* Caption while zoomed in */
+.lp-zoomcap { position: absolute; left: 0; right: 0; bottom: 7vh; text-align: center; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+.lp.zoomed .lp-zoomcap { opacity: 1; }
+.lp-zoomcap-name { font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 700; color: #191919; }
+.lp-zoomcap-meta { color: #666666; font-size: 0.95rem; margin-top: 0.2rem; }
+
+.lp-flag { position: absolute; top: 24px; right: 28px; display: flex; width: 54px; height: 36px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(11, 11, 11, 0.08); }
+.lp-flag span { flex: 1; }
+.lp-flag span:nth-child(1) { background: #0055a4; }
+.lp-flag span:nth-child(2) { background: #ffffff; }
+.lp-flag span:nth-child(3) { background: #ef4135; }
+.lp-source { position: absolute; right: 14px; bottom: 10px; color: #b4b4b4; font-size: 0.66rem; transition: opacity 0.4s ease; }
+.lp-tip { position: fixed; z-index: 2001; background: #191919; color: #ffffff; font-size: 0.8rem; padding: 4px 8px; border-radius: 4px;
+  pointer-events: none; opacity: 0; transition: opacity 0.12s ease; white-space: nowrap; }
+.lp-tip.on { opacity: 1; }
+
+/* Narrow screens: text on top, map below */
+@media (max-width: 899px) {
+  .lp-text { top: 9vh; transform: none; left: 6vw; right: 6vw; max-width: none; }
+  .lp-text h1 { font-size: 2.2rem; }
+  .lp-sub { font-size: 0.98rem; margin-bottom: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-map, .lp-callout { animation: none; opacity: 1; }
+  .lp-ring { animation: none; }
+}

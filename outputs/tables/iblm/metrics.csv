@@ -1,0 +1,2 @@
+"slug","model","step","parameters","train_deviance","test_deviance","train_gini","test_gini","test_predicted","test_actual","test_actual_over_predicted"
+"iblm","IBLM","Stage 2 extra challenger: IBLM, final GLM + boosted correction (depth 4, 141 trees, trim 0.5)",NA,14366.7838,3796.9976,0.2727,0.1994,589.7747,620,1.0512

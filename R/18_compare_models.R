@@ -1,10 +1,10 @@
-# 18_compare_models.R - Stage 2 head-to-head: final GLM against the GAM (Model A) and XGBoost (Model B)
+# 18_compare_models.R - Stage 2 head-to-head: final GLM against the GAM (Model A), XGBoost (Model B) and IBLM (extra challenger)
 # Everything is on the same untouched test set and the same 10 training folds.
 # Rankings (lift, Lorenz, Gini) use each model's full-year tariff, so they reflect price, not policy length.
 source("R/00_helpers.R"); source("R/00_validation.R")
 train <- readRDS(file.path(DIR_DATA, "train.rds")); test <- readRDS(file.path(DIR_DATA, "test.rds"))
-MODELS <- c(glm_final = "Final GLM", gam = "GAM (Model A)", xgb = "XGBoost (Model B)")
-MCOL <- c(`Final GLM` = COL$ink, `GAM (Model A)` = COL$blue, `XGBoost (Model B)` = COL$orange)
+MODELS <- c(glm_final = "Final GLM", gam = "GAM (Model A)", xgb = "XGBoost (Model B)", iblm = "IBLM")
+MCOL <- c(`Final GLM` = COL$ink, `GAM (Model A)` = COL$blue, `XGBoost (Model B)` = COL$orange, IBLM = COL$red)
 
 preds <- imap(MODELS, function(lbl, s) { p <- readRDS(file.path(DIR_DATA, "preds", paste0(s, ".rds")))$test; stopifnot(identical(p$IDpol, test$IDpol)); p })
 metrics <- map_dfr(names(MODELS), ~read.csv(file.path(DIR_TAB, .x, "metrics.csv")))
@@ -15,10 +15,12 @@ ven <- map_dfr(names(MODELS), ~read.csv(file.path(DIR_TAB, .x, "ventiles.csv")) 
 ### CV deviance on the same 10 folds, from each model's own tuning table ----
 cv <- c(glm_final = read.csv(file.path(DIR_TAB, "10b_simplify_candidates.csv")) %>% filter(chosen %in% TRUE) %>% pull(cv_deviance),
         gam = read.csv(file.path(DIR_TAB, "16_gam_tuning.csv")) %>% filter(stage == "6. Family", chosen) %>% pull(cv_deviance),
-        xgb = readRDS(file.path(DIR_DATA, "xgb_spec.rds"))$cv_deviance)
+        xgb = readRDS(file.path(DIR_DATA, "xgb_spec.rds"))$cv_deviance, iblm = readRDS(file.path(DIR_DATA, "iblm_spec.rds"))$cv_deviance)
+is <- readRDS(file.path(DIR_DATA, "iblm_spec.rds"))
 xs <- readRDS(file.path(DIR_DATA, "xgb_spec.rds"))
 size <- c(glm_final = "14 parameters", gam = sprintf("%.1f effective parameters", metrics$parameters[metrics$slug == "gam"]),
-          xgb = sprintf("%d trees of depth %d", xs$nrounds, xs$params$max_depth))
+          xgb = sprintf("%d trees of depth %d", xs$nrounds, xs$params$max_depth),
+          iblm = sprintf("GLM + %d trees of depth %d%s", is$nrounds, is$params$max_depth, if (is.finite(is$trim)) sprintf(", trim %g%%", 100 * is$trim) else ""))
 
 h2h <- metrics %>% transmute(slug, model = MODELS[slug], size = size[slug], cv_deviance = cv[slug], test_deviance, test_gini,
                              test_actual_over_predicted, train_gini) %>%
@@ -29,7 +31,7 @@ save_tab("18_head_to_head", h2h)
 
 ### Price comparison: full-year tariff of each challenger against the GLM, test policies ----
 ratio <- function(s) preds[[s]]$rate / preds$glm_final$rate
-price_move <- map_dfr(c("gam", "xgb"), function(s) { r <- ratio(s); tibble(model = MODELS[s], median_pct = 100 * (median(r) - 1),
+price_move <- map_dfr(c("gam", "xgb", "iblm"), function(s) { r <- ratio(s); tibble(model = MODELS[s], median_pct = 100 * (median(r) - 1),
   p5_pct = 100 * (quantile(r, 0.05) - 1), p95_pct = 100 * (quantile(r, 0.95) - 1), within_10pct = mean(abs(r - 1) <= 0.10),
   rank_correlation = cor(preds[[s]]$rate, preds$glm_final$rate, method = "spearman")) })
 save_tab("18_price_vs_glm", price_move)
@@ -58,7 +60,7 @@ save_fig("18_lorenz_overlay", p_lz, w = 6.5, h = 7)
 ### Double lift: where a challenger and the GLM disagree, which one is right? ----
 # Test policies are sorted by the ratio challenger price / GLM price and cut into 10 equal-exposure groups.
 # In each group, the better model has actual / predicted closer to 1.
-double_lift <- map_dfr(c("gam", "xgb"), function(s) {
+double_lift <- map_dfr(c("gam", "xgb", "iblm"), function(s) {
   tibble(Exposure = test$Exposure, ClaimNb = test$ClaimNb, r = ratio(s), mu_glm = preds$glm_final$mu, mu_ch = preds[[s]]$mu) %>% arrange(r) %>%
     mutate(g = pmin(10, floor(10 * (cumsum(Exposure) - Exposure / 2) / sum(Exposure)) + 1)) %>% group_by(g) %>%
     summarise(ratio_mid = median(r), actual = sum(ClaimNb), glm = sum(mu_glm), challenger = sum(mu_ch), .groups = "drop") %>%

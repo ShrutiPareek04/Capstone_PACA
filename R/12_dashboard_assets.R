@@ -88,6 +88,30 @@ eda$credibility <- list(full_standard = FULL_CRED, raw = cred_raw %>% mutate(Z =
                Brand = "B12 against all other brands.", `Model levels` = "Z counts only the claims in each level. The 95% limits on the Final GLM Relativities panel give the model's own view of how well each multiplier is supported."))
 eda$bivariate_age_bm <- eda$bivariate_age_bm %>% mutate(Z = zf(claims))
 eda$bivariate_vehage_brand <- eda$bivariate_vehage_brand %>% mutate(Z = zf(claims), credible = exposure >= 50)
+
+### 2c. EDA explorer: a two-way table for every pair of the nine variables ----
+# Training data only, as in 02_eda.R. Coarse bands (2 to 6 per variable) keep the cells large enough to read;
+# the BonusMalus and driver-age bands are the ones used in the memo's bivariate view.
+# A cell under 50 policy-years is marked thin (the memo's rule for two-way cells).
+tc <- readRDS(file.path(DIR_DATA, "train_clean.rds"))
+cl2 <- function(x, b, l) cut(x, b, labels = l, include.lowest = TRUE)
+pb <- tc %>% transmute(ClaimNb, Exposure,
+  ExposureBand = cl2(Exposure, c(0, 0.1, 0.25, 0.5, 0.99, 1), c("Under 0.1", "0.1-0.25", "0.25-0.5", "0.5-<1", "Full year")),
+  VehPower = cl2(VehPower, c(3, 4, 5, 6, 7, 9, 100), c("4", "5", "6", "7", "8-9", "10+")),
+  VehAge = vehage_band(VehAge), DrivAge = drivage_band(DrivAge),
+  BonusMalus = cl2(BonusMalus, c(49, 50, 64, 90, 400), c("50", "51-64", "65-90", "91+")),
+  VehBrand = factor(ifelse(VehBrand == "B12", "B12", "Other brands"), c("B12", "Other brands")),
+  VehGas = factor(VehGas), Area = factor(as.character(Area)),
+  Density = cl2(Density, c(0, 100, 500, 2000, 1e6), c("Up to 100", "101-500", "501-2k", "Over 2k")))
+pair_keys <- combn(names(oneway_vars), 2, simplify = FALSE)
+eda$pairs <- setNames(lapply(pair_keys, function(k) pb %>% group_by(a = .data[[k[1]]], b = .data[[k[2]]]) %>%
+  summarise(policies = n(), exposure = sum(Exposure), claims = sum(ClaimNb), .groups = "drop") %>%
+  mutate(freq = claims / exposure, thin = exposure < 50, a = as.character(a), b = as.character(b))), vapply(pair_keys, paste, "", collapse = "|"))
+eda$pair_levels <- lapply(pb[names(oneway_vars)], levels)
+eda$labels <- oneway_vars
+eda$average <- sum(tc$ClaimNb) / sum(tc$Exposure)
+eda$n_train <- list(records = nrow(tc), claims = sum(tc$ClaimNb), exposure = sum(tc$Exposure))
+stopifnot(length(eda$pairs) == 36, all(vapply(eda$pairs, function(d) sum(d$claims), 0) == sum(tc$ClaimNb)), !anyNA(unlist(lapply(eda$pairs, `[[`, "a"))))
 saveRDS(eda, file.path(A, "eda.rds"))
 cat(sprintf("Credibility: full standard %.0f claims; raw levels with Z < 0.3: %d of %d; model levels: %d of %d\n", FULL_CRED,
             sum(eda$credibility$raw$Z < 0.3), nrow(cred_raw), sum(eda$credibility$model$Z < 0.3), nrow(cred_model)))
@@ -159,6 +183,13 @@ cards$xgb <- list(family = "Gradient boosting", distribution = "Poisson", link =
   factors = fac("BonusMalus", "Raw value, capped at 125", "Trees find the shape", "Driver age", "Raw value", "Trees find the shape", "Vehicle age", "Raw value", "Trees find the shape",
                 "Vehicle power", "Raw value", "As recorded", "Brand", "11 indicator columns", "Each brand separately", "Fuel", "Indicator", "Regular vs Diesel",
                 "Area and density", "Area 1-5 and log density", "Both offered", "Interactions", "Learned by the trees", "Any pair, up to depth 6", "Time on cover", "Feature + base margin", "Fitted, not charged"))
+is <- readRDS(file.path(DIR_DATA, "iblm_spec.rds"))
+cards$iblm <- list(family = "IBLM", distribution = "Poisson", link = "Log", exposure = "Offset (GLM) + feature (booster)", exposure_detail = "As the final GLM; the booster also sees time on cover; not charged",
+  method = sprintf("Final GLM plus xgboost trees fitted to what it leaves unexplained (base margin = the GLM's log prediction); 20-configuration random search and trim chosen by 10-fold CV deviance (same folds); chosen: depth %d, learning rate %.3f, %d trees, trim %s",
+                   is$params$max_depth, is$params$eta, is$nrounds, if (is.finite(is$trim)) sprintf("%g%%", 100 * is$trim) else "none"),
+  errors = "No standard errors; stability from 200 bootstrap refits of the curves",
+  size_value = sprintf("%d + %d", is$glm_parameters, is$nrounds), size_caption = sprintf("GLM parameters + trees of depth %d", is$params$max_depth),
+  factors = fac("Rating factors", "As the final GLM", "Same bands, hinges and base levels", "Correction", "Boosted trees on all raw features", sprintf("Capped at %s of the GLM price", if (is.finite(is$trim)) sprintf("\u00b1%g%%", 100 * is$trim) else "no limit")))
 cards$glm_toc <- c(glm_setup, list(exposure = "Offset + fitted terms", exposure_detail = "Exposure power depends on BonusMalus; not charged", dispersion = phi_of("glm_toc.rds"),
   factors = bind_rows(fac("Vehicle power", "2 groups", "4-9 (base), 10+"), f_vehage, f_drivage,
                       fac("BonusMalus", "Piecewise line, capped at 125", "Rises 50-65, flat 65-90, rises above 90; base 50"), f_rest,
@@ -178,6 +209,7 @@ roles <- tribble(~slug, ~role, ~tab_label, ~accent,
   FINAL, "final", "GLM", COL$blue,
   "gam", "challenger", "GAM", COL$blue,
   "xgb", "challenger", "XGBoost", COL$orange,
+  "iblm", "challenger", "IBLM", COL$red,
   "glm_toc", "proposal", NA_character_, COL$blue)
 models_index <- reg %>% select(slug, model, step) %>% left_join(roles, by = "slug") %>%
   mutate(family = map_chr(slug, ~ cards[[.x]]$family), role = coalesce(role, "evolution"), accent = coalesce(accent, COL$blue))
@@ -206,13 +238,16 @@ techniques <- tribble(~technique, ~question, ~why,
 stage2 <- list(
   gam = list(tuning = rd("16_gam_tuning.csv"), kcheck = rd("16_gam_kcheck.csv"), terms = rd("16_gam_terms.csv"), curves = rd("16_gam_curves.csv"), spec = gs),
   xgb = list(tuning = rd("17_xgb_tuning.csv"), gain = rd("17_xgb_importance.csv") %>% mutate(label = GROUP_LABELS_DASH[feature]),
-             shap = rd("19_shap_main_effects.csv"), seeds = rd("17b_xgb_seed_check.csv"), seed_summary = rd("17b_xgb_seed_summary.csv"), spec = xs),
+             shap = rd("19_shap_main_effects.csv"), curves = rd("22_xgb_curves.csv"), seeds = rd("17b_xgb_seed_check.csv"), seed_summary = rd("17b_xgb_seed_summary.csv"), spec = xs),
+  iblm = list(tuning = rd("23_iblm_tuning.csv"), trim = rd("23_iblm_trim.csv"), correction = rd("23_iblm_correction_summary.csv"),
+              by_variable = rd("23_iblm_correction_by_variable.csv"), curves = rd("25_iblm_curves.csv"), spec = is),
   compare = list(head_to_head = h2h, price_vs_glm = rd("18_price_vs_glm.csv"), double_lift = rd("18_double_lift.csv")),
   xai = list(ranking = ranking, h_all = rd("19d_h_statistic_all_pairs.csv"), share = rd("19_interaction_share.csv")[[1]], surfaces = rd("19_interaction_surfaces.csv"), materiality = rd("19_interaction_materiality.csv"),
              bm_age_glm = rd("19b_glm_interaction_candidates.csv"), bootstrap = rd("19c_bootstrap_stability.csv"), surrogate = rd("19c_surrogate_terms.csv"), data_test = rd("19c_data_test.csv"),
-             toc_candidates = rd("19d_time_on_cover_candidates.csv"), toc_curves = rd("19d_time_on_cover_curves.csv"), evidence = rd("19d_evidence_ae.csv"),
+             toc_candidates = rd("19d_time_on_cover_candidates.csv"), toc_curves = bind_rows(rd("19d_time_on_cover_curves.csv") %>% mutate(bm = as.character(bm), model = as.character(model)), rd("26_time_on_cover_curves.csv")),
+             shap = rd("26_shap_values.csv"), shap_test = rd("27_shap_values_test.csv"), local = rd("27_local_policies.csv"), local_why = rd("27_local_why.csv"), surface3d = rd("26_surfaces.csv"), iblm_interactions = rd("26_iblm_interactions.csv"), evidence = rd("19d_evidence_ae.csv"),
              bm_multipliers = rd("19d_bm_multipliers_full.csv"), exposure_power = rd("19d_exposure_power_by_bm.csv"), price_movement = rd("19d_price_movement.csv"),
-             techniques = techniques, toc_bootstrap = rd("20_proposal_bootstrap.csv"), toc_holdout = rd("20_proposal_holdout_evidence.csv"),
+             price_by_bm = rd("19d_price_movement_by_bm.csv"), techniques = techniques, toc_bootstrap = rd("20_proposal_bootstrap.csv"), toc_holdout = rd("20_proposal_holdout_evidence.csv"),
              toc_double_lift = rd("20_proposal_double_lift.csv")))
 saveRDS(stage2, file.path(A, "stage2.rds"))
 

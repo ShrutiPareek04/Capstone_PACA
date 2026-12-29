@@ -32,8 +32,14 @@ steps <- c(
   "19c_interaction_checks.R",  # XAI: bootstrap stability, surrogate GLM, data test
   "19d_time_on_cover_interaction.R", # XAI: the answer, BonusMalus x time on cover, and the proposed GLM (glm_toc)
   "20_proposal_bootstrap.R",   # stability of the proposed GLM (500 bootstrap refits)
+  "22_xgb_curves.R",           # XGBoost's curve per variable with a 200-refit bootstrap band (Modelling tab)
+  "23_iblm.R",                 # IBLM: the GLM plus a trimmed boosted correction (challenger)
+  "25_iblm_curves.R",          # IBLM's curve per variable with a bootstrap band (Modelling tab)
+  "26_xai_all_models.R",       # XAI for every model: SHAP (training), 3D surfaces, IBLM interactions, time-on-cover curves
+  "27_xai_test_and_local.R",   # XAI: SHAP on test policies, and the Local XAI policies with every model's prediction
   "12a_refresh_validation.R",  # validation suite for every registered model
-  "12_dashboard_assets.R")     # rating plan and dashboard/assets/
+  "12_dashboard_assets.R",     # rating plan and dashboard/assets/
+  "21_landing_map.R")          # France map for the dashboard's landing page (downloads open IGN boundaries once)
 if ("--docs" %in% commandArgs(TRUE)) steps <- c(steps, "14_render_memo.R", "99_render_notes.R")
 
 rscript <- file.path(R.home("bin"), "Rscript")

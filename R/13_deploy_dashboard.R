@@ -23,7 +23,7 @@ deploy <- function(app_name = "paca-claim-frequency") {
   leaked <- files[vapply(files, function(f) any(grepl("setAccountInfo|secret\\s*=", readLines(f, warn = FALSE))), TRUE)]
   if (length(leaked)) stop("Remove the account token/secret from: ", paste(basename(leaked), collapse = ", "), " (save the file), then run deploy() again.")
   rsconnect::deployApp(appDir = APP_DIR, appName = app_name,
-                       appTitle = "Claim frequency - Provence-Alpes-Cote d'Azur",
+                       appTitle = "Pricing with AI - Provence-Alpes-Cote d'Azur",
                        forceUpdate = TRUE, launch.browser = TRUE)
 }
 # deploy()

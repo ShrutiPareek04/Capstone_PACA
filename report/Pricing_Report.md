@@ -9,9 +9,9 @@ pagetitle: "Pricing Report - Claim frequency - PACA (R93)"
 |                  |                                                                                                   |
 |------------------|---------------------------------------------------------------------------------------------------|
 | **Prepared for** | The Board, and the Autorité de contrôle prudentiel et de résolution (ACPR) on request              |
-| **Date**         | 20 December 2026                                                                                  |
+| **Date**         | 28 December 2026                                                                                  |
 | **Scope**        | Claim frequency (not severity), motor third-party liability, region R93; freMTPL2 data             |
-| **Models**       | GLM (incumbent design), GAM (Model A), XGBoost (Model B), and a proposed GLM modification          |
+| **Models**       | GLM (incumbent design), GAM (Model A), XGBoost (Model B), IBLM (the GLM with a boosted correction), and a proposed GLM modification |
 | **Dashboard**    | <https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>                                     |
 | **Code and data lineage** | <https://github.com/ShrutiPareek04/Capstone_PACA>: every figure is produced by a numbered script |
 :::
@@ -20,25 +20,25 @@ pagetitle: "Pricing Report - Claim frequency - PACA (R93)"
 
 **Purpose.** This report documents the claim-frequency model for Provence-Alpes-Côte d'Azur and answers one question for the Board: *how much accuracy do we give up by pricing with an interpretable GLM rather than a machine-learning model, and what should we deploy?*
 
-**What we built.** A Poisson GLM with seven rating factors (the incumbent design), and two challengers tuned under identical rules: a GAM, which keeps the GLM's structure but lets curves bend freely, and XGBoost, which assumes nothing about shapes or interactions. All three were chosen on the same 10-fold cross-validation and scored once on the same 20% hold-out set.
+**What we built.** A Poisson GLM with seven rating factors (the incumbent design), and three challengers tuned under identical rules: a GAM, which keeps the GLM's structure but lets curves bend freely; XGBoost, which assumes nothing about shapes or interactions; and IBLM, which keeps the GLM's rate table and multiplies it by a capped correction from boosted trees. All four were chosen on the same 10-fold cross-validation and scored once on the same 20% hold-out set.
 
 **What we found.**
 
-- **The accuracy gap is real but small.** XGBoost predicts the hold-out claims best (Poisson deviance 3,794 against the GLM's 3,814) but ranks risks only slightly better (Gini 0.191 against 0.187). The GAM matches the GLM.
-- **The gap is concentrated, and explainable.** Explainability tools (TreeSHAP, H-statistic, partial dependence) show that XGBoost's strongest advantage is one interaction the GLM misses: **BonusMalus × time on cover**. The GLM assumes all drivers' claims scale with time on cover in the same way; in fact drivers at the bonus floor and malus drivers behave differently, and the GLM's own residuals confirm it. As a result the current GLM **under-prices malus drivers on a full-year basis**.
+- **The accuracy gap is real but small.** XGBoost predicts the hold-out claims best (Poisson deviance 3,794 against the GLM's 3,814) but ranks risks only slightly better (Gini 0.191 against 0.187). IBLM ranks risks best (Gini 0.199) and keeps the GLM's rate table underneath. The GAM matches the GLM.
+- **The gap is concentrated, and explainable.** Explainability tools (TreeSHAP, H-statistic, partial dependence) show that XGBoost's strongest advantage is one interaction the GLM misses: **BonusMalus × time on cover**. The GLM assumes all drivers' claims scale with time on cover in the same way; in fact drivers at the bonus floor and malus drivers behave differently, and the GLM's own residuals and IBLM's correction confirm it. As a result the current GLM **under-prices malus drivers on a full-year basis**.
 - **One GLM parameter captures it in training.** Adding BonusMalus × time on cover improves cross-validated deviance by 23 (in 7 of 10 folds), raises the full-year Gini from 0.187 to 0.194, and keeps its sign in all 500 bootstrap refits. The tariff keeps the same form: a base rate times one multiplier per factor.
 - **The hold-out set supports it only weakly.** Hold-out deviance improves by 0.4; the pattern appears in the same direction but within its 95% limits; and the term does not close the gap XGBoost shows at the extremes (§6.4).
 
-**Recommendation (§8).** **Deploy the current GLM.** Approve the BonusMalus × time-on-cover term in principle and adopt it at the next rate review **if fresh data confirm it**. It would move bonus-floor drivers by about −8% and BonusMalus 65 and above by about +13% relative to the average: too large a re-rating for evidence the hold-out set confirms only weakly. Do not deploy XGBoost for pricing; keep it as a monitoring challenger. Apply credibility or judgement to the two thin segments (drivers aged 18-23, BonusMalus above 100), and monitor actual against expected by BonusMalus and time on cover each quarter.
+**Recommendation (§8).** **Deploy the current GLM.** Approve the BonusMalus × time-on-cover term in principle and adopt it at the next rate review **if fresh data confirm it**. It would move bonus-floor drivers by about −8% and BonusMalus 65 and above by about +13% relative to the average: too large a re-rating for evidence the hold-out set confirms only weakly. Do not deploy XGBoost for pricing. Keep IBLM as the challenger, run alongside the GLM, with XGBoost as the accuracy benchmark. Apply credibility or judgement to the two thin segments (drivers aged 18-23, BonusMalus above 100), and monitor actual against expected by BonusMalus and time on cover each quarter.
 
-| | **GLM (current, recommended)** | GAM | XGBoost | GLM + proposed term |
-|---|--:|--:|--:|--:|
-| Hold-out Poisson deviance (lower is better) | 3,813.5 | 3,809.8 | 3,794.2 | 3,813.0 |
-| Hold-out Gini (higher is better) | 0.187 | 0.187 | 0.191 | 0.194 |
-| Cross-validated deviance | 14,668.1 | 14,679.9 | 14,624.9 | 14,644.9 |
-| Can be written as a rate table | Yes | Nearly (curves) | No | Yes |
+| | **GLM (current, recommended)** | GAM | XGBoost | IBLM | GLM + proposed term |
+|---|--:|--:|--:|--:|--:|
+| Hold-out Poisson deviance (lower is better) | 3,813.5 | 3,809.8 | 3,794.2 | 3,797.0 | 3,813.0 |
+| Hold-out Gini (higher is better) | 0.187 | 0.187 | 0.191 | 0.199 | 0.194 |
+| Cross-validated deviance | 14,668.1 | 14,679.9 | 14,624.9 | 14,640.6 | 14,644.9 |
+| Can be written as a rate table | Yes | Nearly (curves) | No | GLM part only | Yes |
 
-Table: Headline comparison. The Gini of GLM models with a time-on-cover term ranks the full-year tariff.
+Table: Headline comparison. IBLM is the recommended challenger. The Gini of GLM models with a time-on-cover term ranks the full-year tariff.
 
 # 2. Data scope and processing {.newpage}
 
@@ -127,7 +127,7 @@ The model expects 0.042 claims a year, about one claim every 24 years, or half t
 
 # 4. Machine-learning challengers
 
-Both challengers used the same data, features, folds, hold-out set and validation suite as the GLM.
+All three challengers used the same data, features, folds, hold-out set and validation suite as the GLM.
 
 ## 4.1 Model A: Generalised additive model (GAM)
 
@@ -144,25 +144,34 @@ XGBoost adds several hundred small decision trees, each correcting the errors of
 
 - **Tuning:** 40 random configurations of depth, learning rate, regularisation and subsampling, each scored by 10-fold cross-validation with early stopping. Chosen: trees of depth 6, learning rate 0.08, 294 trees.
 - **Noise check:** refitting the chosen settings with 5 random seeds moves cross-validated deviance by ±4.9, against a 43-point advantage over the GLM.
-- **Result:** best on every measure (§5). It uses BonusMalus most, then time on cover, driver age and density.
+- **Result:** the best hold-out and cross-validated deviance (§5). It uses BonusMalus most, then time on cover, driver age and density.
 - **Cost:** no rate table. Its prices differ substantially from the GLM's: only 39% within 10%, and the middle 90% of policies range from −26% to +43%.
 
+## 4.3 IBLM: the GLM with a boosted correction
+
+IBLM (interpretable boosted linear model) prices each policy as the current GLM's price times a correction from boosted trees, trimmed so that it can move the GLM's price at most by a set fraction up or down. The GLM part is exactly the current GLM, so the model reads as "our rate table, plus a bounded correction".
+
+- **Build:** the trees are fitted to the claim counts, starting from the GLM's prediction, so time on cover is handled exactly as in the GLM. The GLM was refitted inside each cross-validation fold, so the correction was never scored on data it had seen.
+- **Tuning:** 20 random tree configurations, then the trim, chosen by the build rule (the tightest within 5 deviance points of the best): ±50%. Only 0.4% of policies reach the cap. Final model: the GLM's 14 parameters plus 141 trees of depth 4.
+- **Result:** cross-validated deviance 27.5 better than the GLM (about two-thirds of XGBoost's gain), the best hold-out Gini (0.199) and no residual level outside its limits. The correction mostly reshapes vehicle age (older cars cheaper) and lifts BonusMalus above 50 by about 13%.
+- **Cost:** smaller than XGBoost's. 55% of prices within 10% of the GLM's; the middle 90% range from −20% to +21%.
 # 5. Performance comparison
 
 All figures are on the 20% hold-out set, which was not used for any modelling choice.
 
-| | GLM | GAM | XGBoost |
-|---|--:|--:|--:|
-| Size | 14 parameters | 21.4 effective parameters | 294 trees, depth 6 |
-| Cross-validated deviance | 14,668.1 | 14,679.9 | **14,624.9** |
-| Hold-out Poisson deviance | 3,813.5 | 3,809.8 | **3,794.2** |
-| Hold-out Gini | 0.187 | 0.187 | **0.191** |
-| Actual / predicted claims | 1.049 | 1.049 | 1.051 |
-| Top / bottom decile claim frequency | 3.75 | 3.17 | **3.77** |
-| Riskiest 5%: actual / predicted | 0.74 (0.55-0.96) | 0.87 (0.67-1.11) | **0.93** (0.72-1.18) |
-| Residual levels outside 95% limits | 3 / 93 | 4 / 93 | **1 / 93** |
+| | GLM | GAM | XGBoost | IBLM |
+|---|--:|--:|--:|--:|
+| Size | 14 parameters | 21.4 effective parameters | 294 trees, depth 6 | GLM + 141 trees, depth 4 |
+| Cross-validated deviance | 14,668.1 | 14,679.9 | **14,624.9** | 14,640.6 |
+| Hold-out Poisson deviance | 3,813.5 | 3,809.8 | **3,794.2** | 3,797.0 |
+| Hold-out Gini | 0.187 | 0.187 | 0.191 | **0.199** |
+| Actual / predicted claims | 1.049 | 1.049 | 1.051 | 1.051 |
+| Top / bottom decile claim frequency | 3.75 | 3.17 | 3.77 | **3.90** |
+| Riskiest 5%: actual / predicted | 0.74 (0.55-0.96) | 0.87 (0.67-1.11) | **0.93** (0.72-1.18) | 0.80 (0.61-1.03) |
+| Residual levels outside 95% limits | 3 / 93 | 4 / 93 | 1 / 93 | **0 / 93** |
+| Prices within 10% of the GLM | | 65% | 39% | 55% |
 
-Table: Hold-out performance.
+Table: Hold-out performance. The four charts below were drawn for the first three models; IBLM's versions are in the repository (`outputs/figures/iblm/`) and on the dashboard.
 
 ::: {.grid2}
 ![Decile lift by each model's own ranking](outputs/figures/18_lift_overlay.png)
@@ -176,9 +185,9 @@ Table: Hold-out performance.
 
 **Reading the comparison.**
 
-- **Ranking power is almost the same.** The three Lorenz curves nearly overlap; XGBoost's Gini advantage is 0.004.
+- **Ranking power is almost the same.** The Lorenz curves nearly overlap; the Gini advantage is 0.004 for XGBoost and 0.012 for IBLM.
 - **XGBoost prices the extremes better.** In the double lift, policies are sorted by how much dearer the challenger is than the GLM. In the group where XGBoost is much dearer, the GLM's actual / expected is 1.50 against XGBoost's 1.15: the GLM under-prices these policies. At the cheap end the GLM is slightly closer (0.90 against 1.14).
-- **XGBoost largely fixes the GLM's one validation weakness:** the riskiest 5% go from 0.74 to 0.93.
+- **XGBoost largely fixes the GLM's one validation weakness:** the riskiest 5% go from 0.74 to 0.93 (IBLM 0.80).
 
 The business question is therefore not "which model ranks better" but "what does XGBoost know about specific groups that the GLM does not, and can the GLM learn it?" §6 answers that.
 
@@ -186,14 +195,14 @@ The business question is therefore not "which model ranks better" but "what does
 
 ## 6.1 Interpretability of each model
 
-| | GLM | GAM | XGBoost |
-|---|---|---|---|
-| Form of the price | Base rate × one multiplier per factor | Base rate × one curve per factor | Sum of 294 trees |
-| Can be published as a rate table | Yes | Yes, as tabulated curves | No |
-| Effect of one factor, all else equal | Exact, one number | Exact, one curve | Approximate (partial dependence, SHAP) |
-| Uncertainty of each effect | Standard errors and bootstrap | Credible bands | Refits only |
-| Explaining one customer's price | Multiply the factors | Read the curves | SHAP values per policy |
-| Monotonicity / plausibility review | Direct | Direct | Needs constraints or post-hoc checks |
+| | GLM | GAM | XGBoost | IBLM |
+|---|---|---|---|---|
+| Form of the price | Base rate × one multiplier per factor | Base rate × one curve per factor | Sum of 294 trees | GLM price × a correction from 141 trees, capped at ±50% |
+| Can be published as a rate table | Yes | Yes, as tabulated curves | No | The GLM part only |
+| Effect of one factor, all else equal | Exact, one number | Exact, one curve | Approximate (partial dependence, SHAP) | GLM part exact; correction approximate |
+| Uncertainty of each effect | Standard errors and bootstrap | Credible bands | Refits only | GLM errors; refits for the correction |
+| Explaining one customer's price | Multiply the factors | Read the curves | SHAP values per policy | Multiply the factors, then SHAP of the correction |
+| Monotonicity / plausibility review | Direct | Direct | Needs constraints or post-hoc checks | GLM direct; correction post-hoc, bounded by the cap |
 
 Table: Interpretability by model.
 
@@ -223,6 +232,8 @@ Table: Explainability techniques.
 :::
 
 **What it means.** The GLM gives all drivers one time-on-cover curve. XGBoost, and the GLM's own residuals, show two: at the bonus floor a short policy carries well above its pro-rata share of a year's claims (half a year ≈ 64%), while malus drivers are close to pro rata (≈ 51%). Full-year policies at the bonus floor claim 20% less than the GLM expects (actual / expected 0.80, limits 0.71-0.89); full-year malus policies 16% more (1.16, limits 1.03-1.30).
+
+**A second tree model agrees.** IBLM's correction was fitted separately from XGBoost, on top of the GLM, and it also ranks BonusMalus × time on cover first of all pairs (about 4% on a typical price; smaller than in XGBoost because the GLM underneath already carries the main effects). Across all four models, SHAP values put BonusMalus and time on cover at the top, on hold-out policies as on training policies.
 
 **Why it matters for prices.** Time on cover is fitted, not charged. Because the GLM blends the two curves, the error leaks into the **charged** BonusMalus multipliers: in the training data, on a full-year basis, the GLM under-charges malus drivers and over-charges drivers at the bonus floor.
 
@@ -296,7 +307,7 @@ Table: Actual / expected on the hold-out set by BonusMalus and time on cover.
 
 Table: Stability of the proposed GLM. The current multiplier for BonusMalus 65-90 lies outside the proposal's 95% range.
 
-**Stability of the challengers and the XAI finding.** XGBoost: ±4.9 cross-validated deviance and ±0.005 Gini across seeds. GAM: basis checks show every curve has enough flexibility (k-index 0.90-0.93, p ≥ 0.29). The interaction ranking held in 4 of 5 bootstrap refits of XGBoost.
+**Stability of the challengers and the XAI finding.** XGBoost: ±4.9 cross-validated deviance and ±0.005 Gini across seeds. IBLM: one configuration's cross-validated deviance moves by several points between seeds, so its 27.5-point lead over the GLM is real but its exact size is not; its curves' bands come from 200 refits. GAM: basis checks show every curve has enough flexibility (k-index 0.90-0.93, p ≥ 0.29). The interaction ranking held in 4 of 5 bootstrap refits of XGBoost.
 
 ### Key assumptions and how they were checked
 
@@ -312,18 +323,19 @@ Table: Stability of the proposed GLM. The current multiplier for BonusMalus 65-9
 
 Table: Assumptions.
 
-**Limitations.** One region and period; frequency only; thin data for young drivers and high BonusMalus; feature choices made on training data (cross-validation results slightly optimistic; the hold-out was never used for choices); XGBoost's search reached the edge of its depth range; the XAI rankings come from samples of 300 to 8,000 policies.
+**Limitations.** One region and period; frequency only; thin data for young drivers and high BonusMalus; feature choices made on training data (cross-validation results slightly optimistic; the hold-out was never used for choices); XGBoost's search reached the edge of its depth range; IBLM was built directly in xgboost rather than with the published package, for weighting reasons; the XAI rankings come from samples of 300 to 8,000 policies.
 
 # 8. Deployment recommendation {.newpage}
 
-**Recommendation: deploy the current GLM.** Approve the BonusMalus × time-on-cover term in principle, for adoption at the next rate review if fresh data confirm it. Keep XGBoost as a monitoring challenger; do not use it for pricing.
+**Recommendation: deploy the current GLM.** Approve the BonusMalus × time-on-cover term in principle, for adoption at the next rate review if fresh data confirm it. Keep IBLM as the challenger, run alongside the GLM; do not use XGBoost for pricing.
 
 **Reasoning.**
 
 1. **The accuracy gap does not justify a black box.** XGBoost's hold-out gain is real (deviance −19) but its ranking gain is small (Gini +0.004). Its prices cannot be written as a table and differ from the current GLM's by −26% to +43% for the middle 90% of policies. Each price would need a policy-level explanation to customers, the Board and the ACPR, and the transition would be large.
 2. **The GLM is sound and transparent.** Every price is a base rate times published multipliers with confidence limits. Its shapes were confirmed independently by the GAM, its uncertainty by a 500-refit bootstrap, and it passes the validation suite, with one documented weakness (the riskiest 5%, A/E 0.74).
 3. **The proposed term is promising but not yet proven.** For it: four lines of evidence in the training data (the GLM's residuals, XGBoost's top interaction, a 23-point cross-validation gain in 7 of 10 folds, a sign stable in all 500 refits), and a better-ranked full-year tariff on hold-out (Gini 0.194). Against: the hold-out set confirms the direction but not the size (deviance −0.4; key cells within their limits), and it would re-rate 21% of exposure (BonusMalus 65 and above) by about +13%. A change of that size should rest on evidence confirmed out of time.
-4. **The GAM** offers no accuracy gain over the GLM; its value was to confirm the GLM's shapes.
+4. **IBLM is the right challenger, not yet the tariff.** It gets about two-thirds of XGBoost's cross-validated gain, ranks risk best (Gini 0.199) and has no residual level outside its limits, while every price is still the GLM's rate table times a correction capped at ±50%. It moves fewer prices than XGBoost (55% within 10% of the GLM). But its gains are small, and the correction is itself made of trees, so it cannot be published as a table.
+5. **The GAM** offers no accuracy gain over the GLM; its value was to confirm the GLM's shapes.
 
 **Constraints and conditions.**
 
@@ -334,7 +346,7 @@ Table: Assumptions.
 | Adoption test for the new term | At the next review, refit on the new year of data and re-run the hold-out check of §6.4 out of time. Adopt if full-year bonus-floor and malus policies again differ in the same direction and the term improves out-of-time deviance. If adopted, cap each policy's change at ±10% per renewal. |
 | Short periods | How short periods are charged (short-period scale) remains a separate pricing decision. |
 | Monitoring | Quarterly actual / expected by BonusMalus band × time on cover, by decile, and for the riskiest 5%. Review if any band's limits exclude 1 for two consecutive quarters. |
-| Challenger | Refit XGBoost each year with the same procedure and re-run the interaction search. A new material, GLM-expressible interaction triggers a GLM review. |
+| Challenger | Run IBLM alongside the GLM and report its quarterly actual / expected next to the GLM's. Refit IBLM and XGBoost each year with the same procedure and re-run the interaction search. A new material, GLM-expressible interaction triggers a GLM review. |
 | Scope | Frequency only. Combine with a severity model before setting premiums. Revalidate before use in other regions. |
 
 Table: Deployment conditions.
@@ -342,7 +354,8 @@ Table: Deployment conditions.
 **Alternatives considered.**
 
 - **Deploy the GLM with the new term now** (phased in with caps). Defensible on the training evidence and the full-year ranking, and the fallback if the Board prefers to act on the training evidence; rejected for now because the hold-out confirmation is weak relative to the size of the re-rating.
-- **Deploy XGBoost.** Most accurate, but not explainable as a tariff and highly disruptive; retained as a challenger.
+- **Deploy IBLM.** Keeps the GLM's table underneath and ranks best, but its correction cannot be published as a table and its gain over the GLM is small; retained as the challenger.
+- **Deploy XGBoost.** Most accurate on deviance, but not explainable as a tariff and highly disruptive; retained as the accuracy benchmark.
 
 ### Regulatory and fairness considerations {.newpage}
 
@@ -350,8 +363,8 @@ Table: Deployment conditions.
 - **Age.** Driver age is a permitted rating factor where it is backed by actuarial evidence. Each driver-age band is supported by cross-validation and has published limits. The young-driver band (18-23) is the least certain (limits 0.91-1.43) and is therefore subject to the credibility condition above.
 - **Location.** Area enters as a 1-5 density scale. It may correlate with characteristics that are not rated on, so actual / expected by Area is part of the quarterly monitoring.
 - **Bonus-malus.** In France the reduction-increase coefficient (*coefficient de réduction-majoration*, Code des assurances, art. A121-1) is applied by regulation to the reference premium. This model uses BonusMalus as a rating factor, as is standard for this data set. Before deployment, pricing must confirm how the BonusMalus multipliers combine with the statutory coefficient, so that claims history is not charged twice.
-- **Explainability.** Every price can be explained to a customer or supervisor by the multiplication in §3. XGBoost would need a per-policy SHAP explanation, which is approximate and harder to audit; this is a further reason it is kept as a challenger.
+- **Explainability.** Every price can be explained to a customer or supervisor by the multiplication in §3. XGBoost, and IBLM's correction, would need a per-policy SHAP explanation, which is harder to audit; this is a further reason neither is deployed.
 
 # Appendix: reproducibility
 
-All results come from numbered R scripts (R 4.4.3) in the repository; `R/00_run_all.R` rebuilds everything from the raw data with a fixed seed. Key scripts: `01`-`11` data, GLM and bootstrap; `16` GAM; `17`, `17b` XGBoost; `18` comparison; `19`-`19d` explainability and the proposed term; `20` bootstrap of the proposal. The interactive dashboard shows every table and chart in this report.
+All results come from numbered R scripts (R 4.4.3) in the repository; `R/00_run_all.R` rebuilds everything from the raw data with a fixed seed. Key scripts: `01`-`11` data, GLM and bootstrap; `16` GAM; `17`, `17b` XGBoost; `18` comparison; `19`-`19d` explainability and the proposed term; `20` bootstrap of the proposal; `23`, `25` IBLM; `26`, `27` explainability for all four models. The interactive dashboard shows the data, the four final models, their diagnostics and their explainability; the proposed term is documented in this report and the modelling memo only.

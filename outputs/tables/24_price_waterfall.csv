@@ -1,0 +1,113 @@
+"driver","driver_label","driver_desc","model","step","value","multiplier","reference_freq","driver_freq"
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","glm_final","BonusMalus","90",1.7683,0.0472,0.1585
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","glm_final","Driver age","20",1.1388,0.0472,0.1585
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","glm_final","Vehicle age","3 years",1,0.0472,0.1585
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","glm_final","Vehicle power","6",1,0.0472,0.1585
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","glm_final","Brand","B1",1.3644,0.0472,0.1585
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","glm_final","Fuel","Petrol",0.9293,0.0472,0.1585
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","glm_final","Area","E",1.3147,0.0472,0.1585
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","gam","BonusMalus","90",1.9292,0.0492,0.1877
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","gam","Driver age","20",1.1253,0.0492,0.1877
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","gam","Vehicle age","3 years",1.0351,0.0492,0.1877
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","gam","Vehicle power","6",1,0.0492,0.1877
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","gam","Brand","B1",1.3735,0.0492,0.1877
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","gam","Fuel","Petrol",0.9374,0.0492,0.1877
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","gam","Area","E",1.318,0.0492,0.1877
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","xgb","BonusMalus","90",2.2685,0.0577,0.2068
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","xgb","Driver age","20",1.1173,0.0577,0.2068
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","xgb","Vehicle age","3 years",0.9508,0.0577,0.2068
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","xgb","Vehicle power","6",1,0.0577,0.2068
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","xgb","Brand","B1",1.1613,0.0577,0.2068
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","xgb","Fuel","Petrol",0.9297,0.0577,0.2068
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","xgb","Area","E",1.3782,0.0577,0.2068
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","iblm","BonusMalus","90",2.0051,0.0508,0.1852
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","iblm","Driver age","20",1.2004,0.0508,0.1852
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","iblm","Vehicle age","3 years",0.8723,0.0508,0.1852
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","iblm","Vehicle power","6",1,0.0508,0.1852
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","iblm","Brand","B1",1.3414,0.0508,0.1852
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","iblm","Fuel","Petrol",0.9235,0.0508,0.1852
+"young","Young driver in the city","Aged 20, BonusMalus 90, 3-year-old car, power 6, brand B1, petrol, Area E","iblm","Area","E",1.4005,0.0508,0.1852
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","glm_final","BonusMalus","50",1,0.0472,0.0302
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","glm_final","Driver age","50",1,0.0472,0.0302
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","glm_final","Vehicle age","12 years",0.9043,0.0472,0.0302
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","glm_final","Vehicle power","5",1,0.0472,0.0302
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","glm_final","Brand","B12",1,0.0472,0.0302
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","glm_final","Fuel","Petrol",0.9293,0.0472,0.0302
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","glm_final","Area","A",0.7606,0.0472,0.0302
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","gam","BonusMalus","50",1,0.0492,0.0314
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","gam","Driver age","50",1.0297,0.0492,0.0314
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","gam","Vehicle age","12 years",0.894,0.0492,0.0314
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","gam","Vehicle power","5",0.9737,0.0492,0.0314
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","gam","Brand","B12",1,0.0492,0.0314
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","gam","Fuel","Petrol",0.9374,0.0492,0.0314
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","gam","Area","A",0.7587,0.0492,0.0314
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","xgb","BonusMalus","50",1,0.0577,0.037
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","xgb","Driver age","50",1.0178,0.0577,0.037
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","xgb","Vehicle age","12 years",0.9029,0.0577,0.037
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","xgb","Vehicle power","5",0.9307,0.0577,0.037
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","xgb","Brand","B12",1,0.0577,0.037
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","xgb","Fuel","Petrol",0.954,0.0577,0.037
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","xgb","Area","A",0.7854,0.0577,0.037
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","iblm","BonusMalus","50",1,0.0508,0.0282
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","iblm","Driver age","50",1.0534,0.0508,0.0282
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","iblm","Vehicle age","12 years",0.7644,0.0508,0.0282
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","iblm","Vehicle power","5",0.9764,0.0508,0.0282
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","iblm","Brand","B12",1,0.0508,0.0282
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","iblm","Fuel","Petrol",0.9181,0.0508,0.0282
+"best","Best record, countryside","Aged 50, BonusMalus 50, 12-year-old car, power 5, brand B12, petrol, Area A","iblm","Area","A",0.7687,0.0508,0.0282
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","glm_final","BonusMalus","110",3.7561,0.0472,0.2933
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","glm_final","Driver age","40",1,0.0472,0.2933
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","glm_final","Vehicle age","6 years",1.1379,0.0472,0.2933
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","glm_final","Vehicle power","7",1,0.0472,0.2933
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","glm_final","Brand","B3",1.3644,0.0472,0.2933
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","glm_final","Fuel","Petrol",0.9293,0.0472,0.2933
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","glm_final","Area","D",1.1466,0.0472,0.2933
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","gam","BonusMalus","110",3.7913,0.0492,0.2734
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","gam","Driver age","40",0.8855,0.0492,0.2734
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","gam","Vehicle age","6 years",1.09,0.0492,0.2734
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","gam","Vehicle power","7",1.027,0.0492,0.2734
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","gam","Brand","B3",1.3735,0.0492,0.2734
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","gam","Fuel","Petrol",0.9374,0.0492,0.2734
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","gam","Area","D",1.148,0.0492,0.2734
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","xgb","BonusMalus","110",6.6551,0.0577,0.411
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","xgb","Driver age","40",0.9894,0.0577,0.411
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","xgb","Vehicle age","6 years",0.9258,0.0577,0.411
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","xgb","Vehicle power","7",1,0.0577,0.411
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","xgb","Brand","B3",1.234,0.0577,0.411
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","xgb","Fuel","Petrol",0.9567,0.0577,0.411
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","xgb","Area","D",0.9903,0.0577,0.411
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","iblm","BonusMalus","110",4.4279,0.0508,0.3244
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","iblm","Driver age","40",0.9969,0.0508,0.3244
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","iblm","Vehicle age","6 years",0.9417,0.0508,0.3244
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","iblm","Vehicle power","7",1,0.0508,0.3244
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","iblm","Brand","B3",1.4025,0.0508,0.3244
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","iblm","Fuel","Petrol",0.9249,0.0508,0.3244
+"weak","Weak record, middle-aged","Aged 40, BonusMalus 110, 6-year-old car, power 7, brand B3, petrol, Area D","iblm","Area","D",1.1832,0.0508,0.3244
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","glm_final","BonusMalus","50",1,0.0472,0.0488
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","glm_final","Driver age","72",0.8893,0.0472,0.0488
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","glm_final","Vehicle age","New",1,0.0472,0.0488
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","glm_final","Vehicle power","10",1.1634,0.0472,0.0488
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","glm_final","Brand","B12",1,0.0472,0.0488
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","glm_final","Fuel","Diesel",1,0.0472,0.0488
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","glm_final","Area","C",1,0.0472,0.0488
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","gam","BonusMalus","50",1,0.0492,0.0434
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","gam","Driver age","72",0.8571,0.0492,0.0434
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","gam","Vehicle age","New",0.9244,0.0492,0.0434
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","gam","Vehicle power","10",1.1124,0.0492,0.0434
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","gam","Brand","B12",1,0.0492,0.0434
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","gam","Fuel","Diesel",1,0.0492,0.0434
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","gam","Area","C",1,0.0492,0.0434
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","xgb","BonusMalus","50",1,0.0577,0.0506
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","xgb","Driver age","72",0.9213,0.0577,0.0506
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","xgb","Vehicle age","New",0.94,0.0577,0.0506
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","xgb","Vehicle power","10",1.0944,0.0577,0.0506
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","xgb","Brand","B12",1,0.0577,0.0506
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","xgb","Fuel","Diesel",1,0.0577,0.0506
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","xgb","Area","C",0.9249,0.0577,0.0506
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","iblm","BonusMalus","50",1,0.0508,0.0454
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","iblm","Driver age","72",0.9232,0.0508,0.0454
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","iblm","Vehicle age","New",0.8363,0.0508,0.0454
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","iblm","Vehicle power","10",1.1694,0.0508,0.0454
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","iblm","Brand","B12",1,0.0508,0.0454
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","iblm","Fuel","Diesel",1,0.0508,0.0454
+"older","Older driver, new powerful car","Aged 72, BonusMalus 50, new car, power 10, brand B12, diesel, Area C","iblm","Area","C",0.9891,0.0508,0.0454

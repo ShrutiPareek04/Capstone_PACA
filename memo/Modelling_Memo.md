@@ -9,12 +9,12 @@ pagetitle: "Modelling Memo - PACA (R93)"
 |                |                                                                                                    |
 |----------------|----------------------------------------------------------------------------------------------------|
 | **Region**     | Provence-Alpes-Côte d'Azur (R93), freMTPL2 frequency data                                          |
-| **Status**     | Stage 1 complete 20 December 2026 (§1-§10). Stage 2 appended 20 December 2026 (§11-§15)            |
+| **Status**     | Stage 1 complete 20 December 2026 (§1-§10). Stage 2 appended 20 December 2026 (§11-§15); IBLM and explainability for every model added 28 December 2026 (§12.3, §14.5) |
 | **Final model**| `glm_final`: Poisson GLM, log link, 14 parameters                                                  |
-| **Challengers**| Model A: GAM (`gam`); Model B: XGBoost (`xgb`). XAI: Question A, the hidden interaction            |
+| **Challengers**| Model A: GAM (`gam`); Model B: XGBoost (`xgb`); IBLM (`iblm`), the GLM with a boosted correction. XAI: Question A, the hidden interaction |
 | **Dashboard**  | <https://shrutipareek42000.shinyapps.io/paca-claim-frequency/>                                     |
 | **Repository** | <https://github.com/ShrutiPareek04/Capstone_PACA>                                                   |
-| **Code**       | `R/01_data_prep.R` to `R/19d_time_on_cover_interaction.R`; every number comes from `outputs/tables/` |
+| **Code**       | `R/01_data_prep.R` to `R/27_xai_test_and_local.R`; every number comes from `outputs/tables/` |
 :::
 
 This is an internal working memo. It records what was decided, why, and the evidence, including the ideas that did not work. All patterns and feature choices use the **training data only**. The test set (20%) was used only to score models. "CV deviance" is Poisson deviance summed over the same 10 cross-validation folds throughout; lower is better. A CV difference under about 5 points is treated as a tie.
@@ -146,7 +146,7 @@ Table: Brand credibility (training data). The standard error is shown as a share
 
 - 27 of the 87 raw levels in the one-way tables have Z < 0.3.
 - After banding and grouping, only 2 of the model's 24 rating levels do: BonusMalus 101-125 and Area A. Both sit on fitted slopes, not free estimates.
-- Grouping is what makes the rating levels credible. The dashboard's *Credibility* tab lists Z for every level.
+- Grouping is what makes the rating levels credible. On the dashboard's EDA tab, levels with Z < 0.3 are drawn as pale bars.
 
 ## 3.3 Correlation
 
@@ -557,10 +557,11 @@ Table: Final rating plan. Limits are quasi-Poisson; the BonusMalus limits are bo
 
 # 11. Stage 2: set-up {.newpage}
 
-Stage 2 asks how much accuracy the GLM gives up for its interpretability. Two challengers were built and compared with `glm_final` under the Stage 1 rules: the same training/test split, the same 10 folds (by policy group), the same validation suite, and the same tie rule (within 5 CV points, the simpler option wins). The test set was used only to score.
+Stage 2 asks how much accuracy the GLM gives up for its interpretability. Two challengers were built, and a third added later, and all were compared with `glm_final` under the Stage 1 rules: the same training/test split, the same 10 folds (by policy group), the same validation suite, and the same tie rule (within 5 CV points, the simpler option wins). The test set was used only to score.
 
 - **Model A: GAM.** It keeps the GLM's additive, multiplicative structure but lets each continuous factor take a penalised smooth shape. It tests whether the GLM's bands and hinges were the right shapes.
 - **Model B: XGBoost.** Gradient-boosted trees with no shape or additivity assumption. It finds interactions on its own, and is the benchmark for what the data can support.
+- **IBLM (added 28 December).** The final GLM times a bounded correction from boosted trees. XGBoost gained accuracy, but it moves 61% of prices by more than 10% and has no rate table. IBLM tests how much of that gain can be had while keeping the GLM's rate table underneath.
 - **XAI: Question A, the hidden interaction.** What is the most material interaction XGBoost uses that the GLM is missing or misrepresenting, how strong is it, and what concrete GLM change would capture it?
 
 # 12. The challengers
@@ -599,21 +600,40 @@ Poisson objective with log(exposure) as base margin. Features: BonusMalus (cappe
 - **Result:** test 3,794.2 (19.2 better); Gini 0.191; 1 of 93 residual levels outside limits. Training deviance 14,162 against the GLM's 14,636: it fits the training data much more closely, but the CV and test gains show this is not only memorising.
 - **Limitation:** depth 6 and gamma 2 sit at the edge of the search range; deeper trees were not tried.
 
+## 12.3 IBLM: the GLM with a boosted correction
+
+IBLM (interpretable boosted linear model) prices a policy as the GLM's expected claims times a correction from XGBoost trees, trimmed to between 1 − trim and 1 + trim. The GLM part is exactly `glm_final`, so the model reads as "our rate table, plus a bounded correction".
+
+- **How it was built.** Directly in xgboost 1.7, not with the IBLM package. The package needs xgboost 3, which would change the other models, and it fits the trees to actual ÷ GLM ratios without weights: with 22% of records under 0.1 years on cover, a policy insured for a few days with one claim would steer the trees. Here the trees are fitted to claim counts (Poisson), starting from log(GLM expected claims) as the base margin, so exposure is handled exactly as in the GLM. In cross-validation the GLM is refitted inside each fold first, so the correction never sees the fold it is scored on.
+- **Tuning.** 20 random booster settings (depth 1-4, learning rate 0.02-0.10, gamma 0-2, row and column sampling, minimum child weight 5-100), early stopping after 100 rounds without improvement, scored on the same 10 folds. The best: depth 4, learning rate 0.050, 141 trees. The next three settings are within 3.4 CV points, a tie.
+- **Trim.** Chosen on out-of-fold predictions with the tie rule: the tightest trim within 5 CV points of the best. That is 0.5, so the correction can move the GLM's price at most halfway up or down; 0.4% of policies reach the cap.
+
+| Trim | None | 1.0 | **0.5** | 0.3 | 0.2 | 0.1 | 0 (the GLM) |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| CV vs GLM | −30.4 | −30.0 | **−27.5** | −24.5 | −21.8 | −20.0 | 0 |
+
+Table: IBLM trim (`23_iblm_trim.csv`).
+
+- **What the correction uses** (mean absolute SHAP of the correction): time on cover 0.046, density 0.042, BonusMalus 0.032, vehicle age 0.032, brand 0.027, driver age 0.026; power, Area and fuel small.
+- **What it changes in the curves** (`25_iblm_curves.csv`, 200 refits for the bands): vehicle age the most. It removes the GLM's bump for cars aged 5-9 and makes cars over 10 years cheaper (0.76 at 10-14, against the GLM's 0.90). It lifts BonusMalus above 50 by about 13% and leaves vehicle power and driver age almost as they are.
+- **Result:** the GLM's 14 parameters plus 141 trees of depth 4. CV 14,640.6 (27.5 better than the GLM; XGBoost 43.2), so IBLM gets about two-thirds of XGBoost's gain. Test 3,797.0 (16.5 better); Gini 0.199, the best of the four; no residual level outside its limits. Full-year prices: median −5% against the GLM, 55% within 10% (XGBoost 39%), rank correlation 0.95.
+- **Limitation:** one setting's CV moves by several points between random seeds (14,629.5 in tuning, 14,637.7 untrimmed when refitted), so settings a few points apart are equally good.
+
 # 13. Head-to-head comparison
 
-| | GLM | GAM | XGBoost |
-|---|---|---|---|
-| Size | 14 parameters | 21.4 edf | 294 trees, depth 6 |
-| CV deviance | 14,668.1 | 14,679.9 | **14,624.9** |
-| Test deviance | 3,813.5 | 3,809.8 | **3,794.2** |
-| Test Gini | 0.187 | 0.187 | **0.191** |
-| Actual / predicted (test) | 1.049 | 1.049 | 1.051 |
-| Top / bottom decile frequency | 3.75 | 3.17 | **3.77** |
-| Top test ventile A/E | 0.74 (0.55-0.96) | 0.87 (0.67-1.11) | **0.93** (0.72-1.18) |
-| Residual levels outside 95% | 3 / 93 | 4 / 93 | **1 / 93** |
-| Prices within 10% of the GLM | | 65% | 39% |
+| | GLM | GAM | XGBoost | IBLM |
+|---|---|---|---|---|
+| Size | 14 parameters | 21.4 edf | 294 trees, depth 6 | GLM + 141 trees, depth 4 |
+| CV deviance | 14,668.1 | 14,679.9 | **14,624.9** | 14,640.6 |
+| Test deviance | 3,813.5 | 3,809.8 | **3,794.2** | 3,797.0 |
+| Test Gini | 0.187 | 0.187 | 0.191 | **0.199** |
+| Actual / predicted (test) | 1.049 | 1.049 | 1.051 | 1.051 |
+| Top / bottom decile frequency | 3.75 | 3.17 | 3.77 | **3.90** |
+| Top test ventile A/E | 0.74 (0.55-0.96) | 0.87 (0.67-1.11) | **0.93** (0.72-1.18) | 0.80 (0.61-1.03) |
+| Residual levels outside 95% | 3 / 93 | 4 / 93 | 1 / 93 | **0 / 93** |
+| Prices within 10% of the GLM | | 65% | 39% | 55% |
 
-Table: All three models on the same test data (`18_head_to_head.csv`, `18_price_vs_glm.csv`).
+Table: All four models on the same test data (`18_head_to_head.csv`, `18_price_vs_glm.csv`).
 
 ::: {.grid2}
 ![Decile lift: actual frequency by each model's own deciles (test)](outputs/figures/18_lift_overlay.png)
@@ -625,11 +645,13 @@ Table: All three models on the same test data (`18_head_to_head.csv`, `18_price_
 ![Double lift against the GLM (test)](outputs/figures/18_double_lift.png)
 :::
 
-- **XGBoost is the most accurate** on every measure, but the ranking gain is small (Gini +0.004). Its advantage is mostly in pricing particular groups better.
+The four overlay charts were drawn before IBLM was added and show the first three models; IBLM's own lift, loss ratio, Lorenz and residual charts are in `outputs/figures/iblm/` and on the dashboard's Diagnostics tab.
+
+- **XGBoost fits the claims best** (CV and test deviance). **IBLM ranks risk best** (Gini 0.199, top/bottom decile 3.90) and is the only model with no residual level outside its limits. Every gain over the GLM is small (Gini +0.004 to +0.012); the challengers' advantage is mostly in pricing particular groups better.
 - **Double lift.** Where the challenger is much dearer than the GLM (group 10), the GLM's A/E is 1.41 against the GAM's 1.16, and 1.50 against XGBoost's 1.15: the GLM under-prices these policies. At the cheap end (group 1) the GLM is slightly closer (0.90 against 1.13-1.14).
-- **The Stage 1 open point** (top ventile A/E 0.74) is largely resolved by XGBoost (0.93). The GLM term proposed in §14 does not resolve it (0.71).
+- **The Stage 1 open point** (top ventile A/E 0.74) is largely resolved by XGBoost (0.93) and partly by IBLM (0.80). The GLM term proposed in §14 does not resolve it (0.71).
 - **The GAM** does not beat the GLM on CV and matches it on Gini. Its value here is confirmation of the GLM's shapes.
-- **Price disruption.** XGBoost moves prices a lot against the current GLM (5th to 95th percentile −26% to +43%). Moving to it would be a large re-rating, policy by policy, without a rate table to show.
+- **Price disruption.** XGBoost moves prices a lot against the current GLM (5th to 95th percentile −26% to +43%). Moving to it would be a large re-rating, policy by policy, without a rate table to show. IBLM moves fewer prices (−19.5% to +21.2%; 55% within 10%), and every price is still the GLM's rate table times a capped correction, so it is the easier next step and replaces XGBoost as the challenger.
 
 # 14. XAI: the hidden interaction (Question A) {.newpage}
 
@@ -701,7 +723,7 @@ Table: Candidate terms added to `glm_final`. The tie rule picks the first row.
 
 ![Full-year BonusMalus multipliers: final GLM, proposed GLM and XGBoost](outputs/figures/19d_bm_multipliers.png){.w75}
 
-**Status.** Documented as a proposal; `glm_final` is unchanged. For adoption: a clear CV gain in 7 of 10 folds, a sign stable in every bootstrap refit, and a better-ranked full-year tariff. Against: the hold-out confirms the direction only (test deviance −0.4, key cells within their limits), and it re-rates BonusMalus 65 and above (21% of exposure) by about +13%. **Recommendation** (regulatory report, §8): deploy `glm_final` now; adopt the term at the next rate review if a fresh year of data confirms the pattern, with a cap on each policy's change.
+**Status.** Documented as a proposal; `glm_final` is unchanged. For adoption: a clear CV gain in 7 of 10 folds, a sign stable in every bootstrap refit, and a better-ranked full-year tariff. Against: the hold-out confirms the direction only (test deviance −0.4, key cells within their limits), and it re-rates BonusMalus 65 and above (21% of exposure) by about +13%. **Recommendation** (regulatory report, §8): deploy `glm_final` now, with IBLM as its challenger; adopt the term at the next rate review if a fresh year of data confirms the pattern, with a cap on each policy's change. The dashboard shows the models as they stand, so the proposal appears only here and in the report.
 
 ## 14.4 The strongest rating-factor pair: BonusMalus × driver age
 
@@ -715,6 +737,24 @@ Among pairs of charged factors, TreeSHAP's strongest is BonusMalus × driver age
 
 It is real inside XGBoost but too weak in one region's data to earn a rating term. This agrees with §6.3, where the elastic net kept no interaction.
 
+## 14.5 Explainability for every model (added 28 December)
+
+Steps 26 and 27 (`R/26_xai_all_models.R`, `R/27_xai_test_and_local.R`) extend the XAI from XGBoost to all four models, for the dashboard's Explainable AI tab.
+
+| Technique | What it answers | How |
+|---|---|---|
+| SHAP, training and test | Which factors move each model's price, and is that the same on unseen policies? | 1,000 training and 1,000 test policies. The GLM and the GAM add their effects on the log scale, so SHAP is exact: each term minus its average. XGBoost uses TreeSHAP; IBLM is the GLM's terms plus TreeSHAP of its correction, scaled where the correction is trimmed. The shares add up to each prediction (checked) |
+| TreeSHAP interactions for IBLM | Does a second tree model find the same interaction? | IBLM's correction is fitted separately from XGBoost |
+| Time-on-cover curves | How do claims build up over the year in each model? | Expected claims after each month as a share of a full year, BonusMalus 50 and 75 |
+| Exact Shapley values, one policy | Why does each model price this policy as it does? | 7 test policies picked by fixed rules; each factor's share against the average policy, over all 128 combinations of the 7 rating factors, full year |
+
+Table: XAI techniques added in steps 26 and 27.
+
+- **Every model puts BonusMalus first and time on cover second** on the training policies. On the test policies the GAM and IBLM keep the same top three factors. In the GLM driver age and brand swap third place; in XGBoost time on cover edges just ahead of BonusMalus (mean |SHAP| 0.225 against 0.213), while BonusMalus's typical effect barely moves (0.217 on training). The models are not relying on patterns that exist only in the training data.
+- **IBLM confirms the answer to Question A.** Its correction, found independently, also ranks BonusMalus × time on cover first (mean |interaction| 0.038, then vehicle age × time on cover 0.030). The effect is about 4% of a typical price, against 9% in XGBoost, because the GLM underneath already carries the main effects.
+- **Claims over the year.** After 6 months the GLM and the GAM give every policy 59% of a full year's claims. XGBoost gives the best record 69% and a weaker record (BonusMalus 75) 53%; IBLM 65% and 54%; the proposed GLM 64% and 51%. The claims side with the trees: on a full year, best-record drivers claim 20% less than the GLM expects and weaker records 16% more (§14.2).
+- **One policy, every model.** The 7 policies are a typical policy, a best-record middle-aged full-year driver, a young driver with a weaker record, a malus driver, an old car in the countryside, a powerful car in a dense town, and the policy where XGBoost and the GLM disagree most. Each is the member closest to its group's median GLM rate. In the last (driver aged 35, BonusMalus 62, Area A), the GLM predicts 3.5% a year and XGBoost 12.9%: XGBoost reads a BonusMalus of 62 as much riskier than the GLM does and gives much less discount for age and the rural Area. IBLM predicts 5.2%, because its correction is capped at +50%.
+
 # 15. Stage 2 limitations and open items
 
 1. **XGBoost's search** reached the edge of its range (depth 6, gamma 2). A wider search may gain a little more; seed noise is about ±5 CV.
@@ -722,10 +762,12 @@ It is real inside XGBoost but too weak in one region's data to earn a rating ter
 3. **The proposal is not yet adopted.** Its hold-out support is weak and it changes the price of BonusMalus 65 and above by about +13%. It should be retested on a fresh year of data before adoption.
 4. **Time on cover is still a pricing question** (§10, item 3). The proposal changes how the full-year rate is estimated, not how short periods are charged.
 5. **Price disruption from XGBoost** (39% of policies within 10% of the GLM) would need a transition plan if it were ever deployed.
+6. **IBLM.** It was built directly in xgboost rather than with the published package (§12.3), and its CV moves by several points between random seeds, so its lead over the GLM (27.5 CV points) is real but its exact size is not. On the training data its riskiest groups are slightly under-predicted (34 of 40 groups by predicted frequency within chance, drifting up), a side effect of the trim; XGBoost shows the same drift (30 of 40).
+7. **Local explanations** cover 7 policies chosen by rule. They illustrate how the models differ; they are not a sample of the portfolio.
 
 # Appendix: how to reproduce
 
-The scripts run in order from the project folder with R 4.4.3 (`R/00_run_all.R` runs them all). They use tidyverse, glmnet and MASS; Stage 2 adds mgcv and xgboost; the dashboard also uses shiny, bslib, plotly and DT. Every table and figure in this memo is written by one of these scripts to `outputs/`.
+The scripts run in order from the project folder with R 4.4.3 (`R/00_run_all.R` runs them all). They use tidyverse, glmnet and MASS; Stage 2 adds mgcv and xgboost; the dashboard also uses shiny, bslib and plotly. Every table and figure in this memo is written by one of these scripts to `outputs/`.
 
 | Script | What it does | Memo section |
 |---|---|---|
@@ -746,4 +788,11 @@ The scripts run in order from the project folder with R 4.4.3 (`R/00_run_all.R` 
 | `19_xai_interactions.R`, `19b_glm_interaction_fix.R`, `19c_interaction_checks.R` | TreeSHAP, H-statistic, surfaces; BonusMalus × driver age | §14.2, §14.4 |
 | `19d_time_on_cover_interaction.R` | The answer and the proposed GLM (`glm_toc`) | §14.2, §14.3 |
 | `20_proposal_bootstrap.R` | Bootstrap and hold-out checks of the proposed term | §14.3 |
+| `22_xgb_curves.R` | XGBoost's curve per variable with a bootstrap band, for the dashboard | – |
+| `21_landing_map.R` | The dashboard's landing map of the region | – |
+| `23_iblm.R` | IBLM: booster search, trim, validation | §12.3, §13 |
+| `25_iblm_curves.R` | IBLM's curve per variable with a bootstrap band | §12.3 |
+| `26_xai_all_models.R` | SHAP, interactions and time-on-cover curves for all four models | §14.5 |
+| `27_xai_test_and_local.R` | SHAP on test policies; local explanations for 7 policies | §14.5 |
+| `24_price_waterfall.R` | A one-driver price waterfall, kept but no longer used by the dashboard | – |
 | `14_render_memo.R` | Builds this PDF and the pricing report | – |

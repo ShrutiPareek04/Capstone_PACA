@@ -598,7 +598,7 @@ The dashboard is a small website that shows everything above without anyone runn
 - **EDA:** the data and the five feature decisions, with charts you can hover over for exact numbers.
 - **GLM:** the scores at the top, then the model card, multipliers, rating plan (with a calculator: type in a driver and car to see the expected claims), validation charts, residuals, stability and the Model Evolution table.
 
-It shows only saved results, so it is fast and cannot give a different answer from the notes. Each model has a "bundle" of results in the same format. That is the **registry pattern**: Stage 2 added three tabs (**GAM**, **XGBoost** and **XAI**) to the same app at the same address, and each model tab reuses the GLM tab's layout without rewriting the dashboard (step 19).
+It shows only saved results, so it is fast and cannot give a different answer from the notes. Each model has a "bundle" of results in the same format. That is the **registry pattern**: Stage 2 added the **GAM**, **XGBoost** and **XAI** views to the same app at the same address, and each model view reuses the GLM's layout without rewriting the dashboard (step 19).
 To try it on your computer, open RStudio in the project folder and run `shiny::runApp("dashboard")`. Publishing it to shinyapps.io is explained step by step in `R/13_deploy_dashboard.R`.
 
 # Step 14. The Stage 1 memo
@@ -627,7 +627,7 @@ About 250 files (13 MB) go to GitHub.
 
 # Stage 2: can machine learning do better?
 
-Stage 1 built one interpretable model, the GLM. Stage 2 asks the question the CEO will be asked by the board and the regulator: **how much accuracy are we giving up for that interpretability?** To answer it we built two machine-learning "challengers", compared them with the GLM on the same test data, and then used explainability tools (XAI) to find out *what* the best challenger knows that the GLM does not.
+Stage 1 built one interpretable model, the GLM. Stage 2 asks the question the CEO will be asked by the board and the regulator: **how much accuracy are we giving up for that interpretability?** To answer it we built two machine-learning "challengers" (and later a third, IBLM), compared them with the GLM on the same test data, and then used explainability tools (XAI) to find out *what* the best challenger knows that the GLM does not.
 
 The ground rules did not change. Every challenger was tuned on the **same 10 cross-validation folds** as the GLM, judged on the **same untouched test set**, and run through the **same validation suite**. The tie rule (within 5 CV points, the simpler option wins) applies too.
 
@@ -771,13 +771,31 @@ Among pairs of *charged* factors, the strongest is BonusMalus × driver age: XGB
 
 So it is real inside XGBoost but too weak in this data to earn a place in a rate table. This agrees with step 8, where the elastic net kept no interaction.
 
+## A third challenger: IBLM
+
+XGBoost is more accurate, but it throws away the rate table. **IBLM** (interpretable boosted linear model) asks whether we can have part of that gain while keeping the table: the price is **the GLM's price times a correction** from small XGBoost trees, and the correction is capped, so it can move the GLM's price at most 50% up or down.
+
+- **Built carefully.** The trees start from the GLM's prediction and are fitted to the claim counts, so time on cover is handled exactly as in the GLM. In cross-validation the GLM is refitted on each fold first, so the correction is never scored on data it has seen. The cap (the "trim") was chosen by the same tie rule as everything else: the tightest cap within 5 CV points of the best. Only 0.4% of policies hit it.
+- **Result.** It gets about two-thirds of XGBoost's cross-validated gain, ranks risk best of all four models (Gini 0.199), and has no rating-factor level outside its residual band. 55% of its prices stay within 10% of the GLM's (XGBoost: 39%).
+- **What the correction changes.** Mostly vehicle age (older cars cheaper) and BonusMalus above 50 (about 13% dearer).
+- **It finds the same interaction.** Its correction, fitted separately from XGBoost, also ranks BonusMalus × time on cover first.
+
+So IBLM replaces XGBoost as the **challenger**: it is the easier next step from the GLM. It is still not deployed: its gain is small, and the correction is itself made of trees.
+
 ## The dashboard
 
-The same app (same link) now has five tabs: **EDA · GLM · GAM · XGBoost · XAI**. The GAM and XGBoost tabs reuse the GLM tab's layout (registry pattern) and add their own panels: shapes or feature importance, tuning, and a head-to-head against the GLM. The XAI tab gives the answer, the evidence, the proposed GLM with its full validation, and the driver-age check.
+The same app (same link) is called **Pricing with AI**. It shows the **final results only**: the four final models, with no work in progress. That is why the proposed GLM term is not on it; it is in the memo and the report.
+
+- **EDA.** A short overview of the data (79,315 records, 2,985 claims, a claim frequency of about 8% a year; the charts use the 80% training part), then claim frequency by one or two risk factors, with likely ranges (pale bars have too few claims to stand alone), and a correlation map.
+- **Modelling.** A Summary page (recommended model, challenger, most accurate; all four models on training and test data; why the GLM), then one page per model: three cards (distribution and link, size, actual vs predicted) and the relativities by rating factor.
+- **Diagnostics.** For one model at a time: decile lift, loss ratio by decile, actual vs predicted by rating factor, and residuals.
+- **Explainable AI.** Global: SHAP on training and on test policies, the 3D BonusMalus × driver age surface and the top interactions (tree models only; the GLM and the GAM have no interactions by design), and how claims build up over the year. Local: one test policy priced by every model, and each factor's contribution.
+
+The app opens on a map of France with Provence-Alpes-Côte d'Azur highlighted. Clicking the region zooms into its six departments and then shows the dashboard. The map is drawn from IGN's open boundary data, grouped into the pre-2016 regions the data uses (`R/21_landing_map.R`).
 
 # What comes next
 
-The regulatory report (`report/Pricing_Report.pdf`, 13 pages, in the style of CAS Monograph 16) brings it together for the Board and the ACPR: data, the GLM with a worked price example, the challengers, the comparison, interpretability, the hold-out check of the proposal, stability, fairness, and the deployment recommendation (deploy the current GLM; revisit the new term at the next review; keep XGBoost as a challenger). Then the video.
+The regulatory report (`report/Pricing_Report.pdf`, 14 pages, in the style of CAS Monograph 16) brings it together for the Board and the ACPR: data, the GLM with a worked price example, the challengers, the comparison, interpretability, the hold-out check of the proposal, stability, fairness, and the deployment recommendation (deploy the current GLM; revisit the new term at the next review; keep IBLM as the challenger). Then the video.
 # Questions you may be asked, and short answers
 
 **Why not just use the model with the best training score?**
@@ -832,3 +850,24 @@ Because the test set, the only data it was not chosen on, supports it only weakl
 
 **Why isn't BonusMalus × driver age the answer?**
 It is XGBoost's strongest interaction between two charged factors, but it moves few prices, and every GLM version of it makes cross-validation worse.
+
+**Why is IBLM the challenger and not XGBoost?**
+IBLM keeps the GLM's rate table underneath and only corrects it, within a cap of ±50%. It gets about two-thirds of XGBoost's gain, ranks risk best (Gini 0.199) and moves far fewer prices. If the Board ever moves away from the plain GLM, IBLM is the smaller step.
+
+**Then why not deploy IBLM now?**
+Its gain over the GLM is small (Gini 0.199 against 0.187, test deviance 0.4% lower), and the correction is made of trees, so it cannot be filed as a table. Running it alongside the GLM shows whether its gain holds on new data.
+
+**Why is the proposed GLM change not on the dashboard?**
+The dashboard shows the final models. The proposal is not adopted yet, and showing it in some charts but not others would confuse more than help. It is in the report (§6.3-§6.4) and the memo (§14.3), with its full validation.
+
+**Why does every model rank better on training data than on test data?**
+Every model has seen its training data, so it fits it a little too well. The gap is widest for XGBoost (Gini 0.287 against 0.191) and narrowest for the GLM (0.231 against 0.187). That is why the comparison uses the test set.
+
+**The loss ratio chart has no premium. What is it?**
+The data has no premium column, and the brief puts severity out of scope. So it is the claim-count loss ratio: claims that happened ÷ claims the model predicted, which is the loss ratio you get when the premium is the model's own price. 100% means priced right.
+
+**Why is the average policy 7.3% in Local XAI when the claim frequency is about 8%?**
+The 8% counts claims against the time actually on cover, and short policies claim more per year. The 7.3% is the average price over a full year of cover, so that extra does not apply. The Local XAI hint says this.
+
+**Do the models learn real patterns or just the training data?**
+The SHAP picture on 1,000 test policies matches the one on 1,000 training policies: BonusMalus and time on cover at the top in every model, with almost the same typical effect.

@@ -84,6 +84,14 @@ Head-to-head (<code>R/18_compare_models.R</code>)</a></li>
 XAI Question A: the hidden interaction (<code>R/19*.R</code>)</a></li>
 <li><a href="#dashboard-single-app-steps-13-and-19" id="toc-dashboard-single-app-steps-13-and-19">Dashboard (single app,
 steps 13 and 19)</a></li>
+<li><a href="#dashboard-layout-pass-2026-12-27" id="toc-dashboard-layout-pass-2026-12-27">Dashboard: layout pass
+(2026-12-27)</a></li>
+<li><a href="#documents-brought-up-to-date-2026-12-28" id="toc-documents-brought-up-to-date-2026-12-28">Documents brought up to
+date (2026-12-28)</a></li>
+<li><a href="#data-overview-on-eda-2026-12-29" id="toc-data-overview-on-eda-2026-12-29">Data overview on EDA
+(2026-12-29)</a></li>
+<li><a href="#faster-explainable-ai-2026-12-29" id="toc-faster-explainable-ai-2026-12-29">Faster Explainable AI
+(2026-12-29)</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -1877,6 +1885,23 @@ above-floor full year 1.22 (0.96-1.54) / 1.12 / 1.14; above-floor
 Double lift sorted by XGBoost / final GLM
 (<code>20_proposal_double_lift.csv</code>): group 10 1.50 / 1.49 / 1.15;
 group 1 0.90 / 0.91 / 1.14.</p>
+<p><strong>Step 22: XGBoost’s curves for the dashboard
+(<code>22_xgb_curves.R</code>).</strong> Partial dependence for the
+GAM’s five variables (BonusMalus, driver age, vehicle age, vehicle
+power, time on cover): 1,000 background training policies priced at each
+value (full year), log predictions averaged, relative to the GAM’s
+reference (BonusMalus 50, age 45, vehicle 2 years, power 6, a full
+year). 95% band from 200 refits on bootstrap samples (policy groups
+whole, chosen settings and 294 trees). Results
+(<code>22_xgb_curves.csv</code>): BonusMalus 1.92 at 65, 2.16 at 90,
+7.92 at 125 [4.58, 12.35] against the GLM’s 6.61, jagged with peaks at
+58 (2.12) and 62 (2.94); driver age 1.08 at 18, 0.70 at 27, 0.83 at 80;
+vehicle age 0.89 at 0, about 0.97 at 3-9, 0.57 from 21, so no 5-9 bump
+(GLM 1.14 outside the band at 5-9); vehicle power 0.93 at 4 to 1.08 at
+12; half a year carries 63% of a full year’s claims (GLM 59%, inside the
+band everywhere). The GLM curve is inside XGBoost’s band over 95% of the
+BonusMalus range, 96% of driver age, 42% of vehicle age, 89% of vehicle
+power.</p>
 <p>Status: proposal; <code>glm_final</code> unchanged. Report
 recommendation: deploy <code>glm_final</code>; adopt the term at the
 next review if out-of-time data confirm it, with a ±10% per-renewal cap;
@@ -1903,5 +1928,613 @@ final, <code>gam</code>/<code>xgb</code> challenger,
 <code>plotly_build</code> on every new chart (0 warnings),
 headless-browser screenshots of every panel locally and on the live
 app.</p>
+<p>Reorganised later into three tabs: <strong>EDA · Modelling</strong>
+(a switch for GLM / GAM / XGBoost, each keeping its own sub-tabs)
+<strong>· Explainable AI</strong>, with the header title “Pricing with
+AI”. The app opens on a landing page (<code>10_landing.R</code>,
+<code>www/landing.js</code>, <code>www/landing.css</code>): a map of
+France by pre-2016 region, drawn by <code>R/21_landing_map.R</code> from
+IGN Admin Express 2018 boundaries (Licence Ouverte, via
+github.com/gregoiredavid/france-geojson, Lambert conformal projection).
+Clicking Provence-Alpes-Côte d’Azur zooms into its departments, then
+reveals the dashboard; Esc goes straight in, and reduced-motion settings
+skip the animation. The About box links to the GitHub repository and the
+author’s LinkedIn profile. The EDA tab was then reduced to one page for
+an interview audience: a “what we did” line, three compact key findings
+(a click opens the chart), an explorer over the nine variables (“What
+drives claims”), with its controls in a left panel and, under the chart,
+the riskiest and safest level or combination as two labelled boxes plus
+one finding sentence (one variable: claims per 100 policy-years as a
+line with a shaded 95% range and open dots where Z &lt; 0.3, which keeps
+the credibility check; brand and fuel as sorted dots; two variables: one
+group of the variable with fewer levels drawn in bold blue against the
+other groups in grey and all drivers dashed, with buttons to switch the
+group (default: the group that claims most), combinations under 50
+policy-years left out, from the 36 pair tables added to
+<code>12_dashboard_assets.R</code>; Area and density are not offered as
+a pair, the correlation map covers them), and the Spearman correlation
+map as tiles beside three callouts (0.96 Area and density, −0.52 driver
+age and BonusMalus, at most 0.16 for the rest). The “what we did”
+sentence was dropped. Every chart in the app now uses one layout
+(<code>chart_block</code> in <code>01_utils.R</code>): a 300px panel on
+the left with the title, a one-line hint and any controls, a 360px chart
+on the right, and its summary directly below (riskiest/safest or
+key-value boxes, one finding sentence, a grey footnote). The Modelling
+tab was then rebuilt the same way (<code>11_mod_modelling.R</code>),
+with a switch for GLM (final) · GAM · XGBoost · Compare. Each model page
+has three headline cards (test Gini, riskiest against safest tenth,
+actual / predicted), then one chart titled “What the model learned” and
+a model card of four facts (type, size, distribution, link function). On
+screen, “95% range” is worded as “likely range” for a non-technical
+viewer. GLM: multipliers per rating factor with 500-refit bootstrap
+ranges. GAM: its smooth curves against the GLM. XGBoost: its curve per
+variable with a 200-refit bootstrap band (step 22), drawn the same way
+as the GAM’s. All three model pages share one summary format: the
+highest and lowest multiplier, a footnote saying what the multiplier
+furthest from 1 means, and for time on cover the share of a full year’s
+claims carried by 6 and 3 months. Compare: the recommendation, predicted
+against actual claims for the 10 test deciles, one model at a time:
+predicted as a line, actual as dots, and a shaded band where actual
+claims land by chance 19 times in 20 if the prediction is right (Poisson
+range around the predicted count), and one small table of test metrics.
+A price waterfall and a chart of how far GAM and XGBoost prices move
+from the GLM’s were tried and dropped as adding little. The Explainable
+AI tab was then rebuilt as one page (<code>09_mod_xai.R</code>): a
+Summary banner (the question, what we found, what to do), three key
+cards (#1 of 36 pairs, 69% vs 53% of a full year’s claims for half a
+year at BonusMalus 50 and 75 in XGBoost, one extra term), and four
+charts in the same layout: 1. the top 8 interaction pairs by TreeSHAP as
+a typical % effect on the price; 2. time-on-cover curves for BonusMalus
+50 and 75 with a switch for XGBoost / final GLM / proposed GLM; 3. the
+final GLM’s actual ÷ expected by time on cover, at and above the bonus
+floor; 4. full-year BonusMalus multipliers of the final GLM, the
+proposed GLM and XGBoost. A line of method names closed the page. After
+review it was simplified again: the banner became one “In short”
+paragraph (what we found, what to do), the key cards, the method line
+and the grey footnotes went, the chart panels turned white across the
+app, and the four charts became story steps with plain headings: 1.
+Find: the strongest interactions (thicker bars); 2. See: claims over the
+policy year, with XGBoost, the final GLM and the proposed GLM side by
+side instead of a switch, months on the x axis and the 6-month value
+marked; 3. Confirm: the GLM’s errors, as grouped bars of % more or fewer
+claims than expected by time on cover; 4. Fix: the median change in
+relative full-year price per BonusMalus group if the term is added
+(<code>19d_price_movement_by_bm.csv</code>, now in
+<code>stage2.rds</code>). BonusMalus 50 and 75 are kept for the curves
+because 50 is the bonus floor, where most cover sits, and the proposed
+term treats every level from 65 up alike. A last pass dropped the step
+words from the headings (“1. XGBoost’s strongest interactions”, “2. How
+claims build up over the year”, “3. The fix and its effect on prices”),
+renamed the lead “Summary”, and removed the actual ÷ expected chart: it
+was hard to read, and its point (full-year claims 20% below the GLM’s
+expectation at BonusMalus 50, 16% above it higher up) is one sentence in
+the summary and under chart 2. On screen, BonusMalus 50 is called “best
+record” and higher levels “weaker record” instead of bonus floor and
+malus. The summary boxes under every chart now share one style (no red
+or blue arrows; the tag says what each box is). The whole app, landing
+map included, moved to a plum and muted peach palette set in one place
+(<code>PAL</code> in <code>01_utils.R</code>, plus
+<code>styles.css</code> and <code>landing.css</code>): a deep plum top
+bar, plum for the first series and accents, peach (#d98a62) for the
+second, pale plum for background bars, all checked for colour-blind
+separation. The Compare recommendation banner became the same slim
+one-paragraph strip as the Explainable AI summary (the decision in bold,
+then accuracy and pricing); its “Next” box was dropped, since the
+Explainable AI tab covers the retest. The techniques, hold-out,
+stability, candidate and BonusMalus × driver age tables and the
+interaction heatmap were dropped from the app, and with them the generic
+model view (<code>05_mod_model.R</code>) and the old chart files
+(<code>03_charts.R</code>, <code>07_charts_stage2.R</code>).
+Coefficient, stability, model-evolution, tuning, ventile, Lorenz and
+residual views were dropped from the app; they remain in the memo, the
+report and <code>outputs/</code>. Each chart has one paragraph computed
+from the data instead of the two-part notes. Pair labels in the summary
+boxes are written in words (“BonusMalus 91 and above, under 0.1 years on
+cover”) instead of “91+” and a “·” separator. The EDA text follows the
+same rule (“65 or more”, “91 and above”), and its first key finding now
+says “the best record (BonusMalus 50)” instead of “the bonus floor of
+50”, matching the Explainable AI tab. The landing page was made
+smoother: the map now fades in as one layer (which the browser animates
+off the main thread, so it stays smooth while the page is still loading
+the chart library and drawing the first chart), and the pulse and the
+“Click to explore” label start only once the first chart has rendered
+(or 3 seconds after load). The About links use small inline SVG icons
+instead of the Font Awesome icon font, one file fewer to download.
+Measured live: map fully visible at 3.1 s, no frame over 17 ms once
+loading is done. The first visit after a quiet spell is slower because
+the free shinyapps.io tier puts the app to sleep. The EDA tab was then
+revised again for a lay viewer. The three key cards now say everything
+in their bold line, since a viewer reads only that: “8 claims per 100
+drivers” (every year, the baseline for every other number), “5× as many
+claims” (poor driving record, BonusMalus above 100, against the best
+record) and “75% more claims” (city drivers, Area E, against the
+countryside, Areas A and B), with a peach outline. Bare multiples such
+as 5.0× and 1.9× were dropped as meaningless at a glance. The
+short-policy fact (1.9× the yearly rate under 0.1 years) needs a “per
+year” explanation, so it stays in the explorer and the Explainable AI
+tab. The young-driver fact (18-20 claim 3.4× the average) was not used
+as a card because it is mostly their BonusMalus; it is the finding under
+the driver age × BonusMalus chart. The explorer has one dropdown that
+takes one or two variables (picking Area hides density and the other way
+round). One variable is drawn as bars of claim frequency with a thin
+line for the 95% range, the credibility check the brief asks for, and
+pale bars where claims are too few to stand alone (Z &lt; 0.3). Two
+variables are now grouped bars too, one colour per group of the variable
+with fewer levels (light to dark plum for ordered groups, plum and peach
+for fuel and brand), with a key above the chart; the group buttons went.
+Average severity was considered for the first card and not added: the
+brief puts severity out of scope, and nothing in the project models it.
+The y axis is “Claim frequency” in %. The grey key above the chart, the
+dotted average line, the dashed all-drivers line and the riskiest/safest
+boxes went; how to read each chart is now in the left panel, and one
+finding sentence sits under it. The correlation tiles now use plum for
+pairs that rise together and peach where one falls as the other
+rises.</p>
+<p>The EDA key cards were then removed altogether: once bare multiples
+were ruled out, none of the remaining facts read at a glance, and
+average severity is out of scope. The EDA tab is now the explorer and
+the correlation map only.</p>
+<p><strong>IBLM (<code>R/23_iblm.R</code>).</strong> A third challenger
+was added, from the brief’s model menu: the final GLM with a boosted
+correction on top. The price is the GLM’s price times a correction from
+XGBoost trees, trimmed to between 1 − trim and 1 + trim, as the IBLM
+package does. The package itself was not used: it needs a newer xgboost
+(3.1; the project uses 1.7), and it fits the trees to the ratio actual ÷
+GLM without weights, so a policy on cover for a few days with one claim
+would count as much as a full year. Here the trees are fitted to the
+claim counts, Poisson, starting from log(GLM expected claims) (the base
+margin), so exposure is handled exactly as in the GLM. In
+cross-validation the GLM is refitted on each fold first (its fold scores
+add up to 14,668.1, the GLM’s own CV), so the correction never sees the
+fold it is scored on. Tuning: 20 random settings (depth 1-4, learning
+rate 0.02-0.1, gamma 0-2, row and column sampling, minimum child weight
+5-100), with all ten folds grown together and stopped when the total CV
+deviance had not improved for 100 rounds. The trim was then chosen on
+out-of-fold predictions with the tie rule used elsewhere (the tightest
+trim within 5 CV points of the best): 0.5, so the correction can move
+the GLM’s price at most halfway up or down; only 0.4% of policies reach
+that cap. Final model: the GLM’s 14 parameters plus 141 trees of depth
+4. CV 14,640.6, against 14,668.1 for the GLM and 14,624.9 for XGBoost,
+so IBLM gets about two thirds of XGBoost’s gain. On the test data:
+deviance 3,797.0 (GLM 3,813.5, XGBoost 3,794.2), Gini 0.199 (the best of
+the four) and no rating-factor level outside its residual band. Its
+full-year prices have a median of −5% against the GLM, 55% stay within
+10% of it (XGBoost 39%), rank correlation 0.95. The correction leans
+most on time on cover and density. One setting’s CV moves by several
+points between random seeds (14,629.5 in tuning, 14,638 untrimmed when
+refitted), so settings a few points apart are equally good.</p>
+<p>The recommendation is now: deploy the GLM, and keep IBLM as its
+challenger (it was XGBoost). XGBoost is still the most accurate by a
+hair, but IBLM is close, ranks drivers best, keeps the GLM’s rate table
+underneath and moves fewer prices, so it is the easier next step from
+the GLM. The gains of both are small, so the GLM stays the tariff.</p>
+<p><strong>Modelling tab rebuilt.</strong> All four model pages (GLM,
+GAM, XGBoost, IBLM; “GLM (final)” is now “GLM”) follow one pattern.
+First, three cards with the same headings for every model, in words
+rather than bare numbers: How it works (“A multiplier per factor”, “A
+smooth curve per factor”, “Small trees added up”, “The GLM, then a
+correction”), Size (“14 parameters”, “21.4 parameters”, “294 trees”, “14
+parameters + 141 trees”) and Distribution and link (“Poisson, log
+link”). They replace the Gini, riskiest-versus-safest and
+actual-over-predicted cards and the separate model card (its Type row
+went). Then “What the model learned”, with plain axis titles
+(“Relativity (base level = 1)”, the variable’s name), a legend instead
+of the grey key above the chart, no dotted line at 1, and one finding
+sentence below instead of the boxes. The chart still shows relativities,
+not “beta coefficients”: a coefficient is on the log scale, and the
+relativity (its exponential) is the multiplier a tariff uses. Last, a
+new chart, “How the model prices one driver”
+(<code>R/24_price_waterfall.R</code>): a waterfall that starts at a
+reference driver (the GLM’s base levels, full year) and changes one
+variable at a time to one of four made-up drivers, ending at that
+driver’s claim frequency. Each step is the variable’s exact Shapley
+value against the reference driver (all 128 combinations of the 7
+variables). For the GLM and the GAM that is exactly the relativity of
+the driver’s level; for XGBoost and IBLM an effect two variables share
+is split fairly between them. The steps multiply to the model’s
+prediction (checked in the script). The “best record, countryside”
+driver was given an old car, brand B12 and petrol, so that every model
+prices it below the reference driver. IBLM’s curves (R/25_iblm_curves.R)
+are drawn like XGBoost’s: partial dependence over the same 1,000
+training policies, with a likely range from 200 refits (GLM and
+correction refitted on resampled data). The correction changes vehicle
+age the most: it removes the GLM’s 14% bump for cars aged 5-9 and makes
+cars over 10 years cheaper (0.76 at 10-14 against the GLM’s 0.90). It
+leaves vehicle power and driver age almost as they are, and lifts
+BonusMalus above 50 by about 13%.</p>
+<p><strong>Second Modelling pass and a Diagnostics tab.</strong> The
+driver waterfall was removed again: the viewer found it confusing, with
+too many axis labels (<code>R/24_price_waterfall.R</code> and its table
+stay in the project, but it is no longer in the app). Each model page is
+now the three cards and one chart, renamed “Relativities by rating
+factor”. A new top-level tab, Diagnostics
+(<code>dashboard/R/12_mod_diagnostics.R</code>), shows four charts for
+one model at a time (pills at the top): a decile lift chart (test
+policies in 10 equal groups by predicted risk, actual against predicted
+frequency), the loss ratio by decile (actual ÷ predicted claims with the
+range chance allows), actual against predicted by rating factor
+(training data) and the residuals (randomised quantile residuals against
+a normal distribution, training data). The data has no premium column,
+and claim amounts (in freMTPL2sev) are not modelled because the brief
+puts severity out of scope, so the loss ratio here is the claim-count
+one: claims that happened ÷ claims predicted, the loss ratio you get
+when the premium is the model’s own price; 100% means priced right. A
+money loss ratio was considered and not used: it would need a made-up
+premium (predicted frequency × average claim cost), and with the top 1%
+of claims carrying 29% of the money, one large claim would swing a
+decile more than any pricing error. The old “Predicted vs actual” chart
+from the Compare page is folded into the lift chart and the loss ratio
+chart (the same deciles, drawn as frequency and as a ratio). The Compare
+page is now three cards (Recommended: GLM; Challenger: IBLM; Most
+accurate: XGBoost) and one table with Train and Test side by side:
+deviance per policy (the training data has four times as many policies,
+so totals would not compare), Gini, and actual ÷ predicted to three
+decimals. Riskiest-versus-safest was dropped. On the training data
+actual ÷ predicted is 1.000 for the GLM and the GAM (a Poisson model
+with an intercept matches the total exactly on the data it is fitted
+to), 1.003 for XGBoost and 1.001 for IBLM. On the test data it is 1.049
+to 1.051 for all four: about 5% more claims than predicted (620 against
+about 590), a gap chance alone can explain. Every model ranks risk
+better on its training data than on the test data; the gap is widest for
+XGBoost (Gini 0.287 against 0.191) and narrowest for the GLM (0.231
+against 0.187).</p>
+<p><strong>Explainable AI for every model
+(<code>R/26_xai_all_models.R</code>).</strong> The Explainable AI tab
+now covers the GLM, the GAM, XGBoost and IBLM, and has no cards: they
+were removed at the viewer’s request, since the charts and their
+findings carry the story. (Briefly it opened with three finding cards,
+each readable from its bold line: “Driving record” (moves the price the
+most in all four models), “20% fewer claims” (best-record drivers,
+against what the GLM expects over a full year) and “8% cheaper”
+(best-record drivers, with one extra GLM term). A first version with
+method cards (Why / How / Finding) was dropped as meaningless to a
+viewer.) The 3D chart zooms with a touchpad pinch or a two-finger scroll
+(checked: the chart zooms and the page neither scrolls nor zooms). The
+3D surface runs from light peach (few claims) through peach and plum to
+deep plum (most claims). Two charts were added in front of the
+interaction story. (1) SHAP, as a beeswarm: one dot per policy and
+factor (1,000 training policies, claim frequency per year at their
+actual time on cover), coloured by the factor’s value. For the GLM and
+the GAM, which add their effects on the log scale, SHAP is exact: each
+term minus its average over the sample. XGBoost uses exact TreeSHAP;
+IBLM is the GLM’s terms plus TreeSHAP of its correction, scaled where
+the correction is trimmed. In every model the shares add up to the
+prediction (checked). All four models rank BonusMalus first and time on
+cover second. (2) A rotatable 3D surface of full-year claim frequency
+over BonusMalus and driver age (partial dependence over the same 300
+background policies as step 19). For the GLM and the GAM the surface is
+the same curve scaled at every age; for the tree models it bends. The
+interaction chart now shows XGBoost and IBLM side by side. IBLM’s
+correction, found independently, also puts BonusMalus × time on cover
+first (about 4% on a typical price, against 9% in XGBoost). The
+time-on-cover chart has five panels: GLM and GAM (59% of a full year’s
+claims after 6 months for both records), XGBoost (69% best record, 53%
+weaker), IBLM (65% and 54%) and the GLM with the proposed term (64% and
+51%). Model colours are now fixed across the app: XGBoost peach, IBLM
+plum, GAM pale plum, GLM near-black.</p>
+<h3 id="dashboard-short-titles-top-bar-icons-byline-2026-12-24">Dashboard:
+short titles, top-bar icons, byline (2026-12-24)</h3>
+<ul>
+<li>Explainable AI chart titles shortened: 1. SHAP · 2. 3D interaction ·
+3. Top interactions · 4. Claims over the year · 5. Price impact.</li>
+<li>The About popover is gone. LinkedIn and GitHub now sit as icons on
+the right of the top bar, always visible.</li>
+<li>Landing page: “by Shruti Pareek” under the title, linked to LinkedIn
+(opens a new tab; clicking it does not start the map zoom). The long
+data/map source line was removed. A small “Map: IGN, Licence Ouverte”
+credit stays in the bottom-right corner because the map’s licence
+(Licence Ouverte) requires attribution. The full sources are now in the
+README.</li>
+</ul>
+<h3 id="dashboard-peach-and-plum-everywhere-summary-page-glm-coefficients-2026-12-24">Dashboard:
+peach and plum everywhere, Summary page, GLM coefficients
+(2026-12-24)</h3>
+<ul>
+<li><strong>EDA colours.</strong> One variable: bars above the average
+claim frequency are plum, below are peach (pale when claims are too
+few). Two variables with ordered groups: a peach-to-plum ramp, light to
+dark (3, 4 and 5 steps, each passed the dataviz validator: lightness in
+order, light end 2.7:1 against white). Fuel and brand pairs stay plum
+and peach.</li>
+<li><strong>EDA interactions.</strong> No separate interaction chart:
+the two-variable view is the interaction chart, and a ranking would
+repeat Explainable AI chart 3. Instead, each two-variable summary now
+ends with a test. A Poisson model with the two factors acting separately
+is fitted to the two-way table (training data). If the leftover deviance
+is beyond chance (likelihood-ratio test, 1% level because 36 pairs are
+on offer; 1-5% is reported as a weak sign), the sentence names the
+combination furthest from the separate-factors fit. Only two pairs
+interact clearly: time on cover x BonusMalus (deviance 57.0 on 12 df, p
+8e-8) and time on cover x vehicle age (47.1 on 12, p 4e-6). These are
+the same top two as XGBoost’s SHAP interactions. Driver age x
+BonusMalus: p 0.27.</li>
+<li><strong>Modelling.</strong> Compare is renamed Summary and comes
+first. The GLM’s row in the table is highlighted, with a “Why the GLM,
+and not the others” block below: within 0.5% of the best test deviance.
+GAM: deviance 0.1% lower, same Gini. XGBoost: 61% of prices move more
+than 10% from the GLM’s. IBLM: best Gini 0.199, but 45% of prices move
+more than 10%, so it stays the challenger.</li>
+<li><strong>Model cards.</strong> Distribution and link, Size, Actual vs
+predicted (test: 620 actual, 591 predicted for the GLM; 5% more, within
+chance). IBLM also has How it works, first, so four cards.</li>
+<li><strong>GLM “Overall”.</strong> All 13 coefficients (beta, intercept
+left out) as bars against each factor’s base level, with likely ranges
+from the 500 bootstrap refits. The BonusMalus and Area betas are per
+point or step, which the summary explains. There is no Overall for the
+GAM (a smooth is many basis coefficients with no meaning alone), XGBoost
+(no coefficients) or IBLM (its betas are the GLM’s own). For the trees,
+the all-factors view is the SHAP chart on the Explainable AI tab.</li>
+<li><strong>More peach on Modelling.</strong> The likely-range bands are
+peach. The open model pill is peach (shared with Diagnostics).</li>
+</ul>
+<h3 id="dashboard-overall-as-relativities-diagnostics-in-pairs-2026-12-24">Dashboard:
+Overall as relativities, Diagnostics in pairs (2026-12-24)</h3>
+<ul>
+<li><strong>Modelling.</strong> The model-page chart is now titled
+“Relativities”. The GLM’s “Overall” view no longer shows betas, because
+per-point slopes beside level effects confused the reading. It shows
+relativities (exp(beta)) on a log scale, with x1 as each factor’s base
+level, plum above and peach below, and the multiplier at each bar’s end.
+BonusMalus and Area stand in as levels: BonusMalus 65-90 x1.77, 100
+x2.58, 125 x6.61; Area E x1.73. Time on cover (not charged) and the
+intercept are left out. A waterfall was not used: it explains one
+driver, not the model, and in a multiplicative model its step sizes
+depend on the order of the factors.</li>
+<li><strong>Diagnostics.</strong> Six charts in three pairs of equal
+size (654x360): lift | loss ratio (test); actual vs predicted by factor
+| QQ plot (training); residuals vs predicted | Lorenz curve. Actual
+claims are peach, the model plum.
+<ul>
+<li>The QQ plot is now square (equal scales, y = x line), with axes
+“Standard normal quantile” and “Residual quantile”.</li>
+<li>New: residuals vs predicted, the actual/predicted ratio in 40
+training groups by predicted frequency, with chance ranges. The summary
+checks for a trend with a weighted regression of log(A/E) on the linear
+predictor (|t| &gt; 2). Groups within chance: GLM 40 of 40, no trend;
+GAM 38 of 40; XGBoost 30 of 40, drifting up, so it under-prices its
+riskiest training policies (shrinkage from regularisation); IBLM 34 of
+40, the same drift, from the trim.</li>
+<li>New: Lorenz curve (test). For the GLM, the safest half of cover
+makes 37% of claims and the riskiest 10% makes 17%.</li>
+</ul></li>
+</ul>
+<h3 id="dashboard-actual-vs-predicted-overall-plum-bars-peach-outlines-2026-12-24">Dashboard:
+actual vs predicted Overall, plum bars, peach outlines (2026-12-24)</h3>
+<ul>
+<li><strong>Diagnostics, “Actual vs predicted”</strong> (renamed from “…
+by rating factor”). The list now starts with Overall: every level of all
+9 variables (93 levels, density and time on cover included), actual
+against predicted claims on equal log scales, with the levels outside
+chance in peach. Levels within chance: GLM 90 of 93 (outside: vehicle
+age 2, density 1k-2k, brand B11); GAM 89; XGBoost 92; IBLM 93. Chance
+alone puts about 5 outside.</li>
+<li><strong>Colours.</strong> Bars in the lift, loss-ratio and
+actual-vs-predicted charts are plum again; the predicted line and the
+chance ranges are peach. Every chart card in the app (EDA, Modelling,
+Diagnostics, Explainable AI) now has a 1.5px peach outline, like the
+summary cards.</li>
+<li><strong>GAM size, 21.35 effective parameters.</strong> 4 plain
+parameters (intercept; brand, other vs B12, x1.37; Regular fuel, x0.94;
+Area per step, x1.15, almost exactly the GLM’s), plus 17.35 spent on the
+five smooth curves: driver age 7.08, BonusMalus 4.69, vehicle age 3.58,
+vehicle power 1.00 and time on cover 1.00. The last two came out
+straight lines. The Modelling list shows only the five curves, because
+those are where the GAM differs from the GLM.</li>
+<li><strong>Size cards (2026-12-24).</strong> GLM: “0 interactions: each
+factor acts on its own” (counted from the coefficient names). GAM: “4
+plain ones (base price, brand, fuel, Area) + 17.4 spent on 5 smooth
+curves”, read from the GAM’s term table.</li>
+</ul>
+<h3 id="dashboard-explainable-ai-split-into-global-and-local-2026-12-24">Dashboard:
+Explainable AI split into Global and Local (2026-12-24)</h3>
+<ul>
+<li><strong>New script <code>R/27_xai_test_and_local.R</code></strong>
+(added to <code>00_run_all.R</code> with steps 23, 25 and 26). It
+computes SHAP values on 1,000 test policies with the same method as step
+26, then predicts a full year of cover (Exposure = 1) for every test
+policy with all five models (GLM, GAM, XGBoost, IBLM and the proposed
+GLM with the time-on-cover term). The SHAP values add up to the
+prediction on test data too (sd of the gap about 1e-7).</li>
+<li><strong>Global XAI (5 charts).</strong>
+<ul>
+<li>SHAP on training | SHAP on test, side by side, with a shared x scale
+per model and a vertical colour legend.</li>
+<li>3D interaction | Top interactions. The 3D chart shows only XGBoost
+and IBLM, because the GLM and the GAM have no interaction terms, so
+their surface is the same shape at every age.</li>
+<li>Claims over the year, at full width.</li>
+</ul></li>
+<li><strong>SHAP, training vs test.</strong> The GAM and IBLM keep the
+same top three factors. The GLM and XGBoost swap places in their top
+three, but BonusMalus’s typical effect barely moves (XGBoost: 24% on
+both). The models are not finding patterns that only exist in the
+training data.</li>
+<li><strong>Price impact chart removed.</strong> Its numbers moved into
+the “Claims over the year” summary: with the extra term, the GLM would
+move full-year prices by -8% for the best record and +13% from
+BonusMalus 65 up.</li>
+<li><strong>Local XAI.</strong> You pick one of 7 test policies; one bar
+per model shows its predicted full-year claim frequency, against the
+average policy (7.3%, the exposure-weighted full-year GLM average). The
+policies follow fixed rules, each taking the member closest to its
+group’s median GLM rate: a typical policy; best record, middle-aged,
+full year; a young driver with a weaker record; a malus driver; an old
+car in the countryside; a powerful car in a dense town; and the policy
+where XGBoost and the GLM disagree most (35, BonusMalus 62, Area A, 0.60
+years: GLM 3.5%, XGBoost 12.9%, IBLM 5.2%, because its correction is
+capped at 50%).</li>
+<li><strong>Local XAI, “Factor contributions” (2026-12-24; first called
+“Why this prediction”, renamed 2026-12-27).</strong> A second chart
+under the policy bars: for the chosen policy and model (buttons; GLM by
+default), how much each of the 7 factors moves the full-year prediction
+away from the model’s typical policy. Plum bars raise it, peach bars
+lower it, and every model of one policy shares a scale.
+<ul>
+<li>Method (step 27, section 3): exact Shapley values, the same for all
+five models. The background is 500 test policies, all at a full year,
+and Area and density count as one factor. Each factor’s share is
+averaged over all 128 orders of switching the factors from the
+background’s values to the policy’s. The shares add up exactly to the
+log of the model’s prediction minus the log of its typical full-year
+policy; the script checks this and that the prediction equals the bar
+above. Time on cover is a full year for everyone, so it has no
+share.</li>
+<li>Typical full-year policy (geometric mean): GLM 6.5%, GAM 6.5%,
+XGBoost 6.4%, IBLM 6.2%, proposed GLM 6.5%. That is below the 7.3%
+average, which a few very risky drivers pull up.</li>
+<li>Policy 7 (35, BonusMalus 62, Area A): BonusMalus 62 adds +29% in the
+GLM but +130% in XGBoost, and the countryside lowers the GLM’s
+prediction by 32% against 10% in XGBoost. Those two factors explain the
+3.7-times gap.</li>
+<li>Why not the TreeSHAP from steps 26 and 27 here: it compares each
+policy with the training data at its own time on cover, so its shares
+would not add up to the full-year bars.</li>
+</ul></li>
+</ul>
+<h3 id="dashboard-relativity-charts-checked-against-the-curves-2026-12-27">Dashboard:
+relativity charts checked against the curves (2026-12-27)</h3>
+<ul>
+<li><strong>GLM, Overall.</strong> Every bar now names its base level in
+brackets, e.g. “BonusMalus 125 (vs 50)”, “Other brands (vs B12)”,
+“Regular fuel (vs diesel)”, “Area E (vs A)”. The summary says it in
+words: at 125 a driver pays 6.6 times the price at 50; drivers aged
+24-35 pay 38% less than drivers aged 36-55.</li>
+<li><strong>GLM, Brand and Fuel</strong> are now bars (pale for the base
+level, plum above it, peach below, with a thin likely-range line),
+because their levels have no order and a line would suggest one.</li>
+<li><strong>GLM, Driver age.</strong> “Once BonusMalus is in the model”
+is now explained: the model compares drivers with the same BonusMalus,
+and most young drivers have a high one, which already carries most of
+their extra risk. So 18-23 pays only 14% more than 36-55.</li>
+<li><strong>Notes corrected against the curve data:</strong> XGBoost
+driver age is lowest from 26 to 31 (about 0.70; it said 27-30), back to
+about 1 from 43. XGBoost vehicle age is close to flat up to 9, then
+falls from 10 years, more steeply from 12, down to 0.57 from 21. IBLM
+driver age rises at 47-55 (up to 1.07; it said 1.04 around 50). IBLM
+vehicle age is 0.59 at 15-20 (it said 0.60). The other GAM, XGBoost and
+IBLM notes match their curves.</li>
+</ul>
+<h2 id="dashboard-layout-pass-2026-12-27">Dashboard: layout pass
+(2026-12-27)</h2>
+<ul>
+<li><strong>One model switch in Global XAI (2026-12-28).</strong> The
+switch drives the whole page. For XGBoost and IBLM: the SHAP pair, the
+3D interaction for that model next to Top interactions, then Claims over
+the year. For the GLM and the GAM, the interaction charts are left out
+(the Top interactions summary already says the GLM and the GAM have no
+interactions by design).</li>
+<li><strong>Compare table.</strong> The footnote under it was removed.
+The policy counts moved into the group headings: Train (63,468 policies)
+and Test (15,847 policies). As a check: in the GLM, BonusMalus 125 is
+6.61 times 50 at every age, while in XGBoost the multiple runs from 7.2
+to 9.1 with age.</li>
+<li><strong>No early line breaks.</strong> Hints and findings run to the
+edge of their card.</li>
+<li><strong>Headings.</strong> Bold and unnumbered on every tab.</li>
+<li><strong>Claims over the year.</strong> The chart has no controls, so
+its finding sits in the left panel under the hint. The chart stays 360px
+tall.</li>
+<li><strong>Plain ratios.</strong> The Diagnostics lift, Top
+interactions and Local XAI summaries write ratios in words (“about four
+times as often”).</li>
+<li><strong>Smaller changes.</strong>
+<ul>
+<li>Every card gap is 16px.</li>
+<li>Dropdowns open above the cards.</li>
+<li>The paragraph under the Compare table was removed, because it
+repeated the table’s numbers.</li>
+</ul></li>
+<li><strong>The proposed GLM is off the dashboard (2026-12-28).</strong>
+It was briefly introduced as a fourth row of “Why the GLM, and not the
+others”, then removed completely: the dashboard shows final results
+only, and a model that appears in some charts and not others raises more
+questions than it answers. It is gone from Claims over the year (now
+four panels), from Local XAI (four bars, four factor-contribution
+models) and from the Modelling summary. The line at the end of Global
+XAI saying the GLM and the GAM have no interactions was also removed.
+The proposal (<code>glm_toc</code>) stays fully documented in the
+modelling memo (§14.3) and the pricing report (§6.3-§6.4, §8), where
+Question A asks for it. <code>R/27_xai_test_and_local.R</code> still
+predicts with <code>glm_toc</code>; the dashboard just does not show
+it.</li>
+<li><strong>GLM cards answer two likely questions.</strong> Distribution
+and link: “Poisson because claims are counts; a Negative Binomial gave
+the same prices.” Size: “0 interactions: the elastic net tested all 21
+pairs of rating factors and kept none.”</li>
+</ul>
+<h2 id="documents-brought-up-to-date-2026-12-28">Documents brought up to
+date (2026-12-28)</h2>
+<ul>
+<li><strong>Modelling memo.</strong> IBLM added throughout: meta table,
+§11 (why it was added), a new §12.3 (build, tuning, trim table, what the
+correction uses and changes, result, seed noise), an IBLM column in the
+§13 head-to-head (with a note that the four overlay charts show the
+first three models), and a new §14.5 on explainability for all four
+models (SHAP on training and test, IBLM’s interaction ranking, claims
+over the year, one policy priced by every model). §14.3’s recommendation
+now names IBLM as the challenger; §15 adds IBLM and local-explanation
+limits; the appendix lists scripts 21 and 23-27. The credibility line
+now points to the pale EDA bars (there is no Credibility tab any
+more).</li>
+<li><strong>SHAP on test, checked against the tables.</strong> On the
+training policies all four models put BonusMalus first and time on cover
+second. On the test policies the GAM and IBLM keep the same top three;
+in the GLM driver age and brand swap third place; in XGBoost time on
+cover edges ahead of BonusMalus (mean |SHAP| 0.225 against 0.213). The
+memo and report say exactly this.</li>
+<li><strong>Pricing report</strong> (14 pages, dated 28 December). IBLM
+in the executive summary and its table, a new §4.3, the §5 and §6.1
+tables, §6.2 (IBLM confirms the interaction), §7 stability and
+limitations, and §8: deploy the GLM, IBLM is the challenger (replacing
+XGBoost), XGBoost is the accuracy benchmark, “Deploy IBLM” added to the
+alternatives. The appendix no longer says the dashboard shows every
+chart in the report.</li>
+<li><strong>README and video outline</strong> rewritten for the current
+dashboard: four tabs (EDA, Modelling with Summary and four model pages,
+Diagnostics, Explainable AI with Global and Local), IBLM in the Stage 2
+table, the new recommendation. The video’s XAI deep-dive is Top
+interactions, the 3D surface and Claims over the year; the proposed term
+is mentioned in words, from the report.</li>
+</ul>
+<h2 id="data-overview-on-eda-2026-12-29">Data overview on EDA
+(2026-12-29)</h2>
+<ul>
+<li><strong>New card “The data”</strong> at the top of the EDA tab,
+above the explorer, styled like the chart cards (peach outline, bold
+heading, 16px gap). Text, computed from the EDA assets with checks that
+the words still fit the numbers: “79,315 policy records and 2,985
+claims: a claim frequency of about 8% a year. Most drivers have the best
+record (BonusMalus 50). The charts use the 80% of policies the models
+learned from; the other 20% is kept aside to test them.” The counts are
+the whole portfolio (frequency 0.0835); the charts use the training part
+(0.0827), which the last sentence says. A clause on short records (“one
+record in five covers less than a tenth of a year”) was removed at the
+user’s request.</li>
+<li><strong>Local XAI hint.</strong> Because the overview now shows 8%,
+the dashed average in “One policy, every model” (7.3%) explains itself:
+“the average policy over a full year, lower than the 8% in EDA because
+short policies claim more per year.”</li>
+<li><strong>Not added:</strong> a “How the GLM was built” chart (the
+Stage 1 build steps). The user chose to leave it out; the build is in
+the memo (§6) and the README table.</li>
+</ul>
+<h2 id="faster-explainable-ai-2026-12-29">Faster Explainable AI
+(2026-12-29)</h2>
+<ul>
+<li><strong>The lag was the SHAP charts’ size.</strong> Each beeswarm
+(8,000 dots) sent 1.5 MB to the browser, and every model switch sends
+two, so a switch moved about 3 MB: about 2.5 seconds on the live app (1
+second locally). Half of each chart was plotly’s unbuilt copy of the
+data (<code>attrs</code>), which the browser never uses; most of the
+rest was a hover sentence written out for every dot. Scrolling was
+already smooth (17 ms frames).</li>
+<li><strong>Fix, in <code>ch_shap</code>:</strong> the copy is dropped,
+the hover uses one shared template (<code>%{text}</code>,
+<code>%{customdata}</code>) instead of 8,000 sentences, and positions
+are rounded to well below a pixel. Each chart is now 331 KB (−79%); a
+switch on the live app takes about 1 second. The chart, its 1,000
+policies and its hover text are unchanged (checked with a real mouse
+hover).</li>
+</ul>
 </body>
 </html>

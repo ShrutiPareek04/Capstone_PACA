@@ -1,0 +1,8 @@
+"order","case","IDpol","ClaimNb","Exposure","DrivAge","BonusMalus","VehAge","VehPower","VehBrand","VehGas","Area","Density","glm_final","gam","xgb","iblm","glm_toc","members","avg_full_year"
+1,"A typical policy",69153,0,1,72,50,5,6,"B2","Diesel","C",388,0.0652,0.0628,0.0543,0.0593,0.0609,15847,0.073
+2,"Best record, middle-aged, full year",63195,0,1,53,50,12,4,"B1","Regular","E",4762,0.0712,0.0701,0.0665,0.0687,0.0664,687,0.073
+3,"Young driver with a weaker record",1103049,0,0.04,18,95,8,5,"B13","Diesel","C",343,0.1782,0.2287,0.1592,0.1758,0.2041,210,0.073
+4,"Malus driver (BonusMalus 100 and above)",1005037,0,0.63,31,106,6,7,"B12","Diesel","E",3744,0.1408,0.1422,0.1971,0.1485,0.1589,272,0.073
+5,"Old car in the countryside",169543,0,1,43,50,16,9,"B14","Regular","B",66,0.037,0.0418,0.036,0.0382,0.0345,124,0.073
+6,"Powerful car in a dense town",1180492,0,1,51,50,8,12,"B12","Regular","E",2733,0.0763,0.0773,0.0619,0.0669,0.0697,530,0.073
+7,"Where XGBoost and the GLM disagree most",4032763,0,0.6,35,62,2,6,"B12","Diesel","A",45,0.035,0.0449,0.1289,0.0524,0.0378,15847,0.073

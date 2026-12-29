@@ -42,6 +42,14 @@ apply_final_spec <- function(d, spec) d %>% mutate(
   VehPowerGrp = cut(VehPower, spec$power_breaks, spec$power_labels))
 # Full-year version of a data set, for the tariff (the time-on-cover term is fitted, not charged)
 full_year <- function(d) d %>% mutate(Exposure = 1, LogExp = 0)
+# Recompute every derived column from the raw ones (as 04_build_features.R, 16_gam.R and apply_final_spec do), for scripts
+# that edit raw values of existing records: curves and price waterfalls
+rebuild_features <- function(d, spec) d %>% mutate(
+  BonusMalusCap = pmin(BonusMalus, BM_CAP), BM_h65 = pmax(BonusMalusCap - 65, 0), BM_h90 = pmax(BonusMalusCap - 90, 0),
+  DrivAgeBand = relevel(drivage_band(DrivAge), ref = "36-55"), VehAgeBand = vehage_band(VehAge),
+  VehPowerCap = factor(ifelse(VehPower >= 10, "10+", VehPower), levels = c(4:9, "10+")), VehPowerC = pmin(VehPower, 12),
+  VehBrandGrp = factor(ifelse(VehBrand == "B12", "B12", "Other"), levels = c("B12", "Other")),
+  AreaInt = match(as.character(Area), LETTERS), LogDensity = log(Density)) %>% apply_final_spec(spec)
 
 ### Plot style ----
 COL <- list(blue = "#257de0", orange = "#f47230", red = "#ec4647", ink = "#191919", ink2 = "#666666", grid = "#e7e7e7", bar = "#c2c2c2")

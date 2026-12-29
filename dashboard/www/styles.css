@@ -1,19 +1,170 @@
 /* styles.css - quiet chrome so the charts carry the colour */
-body { background: #f9f9f9; color: #191919; }
-.navbar { background: #ffffff !important; border-bottom: 1px solid rgba(11, 11, 11, 0.10); }
+body { background: #fbf8f6; color: #191919; }
+/* Top bar: deep plum, white text, peach line under the open tab */
+.navbar { background: #4a2545 !important; border-bottom: none; }
+.navbar .navbar-brand { color: #ffffff !important; }
+.navbar .nav-link { color: rgba(255, 255, 255, 0.78) !important; }
+.navbar .nav-link:hover { color: #ffffff !important; }
+.navbar .navbar-toggler { border-color: rgba(255, 255, 255, 0.4); }
+.navbar .navbar-toggler-icon { filter: invert(1); }
 .navbar-brand { font-weight: 600; font-size: 1.05rem; }
-.navbar .nav-link.active { color: #257de0 !important; box-shadow: inset 0 -2px 0 #257de0; }
-.about-link { cursor: pointer; color: #666666; }
+.navbar .nav-link.active { color: #ffffff !important; box-shadow: inset 0 -3px 0 #d98a62; }
+.nav-icons { display: flex; align-items: center; gap: 16px; padding: 0 4px; }
+.nav-icon { display: inline-flex; color: rgba(255, 255, 255, 0.82); }
+.nav-icon:hover, .nav-icon:focus-visible { color: #ffffff; }
+.nav-icon svg { width: 20px; height: 20px; fill: currentColor; }
+
+/* Modelling and Diagnostics: the model switch; the open model is peach */
+.model-switch .nav-pills { gap: 6px; margin: 2px 0 14px; align-items: center; }
+.model-switch .nav-pills::before { content: "Model"; color: #666666; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
+.model-switch .nav-pills .nav-link { border: 1px solid rgba(11, 11, 11, 0.15); color: #191919; background: #ffffff; padding: 0.35rem 1.1rem; font-weight: 500; }
+.model-switch .nav-pills .nav-link:hover { border-color: #d98a62; }
+.model-switch .nav-pills .nav-link.active { background: #fbe3d6; border-color: #d98a62; color: #4a2545; font-weight: 600; }
 
 .card { border: 1px solid rgba(11, 11, 11, 0.10); box-shadow: none; }
-.card-header { background: #ffffff; font-weight: 600; font-size: 0.95rem; border-bottom: 1px solid #e7e7e7; }
+.card-header { background: #ffffff; font-weight: 600; font-size: 0.95rem; color: #4a2545; border-bottom: 1px solid #e7e7e7; }
 .card-footer { background: #ffffff; border-top: none; padding-top: 0; }
 .note { color: #666666; font-size: 0.85rem; margin: 0.4rem 0 0.2rem; line-height: 1.4; }
-/* Chart captions: "How to read it" (grey) then "What it tells us" (darker, with a thin accent rule) */
-.note-label { font-weight: 600; color: #191919; }
-.note-what { color: #333333; border-left: 2px solid #257de0; padding-left: 8px; }
+/* Chart text: one plain paragraph under each chart. No width caps anywhere: text runs to the card edge (user, 2026-12-27) */
+.note.chart-text { color: #3a3a3a; font-size: 0.92rem; line-height: 1.6; margin: 0.4rem 0 0.2rem; }
 
-.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 4px 0 16px; }
+/* EDA: what we did, key findings, explorer */
+.eda-lead { font-size: 0.95rem; line-height: 1.6; color: #3a3a3a; margin: 4px 0 12px; }
+.insight-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.insight { background: #ffffff; border: 1.5px solid #d98a62; border-radius: 10px; padding: 11px 16px 12px; cursor: pointer;
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease; }
+.insight:hover, .insight:focus-visible { box-shadow: 0 6px 16px rgba(11, 11, 11, 0.08); transform: translateY(-2px); border-color: #a8603d; outline: none; }
+.insight-title { color: #6a6a6a; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.insight-value { font-size: 1.5rem; font-weight: 700; line-height: 1.1; margin: 4px 0 3px; color: #4a2545; letter-spacing: -0.01em; }
+.insight-text { color: #4a4a4a; font-size: 0.8rem; line-height: 1.45; }
+.explorer, .explorer + .card { border-radius: 10px; }
+/* Every chart card (EDA, Modelling, Diagnostics, Explainable AI) has a peach outline, like the summary cards */
+.card.explorer, .card.half-block, .card.chart-card { border: 1.5px solid #d98a62; }
+.explorer .bslib-sidebar-layout > .sidebar { border-right: 1px solid rgba(11, 11, 11, 0.08); }
+.explorer .bslib-sidebar-layout { height: auto !important; min-height: 400px; }
+.explorer .bslib-sidebar-layout > .sidebar, .explorer .bslib-sidebar-layout > .sidebar > .sidebar-content { max-height: none !important; overflow: visible !important; }
+.explorer .bslib-sidebar-resize-handle { display: none; }
+/* Every chart heading, in side-panel and paired cards alike: bold, deep plum, one size */
+.ex-title { font-weight: 600; font-size: 0.95rem; letter-spacing: 0.01em; color: #4a2545; }
+/* A finding in the left panel, for a chart with no controls there (Claims over the year) */
+.ex-side .ex-side-finding { margin: 6px 0 0; padding-top: 10px; border-top: 1px solid rgba(11, 11, 11, 0.07); font-size: 0.84rem; line-height: 1.55; color: #3a3a3a; }
+/* Dropdowns open on the page body (DROP_BODY), above every card */
+body > .selectize-dropdown { z-index: 2000; }
+.ex-side .ex-hint { color: #6a6a6a; font-size: 0.82rem; line-height: 1.45; margin: -4px 0 4px; }
+.ex-side .control-label { color: #6a6a6a; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
+.ex-side .selectize-input { border-radius: 8px; }
+.ex-summary { display: grid; grid-template-columns: minmax(320px, 460px) minmax(0, 1fr); gap: 12px 28px; align-items: center;
+  margin: 4px 6px 2px; padding-top: 14px; border-top: 1px solid rgba(11, 11, 11, 0.07); }
+.ex-chips { display: flex; flex-direction: column; gap: 8px; }
+.ex-chip { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px;
+  border-radius: 8px; background: #f6eef5; border-left: 3px solid #8e4585; }
+.ex-chip-kind { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #4a2545; white-space: nowrap; }
+.ex-chip-label { font-size: 0.84rem; color: #2a2a2a; line-height: 1.35; }
+.ex-chip-value { font-size: 0.84rem; font-weight: 700; color: #1f1f1f; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ex-finding { margin: 0; font-size: 0.9rem; line-height: 1.6; color: #3a3a3a; }
+/* EDA: the data in a few lines, above the explorer */
+.card.data-lead .card-body { padding: 12px 18px; gap: 4px; }
+.ex-foot { font-size: 0.76rem; color: #8a8a8a; margin-top: 6px; }
+.ex-summary.solo { grid-template-columns: 1fr; }
+@media (max-width: 899px) { .ex-summary { grid-template-columns: 1fr; } }
+
+.pill-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 2px 4px 0 8px; }
+.pill-label { font-size: 0.8rem; font-weight: 600; color: #6a6a6a; }
+.pill-row .shiny-input-container { margin: 0; width: auto; }
+.pill-row .shiny-options-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill-row .shiny-options-group > * { margin: 0 !important; padding: 0 !important; position: relative; min-height: 0; }
+.pill-row input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.pill-row input[type=radio] + span, .pill-row .form-check-label { display: inline-block; padding: 5px 14px; border-radius: 999px; background: #f3e9f1; color: #333;
+  font-size: 0.82rem; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.pill-row input[type=radio] + span:hover { background: #e9d8e5; }
+.pill-row input[type=radio]:checked + span, .pill-row .form-check-input:checked + .form-check-label { background: #8e4585; color: #ffffff; }
+.pill-row input[type=radio]:focus-visible + span { outline: 2px solid #8e4585; outline-offset: 2px; }
+.pill-key { margin-left: auto; font-size: 0.76rem; color: #8a8a8a; }
+
+.insight.static { cursor: default; }
+.ex-side .pill-row { margin: 4px 0 0; }
+
+/* Modelling */
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 8px; }
+.cmp-table th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6a6a6a; font-weight: 600; padding: 8px 12px; border-bottom: 1px solid #e6e9ee; text-align: left; }
+.cmp-table td { padding: 10px 12px; border-bottom: 1px solid #f0f2f5; font-variant-numeric: tabular-nums; color: #2a2a2a; }
+.cmp-table td.best { font-weight: 700; color: #4a2545; }
+.cmp-table th.grp { text-align: center; color: #4a2545; font-size: 0.74rem; border-bottom: 2px solid #d98a62; }
+.cmp-table th.num, .cmp-table td.num { text-align: right; }
+.cmp-table td.sep, .cmp-table tr:nth-child(2) th:nth-child(1), .cmp-table tr:nth-child(2) th:nth-child(4) { border-left: 1px solid #e6e9ee; }
+.cmp-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+/* The recommended model's row, and why it was chosen */
+.cmp-table tr.reco td { background: #fcefe8; }
+.cmp-table tr.reco td:first-child { box-shadow: inset 4px 0 0 #d98a62; font-weight: 600; }
+.reco-tag { margin-left: 10px; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #a8603d; }
+.why { margin: 10px 6px 4px; padding: 12px 18px; border-left: 4px solid #d98a62; background: #fdf6f2; border-radius: 10px; }
+.why-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8e4585; margin-bottom: 4px; }
+.why-lead { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.55; color: #2a2a2a; }
+.why-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 3px 0; font-size: 0.88rem; line-height: 1.5; color: #3a3a3a; }
+.why-name { font-weight: 600; color: #2a2a2a; white-space: nowrap; }
+/* One-paragraph strip at the top of a page: the Compare recommendation and the Explainable AI summary */
+.lead-strip { background: #fcefe8; border: 1px solid transparent; border-left: 4px solid #d98a62; border-radius: 10px; padding: 12px 18px; margin: 2px 0 16px; }
+.lead-strip-kicker { display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8e4585; margin-bottom: 3px; }
+.lead-strip p { margin: 0; font-size: 0.92rem; line-height: 1.6; color: #2a2a2a; }
+/* Model cards: the same three cards on every model page, a phrase rather than a number, so a smaller value */
+.mcards .insight-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mcards.four .insight-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Explainable AI: Global / Local sub-tabs (pills like the model switch, without its label), SHAP model buttons, policy profile */
+.sub-switch ul.nav-pills { gap: 6px; margin: 2px 0 14px; }
+.sub-switch ul.nav-pills .nav-link { border: 1px solid rgba(11, 11, 11, 0.15); color: #191919; background: #ffffff; padding: 0.35rem 1.2rem; font-weight: 500; }
+.sub-switch ul.nav-pills .nav-link:hover { border-color: #d98a62; }
+.sub-switch ul.nav-pills .nav-link.active { background: #fbe3d6; border-color: #d98a62; color: #4a2545; font-weight: 600; }
+/* The Global XAI model switch drives several charts, so it looks like the Modelling and Diagnostics model switch */
+.pill-row.xai-model { margin: 2px 0 14px 0; gap: 6px; }
+.pill-row.xai-model .pill-label { color: #666666; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
+.pill-row.xai-model input[type=radio] + span { background: #ffffff; border: 1px solid rgba(11, 11, 11, 0.15); border-radius: 6px; color: #191919;
+  padding: 0.35rem 1.1rem; font-size: 1rem; font-weight: 500; }
+.pill-row.xai-model input[type=radio] + span:hover { background: #ffffff; border-color: #d98a62; }
+.pill-row.xai-model input[type=radio]:checked + span { background: #fbe3d6; border-color: #d98a62; color: #4a2545; font-weight: 600; }
+.pol-profile { margin-top: 10px; border-top: 1px solid rgba(11, 11, 11, 0.08); padding-top: 8px; }
+.pol-row { display: flex; justify-content: space-between; gap: 10px; font-size: 0.84rem; padding: 3px 0; }
+.pol-k { color: #6a6a6a; }
+.pol-v { color: #1f1f1f; font-weight: 600; text-align: right; }
+/* Diagnostics: charts in pairs, each card the same height so the charts line up */
+/* One 16px gap between cards everywhere, across and down */
+.bslib-grid.diag-row { align-items: stretch; margin-bottom: 16px; gap: 16px !important; }
+.diag-row > .bslib-grid-item > .card { margin-bottom: 0; }
+.card.explorer, .card.chart-card, .tab-pane > .card { margin-bottom: 16px; }
+.diag-row > .bslib-grid-item > .card.half-block { flex: 1 1 auto !important; border-radius: 10px; }
+.half-block .card-body { padding: 16px 20px 12px; }
+.hb-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; min-height: 68px; margin-bottom: 2px; }
+.hb-hint { color: #6a6a6a; font-size: 0.82rem; line-height: 1.45; margin-top: 4px; }
+.hb-ctrl { flex: 0 0 180px; }
+.hb-ctrl .form-group, .hb-ctrl .shiny-input-container { margin: 0; }
+.half-block .ex-summary { margin: 4px 0 0; }
+.mcards .insight-value { font-size: 1.15rem; line-height: 1.25; }
+@media (max-width: 899px) { .mcards .insight-row { grid-template-columns: 1fr; } }
+
+/* Correlation tiles */
+.hm-rowlab { color: #5a5a5a; font-size: 0.82rem; text-align: right; padding-right: 10px; white-space: nowrap; }
+.hm-collab { color: #5a5a5a; font-size: 0.82rem; text-align: center; padding-top: 4px; line-height: 1.25; }
+.hm-cell { position: relative; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease; cursor: default; }
+.hm-cell:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(11, 11, 11, 0.15); z-index: 4; }
+.hm-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hm-tip { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #191919; color: #ffffff;
+  font-size: 0.78rem; font-weight: 400; line-height: 1.45; padding: 7px 10px; border-radius: 6px; white-space: nowrap; z-index: 10; pointer-events: none; text-align: left; }
+.hm-cell:hover .hm-tip { display: block; }
+.cm-grid { display: grid; gap: 5px; align-items: center; }
+.corr-wrap { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 640px); gap: 40px; align-items: center; justify-content: center; padding: 6px 4px; }
+.cm-cell { height: 38px; }
+.cm-cell .hm-val { font-size: 0.82rem; }
+.corr-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; }
+.corr-key { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 400; color: #5a5a5a; }
+.corr-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.corr-sw.pos { background: #8e4585; }
+.corr-sw.neg { background: #d98a62; margin-left: 10px; }
+.corr-stats { display: flex; flex-direction: column; gap: 10px; }
+.corr-stat { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: #f6eef5; border: 1px solid rgba(11, 11, 11, 0.05); }
+.corr-stat-value { font-size: 1.3rem; font-weight: 700; color: #4a2545; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.corr-stat-pair { font-size: 0.84rem; font-weight: 600; color: #2a2a2a; }
+.corr-stat-text { font-size: 0.78rem; color: #6a6a6a; line-height: 1.4; }
+@media (max-width: 899px) { .corr-wrap { grid-template-columns: 1fr; } }.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 4px 0 16px; }
 .kpi { background: #ffffff; border: 1px solid rgba(11, 11, 11, 0.10); border-radius: 6px; padding: 12px 16px; }
 .kpi-label { color: #666666; font-size: 0.8rem; }
 .kpi-value { font-size: 1.7rem; font-weight: 600; line-height: 1.2; margin: 2px 0; }

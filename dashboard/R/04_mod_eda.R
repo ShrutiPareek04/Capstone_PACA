@@ -1,173 +1,268 @@
-# 04_mod_eda.R - EDA tab: portfolio, univariates (one-way), bivariates, credibility checks, the five feature decisions.
-library(bslib); library(DT)
+# 04_mod_eda.R - EDA tab, one page: one explorer and the correlation map.
+#   Explorer: one dropdown, one or two variables.
+#     One variable:  bars of claim frequency, plum above the average and peach below, with thin lines for the 95% range (the
+#                    credibility check: the wider, the less data) and pale bars where claims are too few to stand alone;
+#                    brand and fuel bars are sorted.
+#     Two variables: grouped bars, one colour per group (peach to plum), and a test of whether the two interact.
+#   Correlation: Spearman only, as tiles: plum where two variables rise together, peach where one falls as the other rises.
+# Training data only (as in R/02_eda.R); the test set played no part. Every sentence is computed from the data shown.
+library(bslib)
 
-ONEWAY_CHOICES <- setNames(names(EDA$oneway), vapply(EDA$oneway, function(d) as.character(d$variable[1]), ""))
-DECISION_CV_KEY <- c(`Vehicle age` = "VehAge", `BonusMalus cap` = "BonusMalus cap", Brand = "Brand", `Area or density` = "Area or density", `Driver age` = "DrivAge")
-DECISION_CHOSEN <- c(VehAge = "Bands 0-4/5-9/10-14/15+", `BonusMalus cap` = "Curve, cap 125", Brand = "B12 / Other",
-                     `Area or density` = "Area as 1-5", DrivAge = "Bands 18-23/24-35/36-55/56+")
-ONEWAY_NOTES <- c(
-  ExposureBand = "Short policies claim more per year on cover than pro rata would suggest. This pattern led to the residual-driven fix (the time-on-cover term).",
-  VehPower = "Frequency moves unevenly across power levels (power 8 is the lowest). The final model keeps two groups, 4-9 and 10+, because levels 5 to 9 could not be told apart.",
-  VehAge = "Risk rises to a peak at 5-9 years and then falls, so vehicle age enters as four bands rather than a straight line.",
-  DrivAge = "Young drivers claim most here, but much of that is carried by BonusMalus. See Feature decisions for the age effect once BonusMalus is allowed for.",
-  BonusMalus = "Frequency rises from the bonus floor (50) to about 60, stays roughly flat up to 90, then climbs steeply. That shape is why the GLM uses hinges at 65 and 90. Values above 125 are capped because too few policies sit there to price.",
-  VehBrand = "B12 is clearly below every other brand; the others overlap. Brand enters as B12 against all others (see Credibility).",
-  VehGas = "Regular cars claim less in the raw data. In the final model the gap is 7%, and its 95% limits just include 1.",
-  Area = "Frequency rises steadily from A (rural) to E (dense), so Area enters as a scale from 1 to 5.",
-  Density = "Density tells the same story as Area (correlation 0.97). Area is used because it scores better and is easier to explain.")
+EX_LABELS <- EDA$labels                                   # key -> label, e.g. DrivAge = "Driver age"
+EX_CHOICES <- setNames(names(EX_LABELS), EX_LABELS)
+EX_NOMINAL <- c("VehBrand", "VehGas")                     # no natural order: sorted dot chart instead of a line
+EX_TWIN <- c(Area = "Density", Density = "Area")          # near-duplicates (Spearman 0.96): never paired, the correlation chart covers them
+AVG <- EDA$average
+ACC <- PAL$main; ACC_BAND <- "rgba(142, 69, 133, 0.13)"
+zf_eda <- function(claims) pmin(1, sqrt(claims / EDA$credibility$full_standard))
+per100 <- function(f) sprintf("%.1f", 100 * f)
+signed <- function(x) sub("^-", "\u2212", sprintf("%.2f", x))
+lv_disp <- function(key, lv) if (key == "ExposureBand") ifelse(lv == "1", "Full year", lv) else lv
+# Ratios in words, never as multiples like "2.3x" (the user found those hard to read); percentages rounded to 10
+r10 <- function(x) sprintf("%d%%", as.integer(round(x / 10) * 10))
+num_word <- function(n) c("two", "three", "four", "five", "six")[min(max(n, 2), 6) - 1]
+vs_avg <- function(r) vapply(r, function(r) {     # a frequency against the average
+  if (r >= 2.75) sprintf("about %s times the average", num_word(round(r))) else if (r >= 2.25) "more than twice the average"
+  else if (r >= 1.75) "about twice the average" else if (r >= 1.1) paste(r10(100 * (r - 1)), "above the average")
+  else if (r > 0.9) "close to the average" else if (r > 0.6) paste(r10(100 * (1 - r)), "below the average")
+  else if (r > 0.4) "about half the average" else "under half the average" }, "")
+as_often <- function(r) {                         # one group against another
+  if (r >= 2.75) sprintf("about %s times as often", num_word(round(r))) else if (r >= 2.25) "more than twice as often"
+  else if (r >= 1.75) "about twice as often" else if (r >= 1.1) paste(r10(100 * (r - 1)), "more often")
+  else if (r > 0.9) "about as often" else if (r > 0.6) paste(r10(100 * (1 - r)), "less often") else "about half as often" }
+much_word <- function(r) {                        # one amount against another, r >= 1: "about twice", "40% more than"; used by Diagnostics and Explainable AI
+  if (r >= 2.75) sprintf("about %s times", num_word(round(r))) else if (r >= 2.25) "more than twice"
+  else if (r >= 1.75) "about twice" else if (r >= 1.1) paste(r10(100 * (r - 1)), "more than") else "about the same as" }
+cap1 <- function(s) paste0(toupper(substring(s, 1, 1)), substring(s, 2))
+lab_lc <- function(key) if (key == "BonusMalus") EX_LABELS[[key]] else tolower(EX_LABELS[[key]])
+# A level written as words, e.g. "driver age 18-23", "full-year cover", "BonusMalus 91 and above" (not "91+")
+phr <- function(v, lev) { lev <- sub("^(\\d+)\\+$", "\\1 and above", lev); switch(v,
+  ExposureBand = ifelse(lev == "Full year", "full-year cover", paste(sub("-<1", "-1", tolower(lev), fixed = TRUE), "years on cover")),
+  VehPower = paste("power", lev), VehAge = paste("vehicle age", lev), DrivAge = paste("driver age", lev),
+  BonusMalus = paste("BonusMalus", lev), VehBrand = ifelse(lev %in% c("B12", "Other brands"), ifelse(lev == "B12", "brand B12", "other brands"), paste("brand", lev)),
+  VehGas = paste(lev, "fuel"), Area = paste("Area", lev), Density = paste("density", tolower(lev)), lev) }
 
-eda_ui <- function(id) {
-  ns <- NS(id)
-  navset_card_underline(
-    nav_panel("Portfolio",
-      uiOutput(ns("kpis")),
-      layout_columns(col_widths = c(7, 5),
-        chart_card("Most records cover less than half a year", plotlyOutput(ns("expo_hist"), height = "330px"),
-                   card_footer(read_note("Each bar counts policy records by the share of a year they were on cover (exposure); 1.0 is a full year.",
-                     "Most records are short: 22% cover under 0.1 years, with further peaks at half a year and a full year. Short records turn out to claim more per year than pro rata, which is why the GLM has a time-on-cover term (step 10)."))),
-        card(card_header("Train / test split"), dt_out(ns("split")),
-             note("Split 80/20 by policy group, so pieces of one policy never sit on both sides. Ten CV folds are drawn the same way inside the training data."),
-             card_header("Caps applied"), dt_out(ns("caps")))),
-      layout_columns(col_widths = c(6, 6),
-        card(card_header("Portfolio profile"), dt_out(ns("profile"))),
-        card(card_header("Split policies"), dt_out(ns("split_records")),
-             note("Many records continue the previous record exactly (same driver, car and area). They are pieces of one policy split over time, so they are kept together in every split.")))),
-    nav_panel("Univariate",
-      layout_columns(col_widths = c(3, 9),
-        card(selectInput(ns("ow_var"), "Variable", ONEWAY_CHOICES, selected = "BonusMalus"), uiOutput(ns("ow_note"))),
-        chart_card(textOutput(ns("ow_title"), inline = TRUE), plotlyOutput(ns("ow_plot"), height = "460px"),
-                   card_footer(read_note("Points: claims per policy-year at each level, with 95% limits (Garwood exact); the dashed line is the portfolio average. Bars below: the policy-years behind each level. Wide limits over a small bar mean too little data to trust that point. The conclusion for the chosen variable is on the left.")))),
-      card(card_header("One-way table"), dt_out(ns("ow_table")))),
-    nav_panel("Bivariate",
-      chart_card("Within each BonusMalus band, drivers aged 24-35 claim least", plotlyOutput(ns("bv_age_bm"), height = "380px"),
-                 card_footer(read_note("One panel per BonusMalus band; inside each, claim frequency by driver age band with 95% limits. Open circles are thin cells (under 50 policy-years) whose frequency is not credible.",
-                     "Almost all young drivers (18-23) sit at BonusMalus 65 or above, so much of their high raw frequency is really a BonusMalus effect. With BonusMalus held fixed, drivers aged 24-35 claim least, which is what the GLM's driver-age multipliers show."))),
-      layout_columns(col_widths = c(6, 6),
-        chart_card("Other brands claim more than B12, most clearly on newer cars", plotlyOutput(ns("bv_veh_brand"), height = "340px"),
-                   card_footer(read_note("Claim frequency by vehicle age band for B12 (blue) and all other brands (orange), with 95% limits.",
-                     "Other brands claim more at every vehicle age, most clearly on cars under 10 years (0.090 against 0.064 at 0-4 years). Few B12 cars are older than 10, so the limits there are wide. Brand and vehicle age enter as separate factors; the elastic net (step 8) found no interaction worth keeping."))),
-        card(card_header("Only Area and density move together"),
-             radioButtons(ns("corr_method"), NULL, c(`Spearman (rank)` = "spearman", Pearson = "pearson"), inline = TRUE),
-             plotlyOutput(ns("corr_heat"), height = "340px"),
-             read_note("Correlation between each pair of rating variables on the training data: blue is positive, red negative, grey near zero. Switch between rank (Spearman) and Pearson above.",
-                       "Area and density (0.96 rank, 0.97 Pearson) are near duplicates, so only Area is used. Driver age and BonusMalus (about −0.5) explain why the driver-age effect changes once BonusMalus is in the model. All other pairs are weak."),
-             accordion(open = FALSE, accordion_panel("Table view", dt_out(ns("correlation"))))))),
-    nav_panel("Credibility",
-      uiOutput(ns("cred_kpis")),
-      layout_columns(col_widths = c(4, 8),
-        card(card_header("What credibility means here"),
-             note(HTML(sprintf("Z is how much weight a level's own claims can carry on their own. Under the classical rule, <b>full credibility (Z = 1) needs %s claims</b>: enough for a 90%% chance that the observed frequency is within 5%% of the true one. Below that, Z = &radic;(claims / %s).", fnum(EDA$credibility$full_standard), fnum(EDA$credibility$full_standard)))),
-             note("A low Z does not make a level wrong. It means its own data are too few to price it alone, which is why thin levels are grouped, banded or put on a slope in the model."),
-             radioButtons(ns("cred_view"), "Levels", c(`The model's rating levels` = "model", `Raw EDA levels` = "raw")),
-             selectInput(ns("cred_var"), "Variable", choices = NULL),
-             uiOutput(ns("cred_note"))),
-        chart_card(textOutput(ns("t_cred"), inline = TRUE), plotlyOutput(ns("cred_plot"), height = "380px"),
-                   card_footer(read_note("Bars: the credibility factor Z of each level, from 0 to 1; the dotted line is full credibility. Z grows with the square root of the level's claims.",
-                                         textOutput(ns("w_cred"), inline = TRUE))))),
-      card(card_header("Credibility of every level"), dt_out(ns("cred_table"))),
-      chart_card("B12 stands apart from the other brands", plotlyOutput(ns("brand_cred"), height = "380px"),
-                 card_footer(read_note("Each brand's relativity to B12 (the diamond at 1.0), from a model with all other factors, with 95% limits; brands are ordered from lowest to highest.",
-                     "B12 stands clearly below every other brand. Most other brands sit between 1.2 and 1.4 with overlapping limits. B11 looks higher but rests on only 569 policy-years, and a separate B11 level did not improve the test score (step 10). So brand enters as B12 against the rest."))),
-      layout_columns(col_widths = c(6, 6),
-        card(card_header("Brand credibility"), dt_out(ns("brand_table"))),
-        card(card_header("Two-way cells"),
-             radioButtons(ns("bv_pick"), NULL, c(`Driver age x BonusMalus` = "age_bm", `Vehicle age x brand` = "veh_brand"), inline = TRUE),
-             dt_out(ns("bv_table")),
-             note("Cells under 50 policy-years are flagged as thin and are not used to draw conclusions. Two-way cells are thinner than one-way levels, so their Z is lower.")))),
-    nav_panel("Feature decisions",
-      card(card_header("The five feature decisions"), dt_out(ns("decisions"))),
-      layout_columns(col_widths = c(6, 6),
-        card(card_header("Cross-validation evidence"),
-             selectInput(ns("dec_pick"), NULL, names(DECISION_CV_KEY), width = "60%"),
-             plotlyOutput(ns("dec_cv"), height = "300px"),
-             read_note("For the decision picked above, the 10-fold cross-validation deviance of each option, measured from the best one (0); shorter bars are better. Blue is the option chosen.",
-                       textOutput(ns("w_dec"), inline = TRUE))),
-        chart_card("Once BonusMalus is allowed for, ages 24-35 are the lowest risk", plotlyOutput(ns("drivage_adj"), height = "360px"),
-                   card_footer(read_note("Driver-age relativity to ages 41-45 (log scale), from a model without BonusMalus (grey) and one allowing for it (blue), with 95% limits.",
-                     "Without BonusMalus, drivers aged 18-20 look 3.2 times as risky as 41-45; allowing for it, 1.6 times. Ages 24-35 become the cheapest (0.62-0.71). Age was picking up the BonusMalus effect, so the GLM's age bands are set with BonusMalus in the model."))))))
+# What each variable showed, and what the model does about it
+ONEWAY_FINDING <- c(
+  ExposureBand = "Short policies claim more per year than their length suggests: half a year of cover brings about 59% of a full year's claims, not 50%. The model allows for this.",
+  VehPower = "Power makes only a small difference, so the model keeps two groups: 4-9 and 10 and above.",
+  VehAge = "Claims peak for cars aged 5-9 and then fall, so the model uses four age bands.",
+  DrivAge = "Young drivers claim most, but most of them also have a high BonusMalus. Add BonusMalus to separate the two.",
+  BonusMalus = "Claims stay fairly level from 60 to 90, then climb steeply. The model follows this shape, with bends at 65 and 90, and treats anything above 125 as 125.",
+  VehBrand = "B12 claims clearly less than every other brand, and the others are alike, so the model compares B12 with the rest.",
+  VehGas = "Diesel cars claim slightly more than petrol (Regular) cars; the gap is small, about 7% in the model.",
+  Area = "Claims rise steadily from rural Area A to dense Area E, so the model treats Area as a scale from 1 to 5.",
+  Density = "The same pattern as Area, so the model uses only Area.")
+
+# Two-way table with a = v1 (columns) and b = v2 (rows), every combination present
+pair_get <- function(v1, v2) {
+  d <- EDA$pairs[[paste(v1, v2, sep = "|")]]
+  if (is.null(d)) { d <- EDA$pairs[[paste(v2, v1, sep = "|")]]; names(d)[1:2] <- c("b", "a") }
+  g <- expand.grid(a = EDA$pair_levels[[v1]], b = EDA$pair_levels[[v2]], stringsAsFactors = FALSE)
+  d <- merge(g, d, all.x = TRUE)
+  d$exposure[is.na(d$exposure)] <- 0; d$claims[is.na(d$claims)] <- 0; d$policies[is.na(d$policies)] <- 0
+  d$thin[is.na(d$thin)] <- TRUE; d$freq <- ifelse(d$exposure > 0, d$claims / d$exposure, NA); d$rel <- d$freq / AVG
+  d
+}
+cell <- function(d, a, b) d[d$a == a & d$b == b, ]
+
+# Findings for the pairs that matter to the model (computed, so they stay true to the data)
+pair_finding <- function(v1, v2) {
+  s <- c(v1, v2)
+  if (setequal(s, c("DrivAge", "BonusMalus"))) {
+    d <- pair_get("DrivAge", "BonusMalus"); y <- d[d$a == "18-23", ]
+    share <- sum(y$policies[y$b %in% c("65-90", "91+")]) / sum(y$policies)
+    low <- vapply(unique(d$b), function(b) { x <- d[d$b == b & !d$thin, ]; x$a[which.min(x$freq)] == "24-35" }, TRUE)
+    return(sprintf("%s young drivers (%d in 10 aged 18-23) have a BonusMalus of 65 or more. At the same BonusMalus, drivers aged 24-35 claim least in %s, so young drivers claim more mostly because of their BonusMalus.",
+                   if (share >= 0.85) "Almost all" else "Most", as.integer(round(10 * share)), if (all(low)) "every band" else sprintf("%d of %d bands", sum(low), length(low))))
+  }
+  if (setequal(s, c("VehAge", "VehBrand"))) {
+    d <- pair_get("VehAge", "VehBrand"); bands <- EDA$pair_levels$VehAge
+    more <- vapply(bands, function(a) cell(d, a, "Other brands")$freq > cell(d, a, "B12")$freq, TRUE)
+    return(sprintf("Other brands claim more than B12 %s.", if (all(more)) "at every vehicle age" else sprintf("in %d of %d vehicle-age bands", sum(more), length(more))))
+  }
+  if (setequal(s, c("ExposureBand", "BonusMalus"))) {
+    d <- pair_get("ExposureBand", "BonusMalus")
+    r <- function(b) cell(d, "Under 0.1", b)$freq / cell(d, "Full year", b)$freq
+    r50 <- r("50"); r91 <- r("91+")
+    return(paste(sprintf("For drivers with the best record (BonusMalus 50), very short policies (under 0.1 years) claim %s per year as full-year ones; at BonusMalus 91 and above, %s.", as_often(r50),
+                         if (r91 > 0.9 && r91 < 1.1) "the two claim about as often" else paste("only", as_often(r91))),
+                 if (r50 > r91) "The Explainable AI tab looks into why." else ""))
+  }
+  ""
 }
 
+### Charts ----
+eda_style <- function(p) p |>
+  layout(font = list(family = FONT, color = PAL$ink2, size = 12), plot_bgcolor = "white", paper_bgcolor = "white", showlegend = FALSE,
+         hoverlabel = list(bgcolor = "#191919", bordercolor = "#191919", font = list(family = FONT, color = "white", size = 12)),
+         margin = list(l = 10, r = 20, t = 36, b = 10)) |>
+  config(displayModeBar = FALSE)
+uni_thin <- function(d) zf_eda(d$claims) < 0.3          # too few claims for the group to stand alone
+uni_hover <- function(key, d, lv) sprintf("<b>%s %s</b><br>Claim frequency %s%% (%s)<br>Likely range %s%% to %s%%<br>%s years of cover, %s claims%s",
+  EX_LABELS[[key]], lv, per100(d$freq), vs_avg(d$freq / AVG), per100(d$lo), per100(d$hi), fnum(d$exposure), fnum(d$claims),
+  ifelse(uni_thin(d), "<br><i>Few claims: read with care</i>", ""))
+freq_axis <- function(top) list(title = list(text = "Claim frequency", standoff = 8), range = c(0, top), ticksuffix = "%",
+                                gridcolor = "#eef0f3", zeroline = FALSE, showline = FALSE, ticks = "")
+cat_axis <- function(key, lv) list(type = "category", categoryorder = "array", categoryarray = lv, title = list(text = EX_LABELS[[key]], standoff = 12),
+                                   showgrid = FALSE, showline = FALSE, ticks = "", tickfont = list(size = 11))
+
+# One variable: a bar per group with a thin line for its likely range (95%), the credibility check: the less data, the
+# wider the line. Pale bars: too few claims to stand alone (Z < 0.3). Brand and fuel have no order, so their bars are sorted.
+ch_uni <- function(key) {
+  d <- EDA$oneway[[key]]; if (key %in% EX_NOMINAL) d <- d[order(d$freq), ]
+  lv <- lv_disp(key, as.character(d$level)); y <- 100 * d$freq; top <- max(y) * 1.45
+  plot_ly(x = lv, y = y, type = "bar", hovertext = uni_hover(key, d, lv), hoverinfo = "text", textposition = "none",
+          marker = list(color = ifelse(d$freq >= AVG, ifelse(uni_thin(d), PAL$pale, ACC), ifelse(uni_thin(d), "#f3d6c6", PAL$second))),
+          error_y = list(type = "data", symmetric = FALSE, array = pmin(100 * d$hi, top) - y, arrayminus = y - 100 * d$lo,
+                         color = "rgba(74, 37, 69, 0.6)", thickness = 1.5, width = 5)) |>
+    eda_style() |>
+    layout(bargap = 0.35, margin = list(l = 10, r = 20, t = 16, b = 10), xaxis = cat_axis(key, lv), yaxis = freq_axis(top))
+}
+
+# Two variables: grouped bars, one colour per group of the second variable (key above the chart). Groups with an order
+# (BonusMalus, age, ...) go from peach to dark plum, light to dark (each ramp checked with the dataviz validator);
+# two unordered groups (fuel, brand) are plum and peach.
+# Combinations under 50 years of cover are left out (no bar).
+# The variable with fewer levels (or the one without an order: brand, fuel) becomes the groups, so there are never more than five.
+pair_roles <- function(v1, v2) {
+  nl <- function(v) length(EDA$pair_levels[[v]])
+  swap <- if (xor(v1 %in% EX_NOMINAL, v2 %in% EX_NOMINAL)) v1 %in% EX_NOMINAL else nl(v2) > nl(v1)
+  if (swap) c(x = v2, g = v1) else c(x = v1, g = v2)
+}
+PAIR_RAMP <- list(c(PAL$second), c(PAL$second, PAL$main), c("#d98a62", "#b56675", "#6c3565"), c("#d98a62", "#b2617a", "#7d3d72", "#4a2545"),
+                  c("#d98a62", "#b56675", "#8e4585", "#6c3565", "#4a2545"))
+pair_cols <- function(gv, n) if (gv %in% EX_NOMINAL) c(PAL$main, PAL$second)[seq_len(n)] else PAIR_RAMP[[n]]
+ch_pair <- function(v1, v2) {
+  r <- pair_roles(v1, v2); xv <- r[["x"]]; gv <- r[["g"]]
+  d <- pair_get(xv, gv); la <- EDA$pair_levels[[xv]]; lb <- EDA$pair_levels[[gv]]; cols <- pair_cols(gv, length(lb))
+  p <- plot_ly(); ys <- c()
+  for (i in seq_along(lb)) {
+    x <- d[d$b == lb[i], ]; x <- x[match(la, x$a), ]; x$xl <- la; x <- x[!x$thin & !is.na(x$freq), ]; y <- 100 * x$freq; ys <- c(ys, y)
+    p <- add_trace(p, x = x$xl, y = y, type = "bar", name = lb[i], marker = list(color = cols[i], line = list(color = "#ffffff", width = 1.5)),
+                   hovertext = sprintf("<b>%s, %s</b><br>Claim frequency %s%% (%s)<br>%s years of cover, %s claims",
+                                       cap1(phr(xv, x$xl)), phr(gv, lb[i]), per100(x$freq), vs_avg(x$rel), fnum(x$exposure), fnum(x$claims)),
+                   hoverinfo = "text", textposition = "none")
+  }
+  p |> eda_style() |>
+    layout(barmode = "group", bargap = 0.22, showlegend = TRUE, margin = list(l = 10, r = 20, t = 36, b = 10),
+           legend = list(orientation = "h", x = 0, xanchor = "left", y = 1.02, yanchor = "bottom", font = list(size = 12),
+                         title = list(text = paste0(EX_LABELS[[gv]], "  "), font = list(size = 12, color = PAL$ink2))),
+           xaxis = cat_axis(xv, la), yaxis = freq_axis(max(ys, na.rm = TRUE) * 1.12))
+}# Correlation: lower triangle of tiles, shaded by strength; plum = rise together, peach = one falls as the other rises
+CORR_LAB <- c(VehPower = "Vehicle power", VehAge = "Vehicle age", DrivAge = "Driver age", BonusMalus = "BonusMalus",
+              AreaInt = "Area", LogDensity = "Density", Exposure = "Years on cover")
+CORR_POS <- colorRamp(c("#f7f2f6", PAL$deep), space = "Lab")
+CORR_NEG <- colorRamp(c("#fcf3ee", "#d98a62", "#a8603d"), space = "Lab")
+corr_fill <- function(v) {
+  m <- (if (v < 0) CORR_NEG else CORR_POS)(min(1, abs(v)))
+  list(bg = rgb(m, maxColorValue = 255), ink = if (sum(m * c(0.299, 0.587, 0.114)) / 255 < 0.55) "#ffffff" else "#3a3a3a")
+}
+corr_html <- function() {
+  nm <- names(CORR_LAB); k <- length(nm); M <- matrix(NA_real_, k, k); cr <- EDA$correlation
+  for (r in seq_len(nrow(cr))) { i <- match(cr$a[r], nm); j <- match(cr$b[r], nm); M[max(i, j), min(i, j)] <- cr$spearman[r] }
+  div(class = "cm-grid", style = sprintf("grid-template-columns: max-content repeat(%d, minmax(52px, 1fr));", k - 1),
+      lapply(2:k, function(i) tagList(div(class = "hm-rowlab", CORR_LAB[[nm[i]]]), lapply(1:(k - 1), function(j) {
+        v <- M[i, j]
+        if (is.na(v)) return(div())
+        f <- corr_fill(v)
+        div(class = "hm-cell cm-cell", style = sprintf("background:%s;color:%s", f$bg, f$ink),
+            span(class = "hm-val", signed(v)), div(class = "hm-tip", HTML(sprintf("<b>%s and %s</b><br>Spearman %s", CORR_LAB[[nm[i]]], tolower(CORR_LAB[[nm[j]]]), signed(v)))))
+      }))),
+      div(), lapply(1:(k - 1), function(j) div(class = "hm-collab", CORR_LAB[[nm[j]]])))
+}
+# Three callouts beside the correlation tiles: the two pairs that matter, then the rest (computed)
+CORR_STATS <- local({
+  cr <- EDA$correlation; cr <- cr[order(-abs(cr$spearman)), ]
+  list(list(value = signed(cr$spearman[1]), pair = sprintf("%s \u2194 %s", CORR_LAB[[cr$a[1]]], CORR_LAB[[cr$b[1]]]),
+            text = "Near-duplicates: the model keeps only Area."),
+       list(value = signed(cr$spearman[2]), pair = sprintf("%s \u2194 %s", CORR_LAB[[cr$a[2]]], CORR_LAB[[cr$b[2]]]),
+            text = "Moderately linked: age is read with BonusMalus held fixed."),
+       list(value = sprintf("\u2264 %.2f", max(abs(cr$spearman[-(1:2)]))), pair = "All other pairs",
+            text = "Weak: no overlap to worry about."))
+})
+corr_stats_ui <- function() div(class = "corr-stats", lapply(CORR_STATS, function(s)
+  div(class = "corr-stat", div(class = "corr-stat-value", s$value),
+      div(div(class = "corr-stat-pair", s$pair), div(class = "corr-stat-text", s$text)))))
+# Do the two interact? A Poisson model with each factor on its own (no term joining them) is fitted to the two-way table; if it
+# leaves more over than chance allows (likelihood-ratio test, 1% level, as 36 pairs are on offer), the two interact. One plain
+# sentence, no numbers (the user found "x% more than the two factors alone would give" hard to read). Run on the training data, like the rest of the tab.
+pair_interaction <- function(v1, v2) {
+  d <- pair_get(v1, v2); d <- d[d$exposure > 0, ]
+  m <- suppressWarnings(glm(claims ~ factor(a) + factor(b), offset = log(exposure), family = poisson, data = d))
+  if (m$df.residual < 1) return("")
+  p <- pchisq(deviance(m), m$df.residual, lower.tail = FALSE)
+  if (p >= 0.05) "The two work independently: a statistical test shows each has the same effect whatever the other is."
+  else if (p < 0.01) "The two work together: a statistical test shows the effect of one depends on the other."
+  else "There is a weak sign that the two work together, but it could be chance."
+}
+
+# Finding for any other pair: where claims are most and least frequent, in words
+pair_generic <- function(v1, v2) {
+  d <- pair_get(v1, v2); ok <- d[!d$thin & !is.na(d$freq), ]; h <- ok[which.max(ok$rel), ]; l <- ok[which.min(ok$rel), ]
+  sprintf("Claims are most frequent for %s with %s (%s) and least frequent for %s with %s (%s).",
+          phr(v1, h$a), phr(v2, h$b), vs_avg(h$rel), phr(v1, l$a), phr(v2, l$b), vs_avg(l$rel))
+}
+# The left-panel hint says how to read the chart that is showing, so nothing needs to sit on the chart itself
+ex_hint <- function(vars) {
+  how <- "Pick one variable, or add a second to see how the two combine."
+  if (!length(vars)) return(how)
+  if (length(vars) < 2) {
+    pale <- any(uni_thin(EDA$oneway[[vars[1]]]))
+    return(paste(how, "Plum bars are above the average claim frequency, peach bars below. The thin line on each bar is its likely range: the less data, the longer the line.",
+                 if (pale) "Pale bars have too few claims to rely on alone." else ""))
+  }
+  paste(how, sprintf("Each colour is one %s group (key above the chart). Combinations with under 50 years of cover are left out.",
+                     lab_lc(pair_roles(vars[1], vars[2])[["g"]])))
+}
+
+# The data in a few lines, so a viewer knows the scale before the charts. Counts are the whole portfolio; the charts
+# use the training part only (the test part is kept aside), which the last sentence says.
+data_lead <- function() {
+  pr <- setNames(EDA$profile$value, EDA$profile$measure); tr <- EDA$split[EDA$split$set == "train", ]
+  best <- pr[["At BonusMalus floor of 50 (%)"]] / 100
+  freq <- pr[["Claims"]] / pr[["Exposure (years)"]]; share <- tr$records / pr[["Policies"]]
+  stopifnot(best > 0.5, abs(share - 0.8) < 0.01, round(100 * freq) == 8)  # the words below
+  sprintf(paste("%s policy records and %s claims: a claim frequency of about %.0f%% a year.",
+                "Most drivers have the best record (BonusMalus 50).",
+                "The charts use the %.0f%% of policies the models learned from; the other %.0f%% is kept aside to test them."),
+          fnum(pr[["Policies"]]), fnum(pr[["Claims"]]), 100 * freq, 100 * share, 100 * (1 - share))
+}
+
+### UI ----
+eda_ui <- function(id) {
+  ns <- NS(id)
+  tagList(
+    card(class = "chart-card data-lead", div(class = "ex-title", "The data"), p(class = "ex-finding", data_lead())),
+    chart_block("Claim frequency by risk factor", uiOutput(ns("ex_hint"), inline = TRUE), id = ns("explorer"),
+      controls = selectizeInput(ns("vars"), "Variables", EX_CHOICES, selected = "BonusMalus", multiple = TRUE,
+                                options = c(list(maxItems = 2, plugins = list("remove_button"), placeholder = "Pick one or two"), DROP_BODY)),
+      main = plotlyOutput(ns("ex_plot"), height = CHART_H),
+      summary = uiOutput(ns("ex_text"))),
+    card(class = "chart-card", card_header(div(class = "corr-head", span("Spearman correlation"),
+                         span(class = "corr-key", span(class = "corr-sw pos"), "Rise together", span(class = "corr-sw neg"), "One rises, the other falls"))),
+      div(class = "corr-wrap", corr_stats_ui(), corr_html())))
+}
+
+### Server ----
 eda_server <- function(id) moduleServer(id, function(input, output, session) {
-  prof <- setNames(EDA$profile$value, EDA$profile$measure)
-  output$kpis <- renderUI(kpi_row(
-    kpi("Policy records", fnum(prof[["Policies"]]), "Provence-Alpes-Côte d'Azur (R93)"),
-    kpi("Policy-years", fnum(prof[["Exposure (years)"]]), sprintf("Mean %.2f years per record", prof[["Mean exposure (years)"]])),
-    kpi("Claims", fnum(prof[["Claims"]]), sprintf("%.1f%% of records have a claim", prof[["Policies with a claim (%)"]])),
-    kpi("Claim frequency", sprintf("%.4f", prof[["Claim frequency"]]), "Claims per policy-year")))
-  output$expo_hist <- renderPlotly(ch_exposure_hist(EDA$exposure_hist))
-  output$split <- renderDT(dt_table(with(EDA$split, data.frame(Set = tools::toTitleCase(set), Records = fnum(records), `Policy-years` = fnum(exposure),
-                                                              Claims = fnum(claims), Frequency = sprintf("%.4f", freq), check.names = FALSE))))
-  output$caps <- renderDT(dt_table(with(EDA$caps, data.frame(Variable = variable, Cap = cap, `Records changed` = fnum(rows_changed), `Largest value before` = max_before, check.names = FALSE))))
-  fmt_measure <- function(m, v) ifelse(grepl("^Share", m), sprintf("%.1f%%", 100 * v), ifelse(grepl("frequency", m, ignore.case = TRUE), sprintf("%.4f", v), ifelse(abs(v) >= 100, fnum(v),
-    ifelse(abs(v) < 1 & v != 0, sprintf("%.2f", v), ifelse(v == round(v), fnum(v), sprintf("%.1f", v))))))
-  output$profile <- renderDT(dt_table(data.frame(Measure = EDA$profile$measure, Value = fmt_measure(EDA$profile$measure, EDA$profile$value))))
-  output$split_records <- renderDT(dt_table(data.frame(Measure = EDA$split_records$measure, Value = fmt_measure(EDA$split_records$measure, EDA$split_records$value))))
+  # One dropdown, at most two variables. Area and density are near-duplicates (Spearman 0.96): picking one hides the other.
+  vars <- reactive({ v <- input$vars; v[nzchar(v)] })
+  shown <- reactiveVal(unname(EX_CHOICES))
+  observeEvent(input$vars, {
+    sel <- input$vars; ch <- EX_CHOICES[!EX_CHOICES %in% EX_TWIN[intersect(sel, names(EX_TWIN))]]
+    if (!identical(unname(ch), shown())) { shown(unname(ch)); updateSelectizeInput(session, "vars", choices = ch, selected = sel) }
+  }, ignoreNULL = FALSE)
+  two <- reactive(length(vars()) == 2)
 
-  ow <- reactive(EDA$oneway[[input$ow_var]])
-  output$ow_title <- renderText({
-    d <- ow(); hi <- which.max(d$freq); lo <- which.min(d$freq)
-    sprintf("%s: frequency ranges from %.3f (%s) to %.3f (%s)", d$variable[1], d$freq[lo], d$level[lo], d$freq[hi], d$level[hi])
+  output$ex_hint <- renderUI(ex_hint(vars()))
+  output$ex_plot <- renderPlotly({
+    validate(need(length(vars()) >= 1, "Pick a variable to see its claim frequency."))
+    v <- vars(); if (two()) ch_pair(v[1], v[2]) else ch_uni(v[1])
   })
-  output$ow_note <- renderUI(what_note(ONEWAY_NOTES[[input$ow_var]]))
-  output$ow_plot <- renderPlotly(ch_oneway(ow(), as.character(ow()$variable[1])))
-  output$ow_table <- renderDT(dt_table(with(ow(), data.frame(Level = level, Policies = fnum(policies), `Policy-years` = fnum(exposure, 1), Claims = fnum(claims),
-                                                              Frequency = sprintf("%.4f", freq), `95% limits` = sprintf("%.4f to %.4f", lo, hi), check.names = FALSE))))
-
-  output$bv_age_bm <- renderPlotly(ch_bivar_age_bm(EDA$bivariate_age_bm))
-  output$bv_veh_brand <- renderPlotly(ch_vehage_brand(EDA$bivariate_vehage_brand))
-  output$corr_heat <- renderPlotly(ch_correlation(EDA$correlation, input$corr_method))
-  output$correlation <- renderDT({
-    d <- EDA$correlation[order(-abs(EDA$correlation$spearman)), ]
-    dt_table(data.frame(`Variable 1` = d$a, `Variable 2` = d$b, Pearson = sprintf("%.2f", d$pearson), Spearman = sprintf("%.2f", d$spearman),
-                        `Above 0.8` = ifelse(d$above_0.8 %in% c(TRUE, "TRUE"), "Yes", ""), check.names = FALSE), page = 8)
+  output$ex_text <- renderUI({
+    req(length(vars()) >= 1); v <- vars()
+    finding <- if (!two()) ONEWAY_FINDING[[v[1]]] else { f <- pair_finding(v[1], v[2]); paste(if (nzchar(f)) f else pair_generic(v[1], v[2]), pair_interaction(v[1], v[2])) }
+    chart_summary(NULL, finding)
   })
-
-  output$brand_cred <- renderPlotly(ch_brand_credibility(EDA$brand_credibility))
-  output$brand_table <- renderDT(dt_table(with(EDA$brand_credibility, data.frame(Brand = VehBrand, `Policy-years` = fnum(exposure), Claims = fnum(claims),
-    Frequency = sprintf("%.4f", freq), `SE % of frequency` = sprintf("%.1f", se_pct_of_freq), `Relativity to B12` = ifelse(is.na(relativity), "1 (reference)",
-    sprintf("%.2f (%.2f to %.2f)", relativity, rel_lo, rel_hi)), check.names = FALSE))))
-  output$bv_table <- renderDT({
-    d <- if (input$bv_pick == "age_bm") EDA$bivariate_age_bm else EDA$bivariate_vehage_brand
-    lab <- if (input$bv_pick == "age_bm") c("Driver age", "BonusMalus") else c("Vehicle age", "Brand")
-    out <- data.frame(d[[1]], d[[2]], fnum(d$exposure, 1), fnum(d$claims), sprintf("%.3f", d$freq), sprintf("%.2f", d$Z),
-                      ifelse(d$credible %in% c(TRUE, "TRUE"), "", "Thin"))
-    names(out) <- c(lab, "Policy-years", "Claims", "Frequency", "Z", "Flag")
-    dt_table(out, page = 8)
-  })
-
-  ### Credibility of every level ----
-  CR <- EDA$credibility
-  output$cred_kpis <- renderUI(kpi_row(
-    kpi("Full credibility standard", paste(fnum(CR$full_standard), "claims"), "90% chance of being within 5% of the true frequency"),
-    kpi("Raw EDA levels with Z under 0.3", sprintf("%d of %d", sum(CR$raw$Z < 0.3), nrow(CR$raw)), "Fine levels: many are too thin to price alone"),
-    kpi("Model rating levels with Z under 0.3", sprintf("%d of %d", sum(CR$model$Z < 0.3), nrow(CR$model)),
-        paste(paste(with(CR$model[CR$model$Z < 0.3, ], paste(variable, level)), collapse = " and "), "- both on fitted slopes"))))
-  cred_d <- reactive(CR[[input$cred_view]])
-  observe({ v <- unique(cred_d()$variable); updateSelectInput(session, "cred_var", choices = v, selected = if (isTRUE(isolate(input$cred_var) %in% v)) isolate(input$cred_var) else "BonusMalus") })
-  cred_one <- reactive({ req(input$cred_var); d <- cred_d()[cred_d()$variable == input$cred_var, ]; req(nrow(d) > 0); d })
-  output$t_cred <- renderText({ d <- cred_one(); lo <- which.min(d$Z); hi <- which.max(d$Z)
-    sprintf("%s: Z from %.2f (%s, %s claims) to %.2f (%s)", d$variable[1], d$Z[lo], d$level[lo], fnum(d$claims[lo]), d$Z[hi], d$level[hi]) })
-  output$cred_plot <- renderPlotly(ch_credibility(cred_one(), CR$full_standard))
-  output$w_cred <- renderText({ d <- cred_one()
-    sprintf("%d of %d levels of %s are fully credible and %d %s Z under 0.3. A low-Z level cannot be priced from its own claims alone, which is why the model groups, bands or smooths such levels.",
-            sum(d$Z >= 1), nrow(d), d$variable[1], sum(d$Z < 0.3), if (sum(d$Z < 0.3) == 1) "has" else "have") })
-  output$cred_note <- renderUI({ h <- CR$handling[[input$cred_var]]; tagList(if (!is.null(h)) note(tags$b("In the model: "), h),
-    if (input$cred_view == "model") note(CR$handling[["Model levels"]])) })
-  output$cred_table <- renderDT({ d <- cred_d()
-    dt_table(data.frame(Variable = d$variable, Level = d$level, Claims = fnum(d$claims), `Policy-years` = fnum(d$exposure, 1), Frequency = sprintf("%.4f", d$freq),
-                        Z = sprintf("%.2f", d$Z), check.names = FALSE), page = 10) })
-
-  output$decisions <- renderDT(dt_table(data.frame(Decision = EDA$decisions$decision, Chosen = EDA$decisions$chosen, Why = EDA$decisions$why)))
-  output$dec_cv <- renderPlotly({
-    key <- DECISION_CV_KEY[[input$dec_pick]]
-    ch_decision_cv(EDA$decision_cv[EDA$decision_cv$decision == key, ], DECISION_CHOSEN[[key]])
-  })
-  output$w_dec <- renderText({
-    key <- DECISION_CV_KEY[[input$dec_pick]]; d <- EDA$decision_cv[EDA$decision_cv$decision == key, ]; ch <- d[d$option == DECISION_CHOSEN[[key]], ]
-    if (nrow(ch) == 0) return("Options within about 5 points of the best are a tie, and then the simpler one is preferred.")
-    if (ch$vs_best < 0.05) sprintf("The chosen option, %s, scores best.", ch$option)
-    else if (ch$vs_best <= 5) sprintf("The chosen option, %s, is %.1f points from the best: within about 5 points is a tie, and then the simpler option is preferred.", ch$option, ch$vs_best)
-    else if (any(grepl("hindsight", d$option))) sprintf("The chosen option, %s, is %.1f points behind the best bar, but that option was built by looking at the same data (hindsight). When its groups were re-chosen inside each fold it lost, so the simpler grouping was kept.", ch$option, ch$vs_best)
-    else sprintf("The chosen option, %s, is %.1f points behind the best; the decisions table above gives the reason.", ch$option, ch$vs_best) })
-  output$drivage_adj <- renderPlotly(ch_drivage_adjusted(EDA$drivage_adjusted))
 })
